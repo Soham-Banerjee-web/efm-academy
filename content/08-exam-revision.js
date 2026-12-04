@@ -7522,3 +7522,6009 @@ through deposition.</p>
 </div>
 
 `);
+registerLesson(
+"Examinations and Revision",
+"Mock examinations",
+String.raw`
+
+<div class="learning-objectives">
+<h3>EFM Academy Examination Centre</h3>
+<p>Complete these examinations under timed conditions
+before consulting the worked solutions.</p>
+<ul>
+<li>Show every important mathematical step.</li>
+<li>State physical assumptions.</li>
+<li>Use consistent SI units.</li>
+<li>Explain the physical meaning of your results.</li>
+<li>Check the validity of engineering approximations.</li>
+</ul>
+</div>
+
+<h2>8.1 Examination timer</h2>
+
+<div class="worked-example">
+
+<label>Examination duration (minutes)</label>
+<input id="examDuration" type="number"
+min="1" max="300" value="120">
+
+<h2 id="examClock"
+style="font-size:3rem;text-align:center;
+font-variant-numeric:tabular-nums">
+02:00:00
+</h2>
+
+<button onclick="
+clearInterval(window.efmExamTimer);
+const minutes=Number(
+document.getElementById('examDuration').value
+);
+if(!Number.isFinite(minutes)||minutes&lt;=0)return;
+window.efmExamEnd=Date.now()+minutes*60000;
+const update=()=>{
+const el=document.getElementById('examClock');
+if(!el){
+clearInterval(window.efmExamTimer);
+return;
+}
+const s=Math.max(0,Math.ceil(
+(window.efmExamEnd-Date.now())/1000
+));
+const h=Math.floor(s/3600);
+const m=Math.floor(s%3600/60);
+el.textContent=[h,m,s%60]
+.map(v=>String(v).padStart(2,'0')).join(':');
+if(s===0){
+clearInterval(window.efmExamTimer);
+el.textContent='Time expired';
+}
+};
+update();
+window.efmExamTimer=setInterval(update,250);
+">Start examination</button>
+
+<button onclick="
+clearInterval(window.efmExamTimer);
+document.getElementById('examClock')
+.textContent='Stopped';
+">Stop</button>
+
+<button onclick="
+clearInterval(window.efmExamTimer);
+document.getElementById('examClock')
+.textContent='Ready';
+">Reset</button>
+
+<p>The timer is a study aid.
+Reloading the page resets the examination.</p>
+
+</div>
+
+<h2>8.2 General examination instructions</h2>
+
+<p>Unless otherwise specified, use:</p>
+
+\[
+g=9.81\ \mathrm{m/s^2}
+\]
+
+\[
+\rho_w=1000\ \mathrm{kg/m^3}
+\]
+
+\[
+\rho_{\mathrm{sea}}=1025\ \mathrm{kg/m^3}
+\]
+
+\[
+\nu_w=10^{-6}\ \mathrm{m^2/s}
+\]
+
+\[
+\kappa=0.41
+\]
+
+<p>Numerical root finding is permitted
+unless a question specifically requests
+an analytical derivation.</p>
+
+<hr>
+
+<h2>8.3 Paper A — Mathematical foundations</h2>
+
+<p><strong>Duration:</strong> 90 minutes.
+<strong>Total:</strong> 60 marks.</p>
+
+<h3>A1. Trigonometry and hyperbolic functions [10 marks]</h3>
+
+<p>Consider the wave function:</p>
+
+\[
+\eta(x,t)=2\sin(0.5t-0.04x)
+\]
+
+<ol>
+<li>Determine amplitude, period and wavelength. [4]</li>
+<li>Determine phase velocity. [2]</li>
+<li>Prove that \(\cosh^2q-\sinh^2q=1\). [4]</li>
+</ol>
+
+<h3>A2. Differentiation and integration [10 marks]</h3>
+
+<p>Consider:</p>
+
+\[
+u(z,t)=3e^{0.05z}\sin(0.6t)
+\]
+
+<ol>
+<li>Calculate the partial derivative with respect to time. [3]</li>
+<li>Calculate the partial derivative with respect to z. [3]</li>
+<li>Integrate u from z = -20 m to z = 0. [4]</li>
+</ol>
+
+<h3>A3. Vector calculus [10 marks]</h3>
+
+<p>A two-dimensional velocity field is:</p>
+
+\[
+\mathbf u=(2x,-2y,0)
+\]
+
+<ol>
+<li>Calculate the divergence. [3]</li>
+<li>Calculate the curl. [3]</li>
+<li>Determine whether the field is incompressible and irrotational. [2]</li>
+<li>Find a velocity potential. [2]</li>
+</ol>
+
+<h3>A4. Ordinary differential equations [10 marks]</h3>
+
+<p>A particle obeys:</p>
+
+\[
+\frac{dv}{dt}+2v=6
+\]
+
+<p>The initial velocity is zero.</p>
+
+<ol>
+<li>Solve the equation using an integrating factor. [6]</li>
+<li>Determine the terminal velocity. [2]</li>
+<li>Find the time required to reach 95% of terminal velocity. [2]</li>
+</ol>
+
+<h3>A5. Partial differential equations [10 marks]</h3>
+
+<p>Consider the diffusion equation:</p>
+
+\[
+\frac{\partial C}{\partial t}
+=
+D\frac{\partial^2C}{\partial x^2}
+\]
+
+<p>On a domain from x = 0 to x = L,
+the concentration vanishes at both boundaries.</p>
+
+<ol>
+<li>Introduce a separated solution. [3]</li>
+<li>Derive the spatial eigenfunctions. [4]</li>
+<li>Determine the temporal decay factors. [3]</li>
+</ol>
+
+<h3>A6. Fourier analysis and numerical methods [10 marks]</h3>
+
+<p>A measured signal is:</p>
+
+\[
+s(t)=3\sin(2\pi t)+2\cos(6\pi t)
+\]
+
+<ol>
+<li>Identify its frequencies and amplitudes. [3]</li>
+<li>State the theoretical Nyquist sampling requirement. [2]</li>
+<li>Perform two Newton-Raphson iterations for
+\(x^2-2=0\), starting from x = 1. [5]</li>
+</ol>
+
+<hr>
+
+<h2>8.4 Paper B — Fluid mechanics fundamentals</h2>
+
+<p><strong>Duration:</strong> 120 minutes.
+<strong>Total:</strong> 100 marks.</p>
+
+<h3>B1. Hydrostatics [20 marks]</h3>
+
+<p>A vertical rectangular gate is 3 m wide
+and 4 m high. Its upper edge is at the
+free surface of freshwater.</p>
+
+<ol>
+<li>Derive the hydrostatic pressure distribution. [5]</li>
+<li>Calculate the total hydrostatic force. [7]</li>
+<li>Determine the centre of pressure. [5]</li>
+<li>Calculate the moment about the upper edge. [3]</li>
+</ol>
+
+<h3>B2. Continuity and Bernoulli equation [20 marks]</h3>
+
+<p>Water flows through a horizontal pipe
+with diameters 0.2 m and 0.1 m.
+The upstream velocity is 2 m/s.</p>
+
+<p>Neglect energy losses.</p>
+
+<ol>
+<li>Calculate the discharge. [5]</li>
+<li>Calculate the downstream velocity. [5]</li>
+<li>Calculate the pressure difference. [6]</li>
+<li>State four assumptions of the Bernoulli model. [4]</li>
+</ol>
+
+<h3>B3. Momentum conservation [20 marks]</h3>
+
+<p>A free water jet of diameter 0.1 m
+and speed 10 m/s strikes a stationary
+vertical plate normally.</p>
+
+<p>The jet leaves parallel to the plate.</p>
+
+<ol>
+<li>Calculate the mass flow rate. [5]</li>
+<li>Derive the horizontal momentum balance. [7]</li>
+<li>Calculate the force on the plate. [5]</li>
+<li>Explain the direction of the reaction force. [3]</li>
+</ol>
+
+<h3>B4. Navier-Stokes equations [20 marks]</h3>
+
+<p>Consider steady, incompressible,
+fully developed laminar flow between
+two stationary parallel plates at
+y = 0 and y = h.</p>
+
+<p>A constant pressure gradient drives the flow.</p>
+
+<ol>
+<li>Simplify the x-momentum equation. [5]</li>
+<li>Apply the no-slip boundary conditions. [4]</li>
+<li>Derive the velocity profile. [7]</li>
+<li>Determine the maximum and mean velocities. [4]</li>
+</ol>
+
+<h3>B5. Dimensional analysis and boundary layers [20 marks]</h3>
+
+<p>A 1:25 geometric scale model of an
+offshore structure is tested in water.</p>
+
+<p>The prototype characteristic velocity
+is 5 m/s.</p>
+
+<ol>
+<li>Derive the Froude velocity scaling. [5]</li>
+<li>Calculate the model velocity. [4]</li>
+<li>Determine the model-to-prototype Reynolds number ratio. [5]</li>
+<li>Explain why Reynolds and Froude similarity
+cannot generally both be satisfied using the same fluid. [6]</li>
+</ol>
+
+<hr>
+
+<h2>8.5 Paper C — Computational fluid dynamics</h2>
+
+<p><strong>Duration:</strong> 120 minutes.
+<strong>Total:</strong> 100 marks.</p>
+
+<h3>C1. Finite differences [20 marks]</h3>
+
+<p>Consider:</p>
+
+\[
+\phi(x)=x^3
+\]
+
+<ol>
+<li>Derive the forward first-derivative approximation
+using Taylor expansion. [5]</li>
+<li>Derive the central first-derivative approximation. [5]</li>
+<li>Evaluate both at x = 2 using spacing 0.1. [6]</li>
+<li>Compare the errors with the exact derivative. [4]</li>
+</ol>
+
+<h3>C2. Finite-volume conservation [20 marks]</h3>
+
+<p>A control volume of 0.01 m³ contains
+a scalar at concentration 2 kg/m³.</p>
+
+<p>The inlet scalar mass flux is 0.06 kg/s,
+the outlet scalar mass flux is 0.04 kg/s,
+and the time step is 0.1 s.</p>
+
+<ol>
+<li>Write the integral scalar conservation equation. [6]</li>
+<li>Derive an explicit update. [6]</li>
+<li>Calculate the new concentration. [5]</li>
+<li>Explain how finite-volume fluxes ensure
+global conservation. [3]</li>
+</ol>
+
+<h3>C3. Numerical stability [20 marks]</h3>
+
+<p>For a one-dimensional advection problem:</p>
+
+\[
+U=2\ \mathrm{m/s}
+\]
+
+\[
+\Delta x=0.01\ \mathrm m
+\]
+
+\[
+\Delta t=0.002\ \mathrm s
+\]
+
+\[
+D=10^{-4}\ \mathrm{m^2/s}
+\]
+
+<ol>
+<li>Calculate the Courant number. [4]</li>
+<li>Calculate the diffusion number. [4]</li>
+<li>Determine whether explicit first-order upwind
+advection with central diffusion satisfies
+the monotonicity condition. [6]</li>
+<li>Calculate the largest permitted time step
+under that condition. [6]</li>
+</ol>
+
+<h3>C4. Pressure-velocity coupling [20 marks]</h3>
+
+<ol>
+<li>Explain why incompressible pressure requires
+special treatment. [5]</li>
+<li>Derive a pressure Poisson equation
+using a projection method. [7]</li>
+<li>Explain the difference between SIMPLE
+and PISO. [4]</li>
+<li>Explain the purpose of Rhie-Chow
+interpolation on collocated meshes. [4]</li>
+</ol>
+
+<h3>C5. Verification and validation [20 marks]</h3>
+
+<p>A CFD drag coefficient is calculated
+on three systematically refined meshes.</p>
+
+<table>
+<tr><th>Mesh</th><th>Relative spacing</th><th>Drag coefficient</th></tr>
+<tr><td>Coarse</td><td>4</td><td>1.28</td></tr>
+<tr><td>Medium</td><td>2</td><td>1.16</td></tr>
+<tr><td>Fine</td><td>1</td><td>1.13</td></tr>
+</table>
+
+<ol>
+<li>Calculate the observed convergence order. [6]</li>
+<li>Estimate the extrapolated drag coefficient. [6]</li>
+<li>Calculate the fine-grid GCI using
+a safety factor of 1.25. [5]</li>
+<li>Explain the difference between
+verification and validation. [3]</li>
+</ol>
+
+<hr>
+
+<h2>8.6 Paper D — Wave mechanics</h2>
+
+<p><strong>Duration:</strong> 120 minutes.
+<strong>Total:</strong> 100 marks.</p>
+
+<h3>D1. Linear wave theory derivation [25 marks]</h3>
+
+<p>Assume a two-dimensional inviscid,
+incompressible and irrotational flow
+above a horizontal seabed.</p>
+
+\[
+\eta=a\sin(\omega t-kx)
+\]
+
+<ol>
+<li>Derive Laplace's equation for velocity potential. [5]</li>
+<li>State the seabed and exact free-surface
+boundary conditions. [6]</li>
+<li>Linearise the free-surface conditions. [5]</li>
+<li>Derive the velocity potential and
+dispersion relationship. [9]</li>
+</ol>
+
+<h3>D2. Deep-water wave kinematics [25 marks]</h3>
+
+<p>A regular deep-water wave has:</p>
+
+\[
+H=4\ \mathrm m,\qquad T=10\ \mathrm s
+\]
+
+<ol>
+<li>Calculate angular frequency, wavenumber
+and wavelength. [6]</li>
+<li>Calculate phase and group velocities. [4]</li>
+<li>Calculate horizontal velocity amplitude
+at z = -20 m. [5]</li>
+<li>Calculate horizontal acceleration amplitude
+at the same elevation. [5]</li>
+<li>Calculate dynamic pressure amplitude. [5]</li>
+</ol>
+
+<h3>D3. Finite-depth dispersion and phase [25 marks]</h3>
+
+<p>A wave of period 10 s propagates
+through water of depth 40 m.</p>
+
+<ol>
+<li>Write the finite-depth dispersion equation. [4]</li>
+<li>Solve numerically for wavenumber. [7]</li>
+<li>Calculate wavelength and classify
+the water-depth regime. [5]</li>
+<li>Calculate group velocity. [5]</li>
+<li>Calculate the phase difference between
+two columns 30 m apart along the wave direction. [4]</li>
+</ol>
+
+<h3>D4. Energy and random waves [25 marks]</h3>
+
+<p>A regular wave of height 3 m
+has group velocity 8 m/s.</p>
+
+<ol>
+<li>Calculate mean wave energy per unit area. [5]</li>
+<li>Calculate wave energy flux. [5]</li>
+<li>Calculate the wave height when group velocity
+decreases to 5 m/s, assuming energy-flux conservation. [5]</li>
+</ol>
+
+<p>A separate random sea has spectral moments:</p>
+
+\[
+m_0=0.5625\ \mathrm{m^2}
+\]
+
+\[
+m_2=0.01\ \mathrm{m^2/s^2}
+\]
+
+<ol start="4">
+<li>Calculate spectral significant wave height. [5]</li>
+<li>Calculate the spectral zero-crossing period estimate. [5]</li>
+</ol>
+
+<hr>
+
+<h2>8.7 Paper E — Buoyancy-driven flows</h2>
+
+<p><strong>Duration:</strong> 120 minutes.
+<strong>Total:</strong> 100 marks.</p>
+
+<h3>E1. Reduced gravity and gravity currents [25 marks]</h3>
+
+<p>A dense saline current of density
+1040 kg/m³ propagates into freshwater
+of density 1000 kg/m³.</p>
+
+<p>Current depth is 0.15 m and the
+front Froude number is 0.8.</p>
+
+<ol>
+<li>Calculate reduced gravity. [5]</li>
+<li>Discuss the Boussinesq approximation. [5]</li>
+<li>Calculate front velocity. [5]</li>
+<li>Calculate the travel time over 2 m. [5]</li>
+<li>Calculate the bulk Richardson number
+based on the current depth. [5]</li>
+</ol>
+
+<h3>E2. Emptying-box flow [25 marks]</h3>
+
+<p>A constant-area reservoir has:</p>
+
+\[
+A=2\ \mathrm{m^2}
+\]
+
+\[
+A_o=0.01\ \mathrm{m^2}
+\]
+
+\[
+C_d=0.6,\qquad h_0=1\ \mathrm m
+\]
+
+<p>The effective reduced gravity
+is 0.2 m/s².</p>
+
+<ol>
+<li>Derive the discharge expression
+for the idealised reduced-gravity model. [5]</li>
+<li>Formulate the governing ODE. [5]</li>
+<li>Solve for the fluid depth as a function of time. [8]</li>
+<li>Calculate the total emptying time. [7]</li>
+</ol>
+
+<h3>E3. Turbulent jets and plumes [25 marks]</h3>
+
+<p>Use an axisymmetric top-hat model
+with entrainment velocity alpha times W.</p>
+
+<ol>
+<li>Define volume, momentum and buoyancy fluxes. [6]</li>
+<li>Derive the integral entrainment equation. [5]</li>
+<li>Derive the far-field pure-jet velocity scaling. [5]</li>
+<li>Derive the pure-plume volume and
+velocity similarity exponents. [9]</li>
+</ol>
+
+<h3>E4. Stratification and mixing [25 marks]</h3>
+
+<p>A stably stratified water column has:</p>
+
+\[
+\frac{d\rho}{dz}=-0.8\ \mathrm{kg/m^4}
+\]
+
+\[
+\rho_0=1000\ \mathrm{kg/m^3}
+\]
+
+\[
+\frac{dU}{dz}=0.1\ \mathrm{s^{-1}}
+\]
+
+\[
+\varepsilon=10^{-6}\ \mathrm{m^2/s^3}
+\]
+
+<ol>
+<li>Calculate the buoyancy frequency. [5]</li>
+<li>Calculate the buoyancy oscillation period. [5]</li>
+<li>Calculate the gradient Richardson number
+and interpret it. [5]</li>
+<li>Calculate the Ozmidov length. [5]</li>
+<li>Estimate turbulent diffusivity using
+a flux coefficient of 0.2. [5]</li>
+</ol>
+
+<hr>
+
+<h2>8.8 Paper F — Hydrodynamic loading</h2>
+
+<p><strong>Duration:</strong> 120 minutes.
+<strong>Total:</strong> 100 marks.</p>
+
+<h3>F1. Morison equation [25 marks]</h3>
+
+<p>A fixed circular cylinder of diameter 2 m
+experiences a spatially uniform harmonic flow.</p>
+
+\[
+U_m=1.5\ \mathrm{m/s}
+\]
+
+\[
+T=8\ \mathrm s
+\]
+
+\[
+C_D=1,\qquad C_M=2
+\]
+
+<p>Use seawater density and kinematic
+viscosity of \(10^{-6}\ \mathrm{m^2/s}\).</p>
+
+<ol>
+<li>Calculate Reynolds and KC numbers. [5]</li>
+<li>Calculate the maximum distributed drag. [5]</li>
+<li>Calculate the maximum distributed inertia. [5]</li>
+<li>Calculate the actual maximum combined load. [7]</li>
+<li>Identify the dominant component. [3]</li>
+</ol>
+
+<h3>F2. Steady current loading on a jacket [25 marks]</h3>
+
+<p>A jacket has four vertical circular
+columns, each of diameter 4 m and
+submerged length 40 m.</p>
+
+<p>A uniform current of 1.2 m/s acts
+in the positive x direction.</p>
+
+\[
+C_D=1.1
+\]
+
+<p>Neglect shielding and other members.</p>
+
+<ol>
+<li>Calculate distributed drag on one column. [5]</li>
+<li>Calculate the base shear on one column. [5]</li>
+<li>Derive the seabed overturning moment. [7]</li>
+<li>Calculate the total four-column moment. [5]</li>
+<li>Explain the limitations of this model. [3]</li>
+</ol>
+
+<h3>F3. Inclined members and wave phase [25 marks]</h3>
+
+<p>A slender brace is inclined at 30 degrees
+to a horizontal incident flow of 2 m/s.</p>
+
+\[
+D=1\ \mathrm m,\qquad C_D=1
+\]
+
+<ol>
+<li>Calculate the normal flow velocity. [5]</li>
+<li>Calculate the normal drag per unit length. [5]</li>
+<li>Calculate the drag component along
+the original flow direction. [5]</li>
+</ol>
+
+<p>Two identical vertical members experience
+harmonic inertia loads of amplitude 100 kN.
+Their separation along the wave direction
+is 30 m and wavelength is 150 m.</p>
+
+<ol start="4">
+<li>Calculate their phase difference. [5]</li>
+<li>Calculate their combined inertia amplitude. [5]</li>
+</ol>
+
+<h3>F4. Vortex shedding and structural response [25 marks]</h3>
+
+<p>A circular cylinder has:</p>
+
+\[
+D=1\ \mathrm m,\qquad U=5\ \mathrm{m/s}
+\]
+
+\[
+St=0.2,\qquad f_n=1.2\ \mathrm{Hz}
+\]
+
+\[
+\zeta=0.05
+\]
+
+<ol>
+<li>Calculate the vortex shedding frequency. [5]</li>
+<li>Calculate reduced velocity. [5]</li>
+<li>Calculate the frequency ratio. [5]</li>
+<li>Calculate the dynamic amplification factor
+for prescribed harmonic excitation. [5]</li>
+<li>Explain why this calculation alone
+cannot fully predict vortex-induced vibration. [5]</li>
+</ol>
+
+<hr>
+
+<h2>8.9 Paper G — Sediment transport</h2>
+
+<p><strong>Duration:</strong> 120 minutes.
+<strong>Total:</strong> 100 marks.</p>
+
+<h3>G1. Pollutant advection and diffusion [20 marks]</h3>
+
+<p>A pollutant mass of 100 kg is
+instantaneously released into an idealised
+one-dimensional river of cross-sectional
+area 20 m².</p>
+
+\[
+U=0.5\ \mathrm{m/s}
+\]
+
+\[
+D=0.2\ \mathrm{m^2/s}
+\]
+
+<ol>
+<li>Write the advection-diffusion equation. [4]</li>
+<li>Determine the plume centre after 100 s. [4]</li>
+<li>Determine the plume standard deviation. [4]</li>
+<li>Calculate the maximum concentration. [5]</li>
+<li>State three limitations of the model. [3]</li>
+</ol>
+
+<h3>G2. Particle settling [20 marks]</h3>
+
+<p>A spherical quartz particle of
+diameter 0.02 mm settles in freshwater.</p>
+
+\[
+\rho_s=2650\ \mathrm{kg/m^3}
+\]
+
+<ol>
+<li>Derive the Stokes settling relationship
+from the terminal force balance. [7]</li>
+<li>Calculate settling velocity. [5]</li>
+<li>Calculate particle Reynolds number
+and assess validity. [4]</li>
+<li>Calculate the time to settle through 2 m. [4]</li>
+</ol>
+
+<h3>G3. Sediment inception and bedload [20 marks]</h3>
+
+<p>A wide river has depth 2 m,
+energy slope 0.0002 and quartz
+sediment diameter 1 mm.</p>
+
+<p>Use a critical Shields parameter of 0.047.</p>
+
+<ol>
+<li>Calculate bed shear stress. [4]</li>
+<li>Calculate shear velocity. [4]</li>
+<li>Calculate Shields parameter. [4]</li>
+<li>Assess sediment mobility. [3]</li>
+<li>Calculate bedload transport using the
+classical Meyer-Peter and Müller relationship. [5]</li>
+</ol>
+
+<h3>G4. Suspended sediment [20 marks]</h3>
+
+<p>A sediment suspension has:</p>
+
+\[
+w_s=0.01\ \mathrm{m/s}
+\]
+
+\[
+u_*=0.05\ \mathrm{m/s}
+\]
+
+\[
+h=2\ \mathrm m,\qquad a=0.1\ \mathrm m
+\]
+
+\[
+C_a=0.002
+\]
+
+<p>Assume sediment diffusivity equals
+momentum eddy viscosity.</p>
+
+<ol>
+<li>Write the vertical equilibrium flux balance. [4]</li>
+<li>Derive the Rouse concentration profile. [8]</li>
+<li>Calculate the Rouse number. [4]</li>
+<li>Calculate concentration at mid-depth. [4]</li>
+</ol>
+
+<h3>G5. Morphodynamics [20 marks]</h3>
+
+<p>A bed control volume is 20 m long
+and has porosity 0.4.</p>
+
+\[
+q_{\mathrm{in}}=0.0001\ \mathrm{m^2/s}
+\]
+
+\[
+q_{\mathrm{out}}=0.00016\ \mathrm{m^2/s}
+\]
+
+<ol>
+<li>Derive the one-dimensional Exner equation
+from solid-volume conservation. [8]</li>
+<li>Calculate the bed elevation change
+after one hour. [6]</li>
+<li>Identify erosion or deposition. [2]</li>
+<li>Explain why sediment transport and
+hydrodynamics must generally be coupled. [4]</li>
+</ol>
+
+<hr>
+
+<h2>8.10 Examination self-assessment</h2>
+
+<div class="worked-example">
+
+<label>Marks obtained</label>
+<input id="examMarks" type="number"
+value="70" min="0">
+
+<label>Total available marks</label>
+<input id="examTotal" type="number"
+value="100" min="1">
+
+<button onclick="
+const m=Number(document.getElementById('examMarks').value);
+const t=Number(document.getElementById('examTotal').value);
+const out=document.getElementById('examAssessment');
+if(!(t&gt;0 &amp;&amp; m&gt;=0 &amp;&amp; m&lt;=t)){
+out.textContent='Enter valid marks.';
+return;
+}
+const p=100*m/t;
+let feedback;
+if(p&gt;=85)feedback='Strong mastery. Focus on speed and precision.';
+else if(p&gt;=70)feedback='Good understanding. Review lost marks.';
+else if(p&gt;=60)feedback='Developing understanding. Practise derivations.';
+else if(p&gt;=50)feedback='Revisit weaker topics and repeat the paper.';
+else feedback='Return to the relevant teaching chapters.';
+out.textContent=p.toFixed(1)+'% — '+feedback;
+">Evaluate performance</button>
+
+<p id="examAssessment">Enter your examination marks.</p>
+
+<p>These feedback bands are EFM Academy
+study indicators, not official university
+classification or progression rules.</p>
+
+</div>
+
+<div class="chapter-summary">
+<h3>Post-examination review</h3>
+<ul>
+<li>Identify questions where the governing equation was incorrect.</li>
+<li>Separate conceptual errors from arithmetic errors.</li>
+<li>Review missing assumptions and units.</li>
+<li>Repeat incorrect derivations without consulting notes.</li>
+<li>Reattempt the paper after targeted revision.</li>
+</ul>
+</div>
+
+`);
+registerLesson(
+"Examinations and Revision",
+"Worked examination solutions",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Worked Solutions and Marking Guidance</h3>
+<p>This chapter accompanies the seven
+EFM Academy mock examination papers.</p>
+<ul>
+<li>Compare your mathematical approach with the worked solution.</li>
+<li>Identify where assumptions or intermediate steps were missing.</li>
+<li>Accept alternative mathematically valid approaches.</li>
+<li>Repeat incorrect questions independently.</li>
+</ul>
+</div>
+
+<h2>9.1 How to use the solutions</h2>
+
+<p>Complete the examination before
+opening the relevant solutions.</p>
+
+<p>Numerical answers may differ slightly
+because of rounding. Marks should
+primarily reflect correct physical
+reasoning, mathematical methods,
+assumptions and units.</p>
+
+<hr>
+
+<h2>9.2 Paper A — Mathematical foundations</h2>
+
+<details>
+<summary>A1 — Trigonometry and hyperbolic functions [10 marks]</summary>
+
+<h3>Step 1: Identify wave parameters</h3>
+
+\[
+\eta=2\sin(0.5t-0.04x)
+\]
+
+<p>Compare with:</p>
+
+\[
+\eta=a\sin(\omega t-kx)
+\]
+
+\[
+a=2\ \mathrm m
+\]
+
+\[
+\omega=0.5\ \mathrm{rad/s}
+\]
+
+\[
+k=0.04\ \mathrm{rad/m}
+\]
+
+\[
+T=\frac{2\pi}{0.5}
+\]
+
+\[
+\boxed{T=12.566\ \mathrm s}
+\]
+
+\[
+\lambda=\frac{2\pi}{0.04}
+\]
+
+\[
+\boxed{\lambda=157.080\ \mathrm m}
+\]
+
+<h3>Step 2: Phase velocity</h3>
+
+\[
+c=\frac{\omega}{k}
+=\frac{0.5}{0.04}
+\]
+
+\[
+\boxed{c=12.5\ \mathrm{m/s}}
+\]
+
+<h3>Step 3: Hyperbolic identity</h3>
+
+\[
+\cosh q=\frac{e^q+e^{-q}}2
+\]
+
+\[
+\sinh q=\frac{e^q-e^{-q}}2
+\]
+
+\[
+\cosh^2q-\sinh^2q
+=
+\frac{
+(e^q+e^{-q})^2-
+(e^q-e^{-q})^2
+}{4}
+\]
+
+<p>Expand both squares:</p>
+
+\[
+=
+\frac{
+e^{2q}+2+e^{-2q}
+-e^{2q}+2-e^{-2q}
+}{4}
+\]
+
+\[
+\boxed{\cosh^2q-\sinh^2q=1}
+\]
+
+<div class="exam-tip">
+<p>Do not confuse angular frequency
+with frequency measured in hertz.</p>
+</div>
+
+</details>
+
+<details>
+<summary>A2 — Differentiation and integration [10 marks]</summary>
+
+\[
+u=3e^{0.05z}\sin(0.6t)
+\]
+
+<h3>Time derivative</h3>
+
+<p>Treat z as constant and apply
+the chain rule.</p>
+
+\[
+\boxed{
+\frac{\partial u}{\partial t}
+=1.8e^{0.05z}\cos(0.6t)
+}
+\]
+
+<h3>Spatial derivative</h3>
+
+<p>Treat time as constant.</p>
+
+\[
+\boxed{
+\frac{\partial u}{\partial z}
+=0.15e^{0.05z}\sin(0.6t)
+}
+\]
+
+<h3>Depth integration</h3>
+
+\[
+I=\int_{-20}^{0}
+3e^{0.05z}\sin(0.6t)\,dz
+\]
+
+<p>Take the time-dependent term
+outside the integral.</p>
+
+\[
+I=3\sin(0.6t)
+\int_{-20}^{0}e^{0.05z}\,dz
+\]
+
+\[
+I=
+\frac3{0.05}\sin(0.6t)
+[e^{0.05z}]_{-20}^{0}
+\]
+
+\[
+I=60(1-e^{-1})\sin(0.6t)
+\]
+
+\[
+\boxed{
+I=37.927\sin(0.6t)\ \mathrm{m^2/s}
+}
+\]
+
+<p>This integral represents volume
+flux per unit width if u is a
+horizontal velocity.</p>
+
+</details>
+
+<details>
+<summary>A3 — Vector calculus [10 marks]</summary>
+
+\[
+\mathbf u=(2x,-2y,0)
+\]
+
+<h3>Divergence</h3>
+
+\[
+\nabla\cdot\mathbf u
+=
+\frac{\partial(2x)}{\partial x}
++
+\frac{\partial(-2y)}{\partial y}
+\]
+
+\[
+=2-2
+\]
+
+\[
+\boxed{\nabla\cdot\mathbf u=0}
+\]
+
+<h3>Curl</h3>
+
+\[
+\nabla\times\mathbf u
+=
+\left(
+0,0,
+\frac{\partial v}{\partial x}
+-\frac{\partial u}{\partial y}
+\right)
+\]
+
+\[
+\boxed{\nabla\times\mathbf u=\mathbf0}
+\]
+
+<p>The velocity field is both
+incompressible and irrotational.</p>
+
+<h3>Velocity potential</h3>
+
+\[
+\frac{\partial\phi}{\partial x}=2x
+\]
+
+<p>Integrating:</p>
+
+\[
+\phi=x^2+f(y,z)
+\]
+
+<p>Use the second velocity component:</p>
+
+\[
+\frac{\partial\phi}{\partial y}=-2y
+\]
+
+\[
+f=-y^2+g(z)
+\]
+
+<p>The vertical velocity is zero,
+so g is constant.</p>
+
+\[
+\boxed{\phi=x^2-y^2+C}
+\]
+
+<h3>Verification</h3>
+
+\[
+\nabla^2\phi=2-2=0
+\]
+
+</details>
+
+<details>
+<summary>A4 — Ordinary differential equations [10 marks]</summary>
+
+\[
+\frac{dv}{dt}+2v=6
+\]
+
+<h3>Integrating factor</h3>
+
+\[
+\mu(t)=e^{\int2\,dt}=e^{2t}
+\]
+
+<p>Multiply the equation by the
+integrating factor:</p>
+
+\[
+e^{2t}\frac{dv}{dt}+2e^{2t}v
+=6e^{2t}
+\]
+
+\[
+\frac{d}{dt}(ve^{2t})=6e^{2t}
+\]
+
+<p>Integrate:</p>
+
+\[
+ve^{2t}=3e^{2t}+C
+\]
+
+\[
+v=3+Ce^{-2t}
+\]
+
+<p>Apply v(0) = 0:</p>
+
+\[
+C=-3
+\]
+
+\[
+\boxed{v=3(1-e^{-2t})}
+\]
+
+<h3>Terminal velocity</h3>
+
+\[
+\boxed{v_\infty=3\ \mathrm{m/s}}
+\]
+
+<h3>Time to reach 95%</h3>
+
+\[
+0.95=1-e^{-2t}
+\]
+
+\[
+e^{-2t}=0.05
+\]
+
+\[
+t=-\frac{\ln(0.05)}2
+\]
+
+\[
+\boxed{t=1.498\ \mathrm s}
+\]
+
+</details>
+
+<details>
+<summary>A5 — Partial differential equations [10 marks]</summary>
+
+\[
+C_t=DC_{xx}
+\]
+
+<p>Assume a separated solution:</p>
+
+\[
+C(x,t)=X(x)G(t)
+\]
+
+<p>Substitute:</p>
+
+\[
+XG'=DX''G
+\]
+
+<p>Divide by DXG:</p>
+
+\[
+\frac{G'}{DG}=\frac{X''}{X}
+\]
+
+<p>The left side depends only on
+time and the right side only on space.
+Both must equal a constant.</p>
+
+\[
+\frac{G'}{DG}=\frac{X''}{X}=-\lambda
+\]
+
+<h3>Spatial equation</h3>
+
+\[
+X''+\lambda X=0
+\]
+
+\[
+X=A\sin(\sqrt\lambda x)
++B\cos(\sqrt\lambda x)
+\]
+
+<p>At x = 0:</p>
+
+\[
+X(0)=0\Rightarrow B=0
+\]
+
+<p>At x = L:</p>
+
+\[
+\sin(\sqrt\lambda L)=0
+\]
+
+\[
+\sqrt\lambda L=n\pi
+\]
+
+\[
+\boxed{
+\lambda_n=\left(\frac{n\pi}{L}\right)^2
+}
+\]
+
+\[
+\boxed{
+X_n=\sin\left(\frac{n\pi x}{L}\right)
+}
+\]
+
+<h3>Temporal equation</h3>
+
+\[
+G'=-D\lambda_nG
+\]
+
+\[
+\boxed{
+G_n=e^{-D(n\pi/L)^2t}
+}
+\]
+
+<h3>General solution</h3>
+
+\[
+\boxed{
+C(x,t)=
+\sum_{n=1}^{\infty}
+A_n\sin\left(\frac{n\pi x}{L}\right)
+e^{-D(n\pi/L)^2t}
+}
+\]
+
+<p>The initial concentration determines
+the Fourier coefficients.</p>
+
+\[
+A_n=\frac2L\int_0^L
+C(x,0)\sin\left(\frac{n\pi x}{L}\right)dx
+\]
+
+</details>
+
+<details>
+<summary>A6 — Fourier analysis and numerical methods [10 marks]</summary>
+
+\[
+s(t)=3\sin(2\pi t)+2\cos(6\pi t)
+\]
+
+<p>The frequencies are:</p>
+
+\[
+\boxed{f_1=1\ \mathrm{Hz},\quad f_2=3\ \mathrm{Hz}}
+\]
+
+<p>The corresponding amplitudes
+are 3 and 2.</p>
+
+<h3>Sampling requirement</h3>
+
+\[
+f_s&gt;2f_{\max}
+\]
+
+\[
+\boxed{f_s&gt;6\ \mathrm{Hz}}
+\]
+
+<p>In practice, sample sufficiently
+above the theoretical limit and
+apply appropriate anti-alias filtering.</p>
+
+<h3>Newton-Raphson method</h3>
+
+\[
+F(x)=x^2-2
+\]
+
+\[
+F'(x)=2x
+\]
+
+\[
+x_{n+1}
+=x_n-\frac{x_n^2-2}{2x_n}
+\]
+
+<p>Starting from x0 = 1:</p>
+
+\[
+x_1=1-\frac{1-2}{2}
+\]
+
+\[
+\boxed{x_1=1.5}
+\]
+
+\[
+x_2=1.5-\frac{2.25-2}{3}
+\]
+
+\[
+\boxed{x_2=1.416667}
+\]
+
+<p>The exact positive root is:</p>
+
+\[
+\sqrt2=1.414214
+\]
+
+</details>
+
+<hr>
+
+<h2>9.3 Paper B — Fluid mechanics fundamentals</h2>
+
+<details>
+<summary>B1 — Hydrostatics [20 marks]</summary>
+
+<p>Let y be depth measured downwards
+from the free surface.</p>
+
+<h3>Pressure distribution</h3>
+
+\[
+\frac{dp}{dy}=\rho g
+\]
+
+<p>Using zero gauge pressure at y = 0:</p>
+
+\[
+\boxed{p=\rho gy}
+\]
+
+<h3>Resultant force</h3>
+
+<p>A horizontal strip has area:</p>
+
+\[
+dA=b\,dy
+\]
+
+\[
+dF=\rho gyb\,dy
+\]
+
+\[
+F=\rho gb\int_0^H y\,dy
+\]
+
+\[
+F=\frac12\rho gbH^2
+\]
+
+\[
+F=\frac12(1000)(9.81)(3)(4)^2
+\]
+
+\[
+\boxed{F=235440\ \mathrm N}
+\]
+
+\[
+\boxed{F=235.44\ \mathrm{kN}}
+\]
+
+<h3>Moment about upper edge</h3>
+
+\[
+M=\int_0^H y\,dF
+\]
+
+\[
+M=\rho gb\int_0^H y^2\,dy
+\]
+
+\[
+M=\frac{\rho gbH^3}{3}
+\]
+
+\[
+\boxed{M=627.84\ \mathrm{kN\,m}}
+\]
+
+<h3>Centre of pressure</h3>
+
+\[
+y_{cp}=\frac MF
+\]
+
+\[
+y_{cp}=\frac{2H}{3}
+\]
+
+\[
+\boxed{y_{cp}=2.667\ \mathrm m}
+\]
+
+<svg viewBox="0 0 650 300" width="100%">
+<path d="M100 30H500" stroke="#2563eb"
+stroke-width="3"/>
+<path d="M250 30V260" stroke="#64748b"
+stroke-width="10"/>
+<path d="M250 30L450 260H250Z"
+fill="#2563eb" fill-opacity=".15"
+stroke="#2563eb" stroke-width="2"/>
+<g stroke="#2563eb" stroke-width="2">
+<path d="M290 75H250"/>
+<path d="M330 120H250"/>
+<path d="M370 165H250"/>
+<path d="M410 210H250"/>
+<path d="M450 260H250"/>
+</g>
+<path d="M250 183H100L115 173M100 183L115 193"
+stroke="#dc2626" stroke-width="4" fill="none"/>
+<g fill="currentColor" font-size="15">
+<text x="110" y="20">Free surface</text>
+<text x="300" y="100">p = ρgy</text>
+<text x="105" y="165">Resultant force</text>
+<text x="260" y="180">Centre of pressure</text>
+<text x="300" y="285">Triangular pressure distribution</text>
+</g>
+</svg>
+
+</details>
+
+<details>
+<summary>B2 — Continuity and Bernoulli equation [20 marks]</summary>
+
+<h3>Discharge</h3>
+
+\[
+A_1=\frac{\pi(0.2)^2}{4}
+\]
+
+\[
+Q=A_1U_1
+\]
+
+\[
+\boxed{Q=0.062832\ \mathrm{m^3/s}}
+\]
+
+<h3>Downstream velocity</h3>
+
+\[
+A_1U_1=A_2U_2
+\]
+
+\[
+U_2=U_1\left(\frac{D_1}{D_2}\right)^2
+\]
+
+\[
+U_2=2\left(\frac{0.2}{0.1}\right)^2
+\]
+
+\[
+\boxed{U_2=8\ \mathrm{m/s}}
+\]
+
+<h3>Pressure difference</h3>
+
+<p>For a horizontal lossless pipe:</p>
+
+\[
+p_1+\frac12\rho U_1^2
+=
+p_2+\frac12\rho U_2^2
+\]
+
+\[
+p_1-p_2
+=\frac12\rho(U_2^2-U_1^2)
+\]
+
+\[
+=\frac12(1000)(64-4)
+\]
+
+\[
+\boxed{p_1-p_2=30\ \mathrm{kPa}}
+\]
+
+<h3>Assumptions</h3>
+
+<ul>
+<li>Steady flow.</li>
+<li>Incompressible fluid.</li>
+<li>Negligible mechanical energy losses.</li>
+<li>Application along an appropriate streamline,
+or a justified one-dimensional approximation.</li>
+<li>No intervening pump or turbine work.</li>
+</ul>
+
+</details>
+
+<details>
+<summary>B3 — Momentum conservation [20 marks]</summary>
+
+<h3>Jet area</h3>
+
+\[
+A=\frac{\pi(0.1)^2}{4}
+=0.007854\ \mathrm{m^2}
+\]
+
+<h3>Mass flow rate</h3>
+
+\[
+\dot m=\rho AU
+\]
+
+\[
+\boxed{\dot m=78.540\ \mathrm{kg/s}}
+\]
+
+<h3>Horizontal momentum balance</h3>
+
+\[
+\sum F_x
+=\dot m(U_{\mathrm{out},x}-U_{\mathrm{in},x})
+\]
+
+<p>The jet leaves parallel to the plate,
+so its outgoing horizontal component
+normal to the plate is zero.</p>
+
+\[
+F_{\mathrm{plate\ on\ fluid}}
+=\dot m(0-10)
+\]
+
+\[
+F_{\mathrm{plate\ on\ fluid}}
+=-785.398\ \mathrm N
+\]
+
+<p>By Newton's third law:</p>
+
+\[
+\boxed{
+F_{\mathrm{fluid\ on\ plate}}
+=785.398\ \mathrm N
+}
+\]
+
+<p>The force on the plate acts in
+the incident jet direction.</p>
+
+<p>Atmospheric gauge pressure at
+the free jet boundaries is zero.</p>
+
+</details>
+
+<details>
+<summary>B4 — Navier-Stokes equations [20 marks]</summary>
+
+<p>Assume fully developed parallel flow:</p>
+
+\[
+\mathbf u=(u(y),0,0)
+\]
+
+<p>Steady flow eliminates the time derivative.
+Fully developed flow eliminates streamwise
+velocity gradients.</p>
+
+<p>The x-momentum equation becomes:</p>
+
+\[
+0=-\frac{dp}{dx}
++\mu\frac{d^2u}{dy^2}
+\]
+
+\[
+\frac{d^2u}{dy^2}
+=\frac1\mu\frac{dp}{dx}
+\]
+
+<p>Integrate twice:</p>
+
+\[
+u=\frac1{2\mu}\frac{dp}{dx}y^2
++C_1y+C_2
+\]
+
+<p>At y = 0:</p>
+
+\[
+u(0)=0\Rightarrow C_2=0
+\]
+
+<p>At y = h:</p>
+
+\[
+0=\frac1{2\mu}\frac{dp}{dx}h^2+C_1h
+\]
+
+\[
+C_1=-\frac h{2\mu}\frac{dp}{dx}
+\]
+
+<p>Define the positive driving gradient:</p>
+
+\[
+G=-\frac{dp}{dx}
+\]
+
+\[
+\boxed{
+u(y)=\frac{G}{2\mu}y(h-y)
+}
+\]
+
+<h3>Maximum velocity</h3>
+
+\[
+\frac{du}{dy}=\frac G{2\mu}(h-2y)
+\]
+
+\[
+y_{\max}=\frac h2
+\]
+
+\[
+\boxed{u_{\max}=\frac{Gh^2}{8\mu}}
+\]
+
+<h3>Mean velocity</h3>
+
+\[
+\overline u=\frac1h\int_0^h u(y)\,dy
+\]
+
+\[
+\overline u=
+\frac{G}{2\mu h}
+\left[\frac{hy^2}{2}-\frac{y^3}{3}\right]_0^h
+\]
+
+\[
+\boxed{\overline u=\frac{Gh^2}{12\mu}}
+\]
+
+\[
+\boxed{u_{\max}=\frac32\overline u}
+\]
+
+</details>
+
+<details>
+<summary>B5 — Dimensional analysis and boundary layers [20 marks]</summary>
+
+<h3>Geometric scale</h3>
+
+\[
+\lambda_L=\frac{L_m}{L_p}=\frac1{25}
+\]
+
+<p>Froude similarity requires:</p>
+
+\[
+\frac{U_m}{\sqrt{gL_m}}
+=
+\frac{U_p}{\sqrt{gL_p}}
+\]
+
+\[
+\frac{U_m}{U_p}
+=\sqrt{\frac{L_m}{L_p}}
+\]
+
+\[
+\boxed{\lambda_U=\lambda_L^{1/2}}
+\]
+
+\[
+U_m=5\sqrt{\frac1{25}}
+\]
+
+\[
+\boxed{U_m=1\ \mathrm{m/s}}
+\]
+
+<h3>Reynolds number ratio</h3>
+
+\[
+Re=\frac{UL}{\nu}
+\]
+
+<p>For the same fluid:</p>
+
+\[
+\frac{Re_m}{Re_p}
+=
+\lambda_U\lambda_L
+\]
+
+\[
+=\frac15\frac1{25}
+\]
+
+\[
+\boxed{\frac{Re_m}{Re_p}=\frac1{125}}
+\]
+
+<h3>Similarity conflict</h3>
+
+<p>Froude similarity requires:</p>
+
+\[
+\lambda_U=\lambda_L^{1/2}
+\]
+
+<p>Reynolds similarity with the same
+fluid requires:</p>
+
+\[
+\lambda_U=\lambda_L^{-1}
+\]
+
+<p>These conditions are incompatible
+for a non-unit geometric scale.</p>
+
+<p>Free-surface physical models often
+prioritise Froude similarity while
+assessing Reynolds-related scale effects.</p>
+
+</details>
+
+<hr>
+
+<h2>9.4 Paper C — Computational fluid dynamics</h2>
+
+<details>
+<summary>C1 — Finite differences [20 marks]</summary>
+
+<h3>Forward difference</h3>
+
+<p>Taylor expansion:</p>
+
+\[
+\phi(x+h)=
+\phi(x)+h\phi'(x)
++\frac{h^2}{2}\phi''(x)+O(h^3)
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+\phi'(x)\approx
+\frac{\phi(x+h)-\phi(x)}h
+}
+\]
+
+<p>The approximation has first-order
+truncation error.</p>
+
+<h3>Central difference</h3>
+
+\[
+\phi(x-h)=
+\phi(x)-h\phi'(x)
++\frac{h^2}{2}\phi''(x)
+-\frac{h^3}{6}\phi'''(x)+O(h^4)
+\]
+
+<p>Subtract the backward expansion
+from the forward expansion:</p>
+
+\[
+\phi(x+h)-\phi(x-h)
+=2h\phi'(x)+O(h^3)
+\]
+
+\[
+\boxed{
+\phi'(x)\approx
+\frac{\phi(x+h)-\phi(x-h)}{2h}
+}
+\]
+
+<p>The approximation has second-order
+truncation error.</p>
+
+<h3>Numerical calculation</h3>
+
+\[
+\phi(x)=x^3,\qquad x=2,\qquad h=0.1
+\]
+
+<p>Exact derivative:</p>
+
+\[
+\phi'(2)=3(2)^2=12
+\]
+
+<p>Forward difference:</p>
+
+\[
+\frac{2.1^3-2^3}{0.1}
+=\frac{9.261-8}{0.1}
+\]
+
+\[
+\boxed{\phi'_F=12.61}
+\]
+
+<p>Central difference:</p>
+
+\[
+\frac{2.1^3-1.9^3}{0.2}
+=\frac{9.261-6.859}{0.2}
+\]
+
+\[
+\boxed{\phi'_C=12.01}
+\]
+
+<table>
+<tr><th>Method</th><th>Derivative</th><th>Absolute error</th></tr>
+<tr><td>Exact</td><td>12</td><td>0</td></tr>
+<tr><td>Forward</td><td>12.61</td><td>0.61</td></tr>
+<tr><td>Central</td><td>12.01</td><td>0.01</td></tr>
+</table>
+
+</details>
+
+<details>
+<summary>C2 — Finite-volume conservation [20 marks]</summary>
+
+<p>For a conserved scalar without
+internal sources:</p>
+
+\[
+\frac{d}{dt}\int_V C\,dV
++
+\int_S\mathbf J\cdot\mathbf n\,dS=0
+\]
+
+<p>For the fixed control volume:</p>
+
+\[
+V\frac{dC}{dt}
+=\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}}
+\]
+
+<h3>Explicit update</h3>
+
+\[
+V\frac{C^{n+1}-C^n}{\Delta t}
+=
+\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}}
+\]
+
+\[
+\boxed{
+C^{n+1}=C^n+
+\frac{\Delta t}{V}
+(\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}})
+}
+\]
+
+<h3>Numerical result</h3>
+
+\[
+C^{n+1}
+=2+\frac{0.1}{0.01}(0.06-0.04)
+\]
+
+\[
+\boxed{C^{n+1}=2.2\ \mathrm{kg/m^3}}
+\]
+
+<h3>Conservation check</h3>
+
+<p>Initial scalar mass:</p>
+
+\[
+M^n=0.01(2)=0.02\ \mathrm{kg}
+\]
+
+<p>Net scalar mass entering:</p>
+
+\[
+\Delta M=0.1(0.02)=0.002\ \mathrm{kg}
+\]
+
+\[
+M^{n+1}=0.022\ \mathrm{kg}
+\]
+
+<p>Adjacent finite volumes share
+equal and opposite numerical fluxes.
+Internal fluxes cancel when the
+cell equations are summed.</p>
+
+</details>
+
+<details>
+<summary>C3 — Numerical stability [20 marks]</summary>
+
+<h3>Courant number</h3>
+
+\[
+Co=\frac{U\Delta t}{\Delta x}
+\]
+
+\[
+Co=\frac{2(0.002)}{0.01}
+\]
+
+\[
+\boxed{Co=0.4}
+\]
+
+<h3>Diffusion number</h3>
+
+\[
+r=\frac{D\Delta t}{\Delta x^2}
+\]
+
+\[
+r=\frac{10^{-4}(0.002)}{0.01^2}
+\]
+
+\[
+\boxed{r=0.002}
+\]
+
+<h3>Combined monotonicity condition</h3>
+
+<p>For positive velocity, explicit
+upwind advection and central diffusion:</p>
+
+\[
+C_i^{n+1}
+=
+(Co+r)C_{i-1}^n
++(1-Co-2r)C_i^n
++rC_{i+1}^n
+\]
+
+<p>Nonnegative coefficients require:</p>
+
+\[
+Co+2r\le1
+\]
+
+\[
+0.4+2(0.002)=0.404
+\]
+
+\[
+\boxed{0.404&lt;1}
+\]
+
+<p>The specified time step satisfies
+the monotonicity condition.</p>
+
+<h3>Maximum time step</h3>
+
+\[
+\Delta t
+\left(
+\frac U{\Delta x}
++\frac{2D}{\Delta x^2}
+\right)\le1
+\]
+
+\[
+\Delta t_{\max}
+=
+\frac1{
+U/\Delta x+2D/\Delta x^2
+}
+\]
+
+\[
+=\frac1{200+2}
+\]
+
+\[
+\boxed{
+\Delta t_{\max}=0.0049505\ \mathrm s
+}
+\]
+
+</details>
+
+<details>
+<summary>C4 — Pressure-velocity coupling [20 marks]</summary>
+
+<h3>Physical explanation</h3>
+
+<p>In incompressible flow, pressure
+acts as a constraint that ensures
+the velocity field satisfies continuity.</p>
+
+\[
+\nabla\cdot\mathbf u=0
+\]
+
+<p>Pressure is not independently
+obtained from an incompressible
+equation of state.</p>
+
+<h3>Projection method</h3>
+
+<p>First calculate a provisional
+velocity field without the new
+pressure correction.</p>
+
+\[
+\mathbf u^*=
+\mathbf u^n+
+\Delta t\mathbf R^n
+\]
+
+<p>Here R contains the selected
+non-pressure momentum terms.</p>
+
+<p>Apply the pressure correction:</p>
+
+\[
+\mathbf u^{n+1}
+=
+\mathbf u^*
+-\frac{\Delta t}{\rho}\nabla p
+\]
+
+<p>Take the divergence:</p>
+
+\[
+\nabla\cdot\mathbf u^{n+1}
+=
+\nabla\cdot\mathbf u^*
+-\frac{\Delta t}{\rho}\nabla^2p
+\]
+
+<p>Enforce incompressibility:</p>
+
+\[
+0=
+\nabla\cdot\mathbf u^*
+-\frac{\Delta t}{\rho}\nabla^2p
+\]
+
+\[
+\boxed{
+\nabla^2p=
+\frac{\rho}{\Delta t}
+\nabla\cdot\mathbf u^*
+}
+\]
+
+<p>The pressure boundary conditions
+and reference pressure must be
+consistent with the velocity correction.</p>
+
+<h3>SIMPLE versus PISO</h3>
+
+<table>
+<tr><th>SIMPLE</th><th>PISO</th></tr>
+<tr><td>Iterative pressure correction.</td>
+<td>Multiple pressure-velocity corrections.</td></tr>
+<tr><td>Commonly used for steady calculations.</td>
+<td>Commonly used for transient calculations.</td></tr>
+<tr><td>Often requires under-relaxation.</td>
+<td>Often reduces splitting error within a time step.</td></tr>
+</table>
+
+<h3>Rhie-Chow interpolation</h3>
+
+<p>On collocated grids, naive face
+velocity interpolation may allow
+alternating pressure values without
+an appropriate velocity response.</p>
+
+<p>Rhie-Chow-type interpolation
+couples face fluxes to pressure
+differences, suppressing spurious
+checkerboard pressure modes.</p>
+
+</details>
+
+<details>
+<summary>C5 — Verification and validation [20 marks]</summary>
+
+<p>Define fine, medium and coarse
+solutions respectively:</p>
+
+\[
+\phi_1=1.13,\quad
+\phi_2=1.16,\quad
+\phi_3=1.28
+\]
+
+\[
+r=2
+\]
+
+<h3>Observed convergence order</h3>
+
+\[
+p=
+\frac{
+\ln\left|
+\frac{\phi_3-\phi_2}{\phi_2-\phi_1}
+\right|
+}{\ln r}
+\]
+
+\[
+p=\frac{\ln(0.12/0.03)}{\ln2}
+\]
+
+\[
+\boxed{p=2}
+\]
+
+<h3>Richardson extrapolation</h3>
+
+\[
+\phi_{\mathrm{ext}}
+=
+\phi_1+
+\frac{\phi_1-\phi_2}{r^p-1}
+\]
+
+\[
+=1.13+\frac{1.13-1.16}{4-1}
+\]
+
+\[
+\boxed{\phi_{\mathrm{ext}}=1.12}
+\]
+
+<h3>Fine-grid convergence index</h3>
+
+\[
+e_a=
+\left|
+\frac{\phi_1-\phi_2}{\phi_1}
+\right|
+\]
+
+\[
+GCI_{\mathrm{fine}}
+=
+\frac{1.25e_a}{r^p-1}\times100\%
+\]
+
+\[
+=
+\frac{1.25(0.03/1.13)}3\times100\%
+\]
+
+\[
+\boxed{GCI_{\mathrm{fine}}\approx1.106\%}
+\]
+
+<h3>Interpretation</h3>
+
+<p>Verification assesses whether
+the mathematical equations have
+been solved correctly.</p>
+
+<p>Validation assesses whether the
+mathematical model adequately
+represents physical reality.</p>
+
+<p>Grid convergence alone does not
+establish physical accuracy.</p>
+
+</details>
+
+<hr>
+
+<h2>9.5 Paper D — Wave mechanics</h2>
+
+<details>
+<summary>D1 — Linear wave theory derivation [25 marks]</summary>
+
+<h3>Step 1: Governing equation</h3>
+
+<p>Irrotational motion permits:</p>
+
+\[
+\mathbf u=\nabla\phi
+\]
+
+<p>Incompressibility requires:</p>
+
+\[
+\nabla\cdot\mathbf u=0
+\]
+
+\[
+\boxed{\phi_{xx}+\phi_{zz}=0}
+\]
+
+<h3>Step 2: Boundary conditions</h3>
+
+<p>Impermeable horizontal seabed:</p>
+
+\[
+\phi_z=0\quad\text{at }z=-d
+\]
+
+<p>Exact kinematic condition:</p>
+
+\[
+\eta_t+\phi_x\eta_x=\phi_z
+\quad\text{at }z=\eta
+\]
+
+<p>Exact dynamic condition:</p>
+
+\[
+\phi_t+\frac12
+(\phi_x^2+\phi_z^2)+g\eta=0
+\quad\text{at }z=\eta
+\]
+
+<h3>Step 3: Linearisation</h3>
+
+<p>For sufficiently small amplitude,
+neglect products of first-order
+quantities and evaluate the conditions
+at the mean free surface.</p>
+
+\[
+\boxed{\eta_t=\phi_z\quad\text{at }z=0}
+\]
+
+\[
+\boxed{\phi_t+g\eta=0\quad\text{at }z=0}
+\]
+
+<h3>Step 4: Separate the velocity potential</h3>
+
+\[
+\psi=\omega t-kx
+\]
+
+\[
+\phi=F(z)\cos\psi
+\]
+
+<p>Substitute into Laplace's equation:</p>
+
+\[
+F''-k^2F=0
+\]
+
+\[
+F=A\cosh[k(z+d)]
++B\sinh[k(z+d)]
+\]
+
+<p>The seabed condition gives B = 0.</p>
+
+\[
+\phi=A\cosh[k(z+d)]\cos\psi
+\]
+
+<h3>Step 5: Dynamic condition</h3>
+
+\[
+\phi_t=
+-A\omega\cosh[k(z+d)]\sin\psi
+\]
+
+<p>At z = 0:</p>
+
+\[
+-A\omega\cosh(kd)\sin\psi
++ga\sin\psi=0
+\]
+
+\[
+A=\frac{ga}{\omega\cosh(kd)}
+\]
+
+\[
+\boxed{
+\phi=
+\frac{ga}{\omega}
+\frac{\cosh[k(z+d)]}{\cosh(kd)}
+\cos\psi
+}
+\]
+
+<h3>Step 6: Kinematic condition</h3>
+
+\[
+\eta_t=a\omega\cos\psi
+\]
+
+\[
+\phi_z=
+\frac{gak}{\omega}
+\frac{\sinh[k(z+d)]}{\cosh(kd)}
+\cos\psi
+\]
+
+<p>At z = 0:</p>
+
+\[
+a\omega=
+\frac{gak}{\omega}\tanh(kd)
+\]
+
+\[
+\boxed{\omega^2=gk\tanh(kd)}
+\]
+
+<div class="exam-tip">
+<p>Full derivation marks require the
+physical boundary conditions,
+not merely the final dispersion equation.</p>
+</div>
+
+</details>
+
+<details>
+<summary>D2 — Deep-water wave kinematics [25 marks]</summary>
+
+\[
+H=4\ \mathrm m,\quad a=2\ \mathrm m
+\]
+
+\[
+T=10\ \mathrm s
+\]
+
+<h3>Angular frequency</h3>
+
+\[
+\omega=\frac{2\pi}{10}
+\]
+
+\[
+\boxed{\omega=0.628319\ \mathrm{rad/s}}
+\]
+
+<h3>Wavenumber</h3>
+
+\[
+k=\frac{\omega^2}{g}
+\]
+
+\[
+\boxed{k=0.040243\ \mathrm{m^{-1}}}
+\]
+
+<h3>Wavelength</h3>
+
+\[
+\lambda=\frac{2\pi}{k}
+\]
+
+\[
+\boxed{\lambda=156.13\ \mathrm m}
+\]
+
+<h3>Phase and group velocities</h3>
+
+\[
+c=\frac{\omega}{k}
+\]
+
+\[
+\boxed{c=15.613\ \mathrm{m/s}}
+\]
+
+\[
+\boxed{c_g=7.807\ \mathrm{m/s}}
+\]
+
+<h3>Velocity amplitude at z = -20 m</h3>
+
+\[
+u_m=a\omega e^{kz}
+\]
+
+\[
+u_m=2(0.628319)e^{-0.80486}
+\]
+
+\[
+\boxed{u_m\approx0.562\ \mathrm{m/s}}
+\]
+
+<h3>Acceleration amplitude</h3>
+
+\[
+\dot u_m=\omega u_m
+\]
+
+\[
+\boxed{\dot u_m\approx0.353\ \mathrm{m/s^2}}
+\]
+
+<h3>Dynamic pressure amplitude</h3>
+
+\[
+p'_m=\rho gae^{kz}
+\]
+
+\[
+p'_m=1025(9.81)(2)e^{-0.80486}
+\]
+
+\[
+\boxed{p'_m\approx8.99\ \mathrm{kPa}}
+\]
+
+<p>These are amplitudes, not necessarily
+simultaneous instantaneous values.</p>
+
+</details>
+
+<details>
+<summary>D3 — Finite-depth dispersion and phase [25 marks]</summary>
+
+\[
+T=10\ \mathrm s,\qquad d=40\ \mathrm m
+\]
+
+\[
+\omega=0.628319\ \mathrm{rad/s}
+\]
+
+<h3>Dispersion residual</h3>
+
+\[
+F(k)=9.81k\tanh(40k)-0.394784
+\]
+
+<p>Use Newton-Raphson iteration:</p>
+
+\[
+F'(k)=
+9.81[\tanh(40k)+40k\operatorname{sech}^2(40k)]
+\]
+
+\[
+k_{n+1}=k_n-\frac{F(k_n)}{F'(k_n)}
+\]
+
+<p>Starting with the deep-water estimate,
+the iteration converges approximately to:</p>
+
+\[
+\boxed{k\approx0.04294\ \mathrm{m^{-1}}}
+\]
+
+<h3>Wavelength</h3>
+
+\[
+\lambda=\frac{2\pi}{k}
+\]
+
+\[
+\boxed{\lambda\approx146.3\ \mathrm m}
+\]
+
+<h3>Water-depth regime</h3>
+
+\[
+\frac d\lambda\approx0.273
+\]
+
+<p>The wave is in intermediate water.</p>
+
+<h3>Group velocity</h3>
+
+\[
+c=\frac{\omega}{k}\approx14.63\ \mathrm{m/s}
+\]
+
+\[
+c_g=
+\frac c2
+\left(1+\frac{2kd}{\sinh(2kd)}\right)
+\]
+
+\[
+\boxed{c_g\approx8.93\ \mathrm{m/s}}
+\]
+
+<h3>Phase difference</h3>
+
+\[
+|\Delta\psi|=k(30)
+\]
+
+\[
+|\Delta\psi|\approx1.288\ \mathrm{rad}
+\]
+
+\[
+\boxed{|\Delta\psi|\approx73.8^\circ}
+\]
+
+<h3>Python verification</h3>
+
+<pre><code class="language-python">import numpy as np
+from scipy.optimize import brentq
+
+g = 9.81
+T = 10.0
+d = 40.0
+
+omega = 2*np.pi/T
+
+def residual(k):
+    return g*k*np.tanh(k*d)-omega**2
+
+k = brentq(residual, 1e-12, 1.0)
+
+wavelength = 2*np.pi/k
+c = omega/k
+
+cg = c/2 * (
+    1 + 2*k*d/np.sinh(2*k*d)
+)
+
+phase = np.degrees(k*30)
+
+print("k:", k)
+print("Wavelength:", wavelength)
+print("Group velocity:", cg)
+print("Phase difference:", phase)
+</code></pre>
+
+</details>
+
+<details>
+<summary>D4 — Energy and random waves [25 marks]</summary>
+
+<h3>Regular-wave energy</h3>
+
+\[
+E=\frac18\rho gH^2
+\]
+
+\[
+E=\frac18(1025)(9.81)(3)^2
+\]
+
+\[
+\boxed{E=11312.16\ \mathrm{J/m^2}}
+\]
+
+<h3>Energy flux</h3>
+
+\[
+P=Ec_g
+\]
+
+\[
+P=11312.15625(8)
+\]
+
+\[
+\boxed{P=90.497\ \mathrm{kW/m}}
+\]
+
+<h3>Shoaling</h3>
+
+\[
+H_1^2c_{g1}=H_2^2c_{g2}
+\]
+
+\[
+H_2=3\sqrt{\frac85}
+\]
+
+\[
+\boxed{H_2=3.795\ \mathrm m}
+\]
+
+<h3>Random-sea significant wave height</h3>
+
+\[
+H_{m0}=4\sqrt{m_0}
+\]
+
+\[
+=4\sqrt{0.5625}
+\]
+
+\[
+\boxed{H_{m0}=3\ \mathrm m}
+\]
+
+<h3>Zero-crossing period estimate</h3>
+
+\[
+T_{m02}=\sqrt{\frac{m_0}{m_2}}
+\]
+
+\[
+=\sqrt{\frac{0.5625}{0.01}}
+\]
+
+\[
+\boxed{T_{m02}=7.5\ \mathrm s}
+\]
+
+</details>
+
+<hr>
+
+<h2>9.6 Paper E — Buoyancy-driven flows</h2>
+
+<details>
+<summary>E1 — Reduced gravity and gravity currents [25 marks]</summary>
+
+<h3>Reduced gravity</h3>
+
+\[
+g'=9.81\frac{1040-1000}{1000}
+\]
+
+\[
+\boxed{g'=0.3924\ \mathrm{m/s^2}}
+\]
+
+<h3>Boussinesq approximation</h3>
+
+\[
+\frac{\Delta\rho}{\rho_0}
+=\frac{40}{1000}=0.04
+\]
+
+<p>The relative density difference
+is 4%. A Boussinesq approximation
+may be reasonable for a preliminary
+model, but its suitability depends
+on the required accuracy.</p>
+
+<h3>Front velocity</h3>
+
+\[
+U_f=Fr_f\sqrt{g'h}
+\]
+
+\[
+=0.8\sqrt{0.3924(0.15)}
+\]
+
+\[
+\boxed{U_f=0.1941\ \mathrm{m/s}}
+\]
+
+<h3>Travel time</h3>
+
+\[
+t=\frac2{U_f}
+\]
+
+\[
+\boxed{t\approx10.30\ \mathrm s}
+\]
+
+<h3>Bulk Richardson number</h3>
+
+\[
+Ri=\frac{g'h}{U_f^2}
+\]
+
+\[
+Ri=\frac1{Fr_f^2}
+\]
+
+\[
+\boxed{Ri=1.5625}
+\]
+
+</details>
+
+<details>
+<summary>E2 — Emptying-box flow [25 marks]</summary>
+
+<h3>Discharge</h3>
+
+<p>Equate the ideal effective
+buoyancy head to velocity head:</p>
+
+\[
+g'h=\frac{U^2}{2}
+\]
+
+\[
+U=\sqrt{2g'h}
+\]
+
+<p>Introduce the discharge coefficient:</p>
+
+\[
+Q=C_dA_o\sqrt{2g'h}
+\]
+
+<h3>Volume conservation</h3>
+
+\[
+V=Ah
+\]
+
+\[
+\frac{dV}{dt}=-Q
+\]
+
+\[
+A\frac{dh}{dt}
+=-C_dA_o\sqrt{2g'h}
+\]
+
+<h3>Separate and integrate</h3>
+
+\[
+h^{-1/2}dh
+=
+-\frac{C_dA_o\sqrt{2g'}}A\,dt
+\]
+
+\[
+2\sqrt h=
+-\frac{C_dA_o\sqrt{2g'}}A t
++2\sqrt{h_0}
+\]
+
+\[
+\boxed{
+h(t)=
+\left[
+\sqrt{h_0}
+-\frac{C_dA_o\sqrt{2g'}}{2A}t
+\right]^2
+}
+\]
+
+<h3>Emptying time</h3>
+
+<p>Set h = 0:</p>
+
+\[
+t_e=
+\frac{2A\sqrt{h_0}}
+{C_dA_o\sqrt{2g'}}
+\]
+
+\[
+t_e=
+\frac{2(2)\sqrt1}
+{0.6(0.01)\sqrt{2(0.2)}}
+\]
+
+\[
+\boxed{t_e\approx1054.1\ \mathrm s}
+\]
+
+\[
+\boxed{t_e\approx17.57\ \mathrm{min}}
+\]
+
+<p>The solution terminates at the
+emptying time. Squaring the expression
+beyond that point would produce an
+unphysical increase in depth.</p>
+
+</details>
+
+<details>
+<summary>E3 — Turbulent jets and plumes [25 marks]</summary>
+
+<h3>Integral flux definitions</h3>
+
+\[
+Q=\pi R^2W
+\]
+
+\[
+M=\pi R^2W^2
+\]
+
+\[
+B=\pi R^2Wb
+\]
+
+<h3>Entrainment equation</h3>
+
+<p>The entrained volume per unit
+vertical distance equals the
+circumference multiplied by the
+entrainment velocity.</p>
+
+\[
+\frac{dQ}{dz}=2\pi R\alpha W
+\]
+
+<p>From the momentum definition:</p>
+
+\[
+RW=\sqrt{\frac M\pi}
+\]
+
+\[
+\boxed{
+\frac{dQ}{dz}=2\alpha\sqrt{\pi M}
+}
+\]
+
+<h3>Pure jet</h3>
+
+<p>In a homogeneous environment,
+with negligible buoyancy:</p>
+
+\[
+M=M_0
+\]
+
+\[
+\frac{dQ}{dz}=\mathrm{constant}
+\]
+
+<p>Far from the source:</p>
+
+\[
+Q\propto z
+\]
+
+\[
+W=\frac MQ
+\]
+
+\[
+\boxed{W\propto z^{-1}}
+\]
+
+<h3>Pure plume</h3>
+
+<p>For conserved positive buoyancy flux:</p>
+
+\[
+B=B_0
+\]
+
+\[
+\frac{dQ}{dz}\propto M^{1/2}
+\]
+
+\[
+\frac{dM}{dz}=\frac{B_0Q}{M}
+\]
+
+<p>Assume power-law solutions:</p>
+
+\[
+Q\propto z^q,\qquad M\propto z^m
+\]
+
+<p>From entrainment:</p>
+
+\[
+q-1=\frac m2
+\]
+
+<p>From momentum conservation:</p>
+
+\[
+m-1=q-m
+\]
+
+\[
+q=2m-1
+\]
+
+<p>Substitute into the first equation:</p>
+
+\[
+2m-2=\frac m2
+\]
+
+\[
+\frac32m=2
+\]
+
+\[
+m=\frac43
+\]
+
+\[
+q=\frac53
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{Q\propto z^{5/3}}
+\]
+
+\[
+\boxed{M\propto z^{4/3}}
+\]
+
+\[
+W=\frac MQ\propto z^{4/3-5/3}
+\]
+
+\[
+\boxed{W\propto z^{-1/3}}
+\]
+
+</details>
+
+<details>
+<summary>E4 — Stratification and mixing [25 marks]</summary>
+
+<h3>Buoyancy frequency</h3>
+
+\[
+N^2=-\frac g{\rho_0}\frac{d\rho}{dz}
+\]
+
+\[
+N^2=-\frac{9.81}{1000}(-0.8)
+\]
+
+\[
+N^2=0.007848\ \mathrm{s^{-2}}
+\]
+
+\[
+\boxed{N=0.08859\ \mathrm{s^{-1}}}
+\]
+
+<h3>Buoyancy period</h3>
+
+\[
+T_N=\frac{2\pi}{N}
+\]
+
+\[
+\boxed{T_N\approx70.93\ \mathrm s}
+\]
+
+<h3>Gradient Richardson number</h3>
+
+\[
+Ri_g=\frac{N^2}{(dU/dz)^2}
+\]
+
+\[
+=\frac{0.007848}{0.1^2}
+\]
+
+\[
+\boxed{Ri_g=0.7848}
+\]
+
+<p>The local value exceeds one-quarter.
+This indicates strong stabilising
+stratification relative to the
+specified shear.</p>
+
+<p>For the ideal Miles-Howard stability
+criterion, the condition must hold
+throughout the relevant flow domain.</p>
+
+<h3>Ozmidov length</h3>
+
+\[
+L_O=\sqrt{\frac{\varepsilon}{N^3}}
+\]
+
+\[
+\boxed{L_O\approx0.0379\ \mathrm m}
+\]
+
+<h3>Turbulent diffusivity</h3>
+
+\[
+K_\rho=\Gamma\frac{\varepsilon}{N^2}
+\]
+
+\[
+K_\rho=
+\frac{0.2(10^{-6})}{0.007848}
+\]
+
+\[
+\boxed{
+K_\rho\approx2.548\times10^{-5}\ \mathrm{m^2/s}
+}
+\]
+
+</details>
+
+<hr>
+
+<h2>9.7 Paper F — Hydrodynamic loading</h2>
+
+<details>
+<summary>F1 — Morison equation [25 marks]</summary>
+
+\[
+D=2\ \mathrm m,\quad U_m=1.5\ \mathrm{m/s}
+\]
+
+\[
+T=8\ \mathrm s
+\]
+
+<h3>Reynolds number</h3>
+
+\[
+Re=\frac{U_mD}{\nu}
+\]
+
+\[
+\boxed{Re=3\times10^6}
+\]
+
+<h3>Keulegan-Carpenter number</h3>
+
+\[
+KC=\frac{U_mT}{D}
+\]
+
+\[
+\boxed{KC=6}
+\]
+
+<h3>Drag amplitude</h3>
+
+\[
+A=\frac12\rho C_DDU_m^2
+\]
+
+\[
+A=\frac12(1025)(1)(2)(1.5)^2
+\]
+
+\[
+\boxed{A=2306.25\ \mathrm{N/m}}
+\]
+
+<h3>Inertia amplitude</h3>
+
+\[
+\omega=\frac{2\pi}{8}
+\]
+
+\[
+B=\rho C_M\frac{\pi D^2}{4}\omega U_m
+\]
+
+\[
+B=1025(2)\pi
+\left(\frac{2\pi}{8}\right)(1.5)
+\]
+
+\[
+\boxed{B\approx7587.26\ \mathrm{N/m}}
+\]
+
+<h3>Combined maximum</h3>
+
+\[
+f=A\sin\psi|\sin\psi|+B\cos\psi
+\]
+
+<p>On the positive sine half-cycle:</p>
+
+\[
+f=A\sin^2\psi+B\cos\psi
+\]
+
+\[
+\frac{df}{d\psi}
+=
+\sin\psi(2A\cos\psi-B)
+\]
+
+<p>An interior maximum is possible when:</p>
+
+\[
+\cos\psi=\frac{B}{2A}
+\]
+
+<p>Here:</p>
+
+\[
+B&gt;2A
+\]
+
+<p>Consequently, the maximum magnitude
+occurs at the pure-inertia phase.</p>
+
+\[
+\boxed{f_{\max}\approx7.587\ \mathrm{kN/m}}
+\]
+
+<h3>Dominant component</h3>
+
+\[
+\frac AB\approx0.304
+\]
+
+<p>Inertia dominates under the
+prescribed coefficients and flow.</p>
+
+</details>
+
+<details>
+<summary>F2 — Steady current loading on a jacket [25 marks]</summary>
+
+\[
+D=4\ \mathrm m,\quad d=40\ \mathrm m
+\]
+
+\[
+U=1.2\ \mathrm{m/s},\quad C_D=1.1
+\]
+
+<h3>Distributed drag</h3>
+
+\[
+f_D=\frac12\rho C_DDU^2
+\]
+
+\[
+=\frac12(1025)(1.1)(4)(1.2)^2
+\]
+
+\[
+\boxed{f_D=3247.2\ \mathrm{N/m}}
+\]
+
+<h3>Base shear per column</h3>
+
+\[
+F=f_Dd
+\]
+
+\[
+\boxed{F=129.888\ \mathrm{kN}}
+\]
+
+<h3>Overturning moment</h3>
+
+<p>Let y denote elevation above
+the seabed.</p>
+
+\[
+M=\int_0^d yf_D\,dy
+\]
+
+\[
+M=f_D\left[\frac{y^2}{2}\right]_0^d
+\]
+
+\[
+M=\frac12f_Dd^2
+\]
+
+\[
+M=\frac12(3247.2)(40)^2
+\]
+
+\[
+\boxed{M=2.59776\ \mathrm{MN\,m}}
+\]
+
+<h3>Total four-column loading</h3>
+
+\[
+F_{\mathrm{total}}=4F
+\]
+
+\[
+\boxed{F_{\mathrm{total}}=519.552\ \mathrm{kN}}
+\]
+
+\[
+M_{\mathrm{total}}=4M
+\]
+
+\[
+\boxed{M_{\mathrm{total}}=10.39104\ \mathrm{MN\,m}}
+\]
+
+<h3>Limitations</h3>
+
+<ul>
+<li>Uniform steady current.</li>
+<li>Constant drag coefficient.</li>
+<li>No wave-induced acceleration.</li>
+<li>No shielding or wake interference.</li>
+<li>No diagonal or horizontal brace loading.</li>
+<li>Fixed structural members.</li>
+</ul>
+
+<p>The result is a four-column
+estimate, not the complete jacket load.</p>
+
+</details>
+
+<details>
+<summary>F3 — Inclined members and wave phase [25 marks]</summary>
+
+<h3>Normal velocity</h3>
+
+\[
+U_n=U\sin\theta
+\]
+
+\[
+U_n=2\sin30^\circ
+\]
+
+\[
+\boxed{U_n=1\ \mathrm{m/s}}
+\]
+
+<h3>Normal drag</h3>
+
+\[
+f_n=\frac12\rho C_DDU_n^2
+\]
+
+\[
+=\frac12(1025)(1)(1)(1)^2
+\]
+
+\[
+\boxed{f_n=512.5\ \mathrm{N/m}}
+\]
+
+<h3>Global flow-direction component</h3>
+
+\[
+f_x=f_n\sin\theta
+\]
+
+\[
+\boxed{f_x=256.25\ \mathrm{N/m}}
+\]
+
+<p>The force magnitude normal to the
+member differs from the component
+along the incident flow direction.</p>
+
+<h3>Phase difference</h3>
+
+\[
+|\Delta\psi|=\frac{2\pi}{\lambda}\Delta x
+\]
+
+\[
+=\frac{2\pi}{150}(30)
+\]
+
+\[
+\boxed{|\Delta\psi|=72^\circ}
+\]
+
+<h3>Combined harmonic inertia</h3>
+
+\[
+F_{\mathrm{combined},m}
+=
+2F_0|\cos(\Delta\psi/2)|
+\]
+
+\[
+=2(100)\cos36^\circ
+\]
+
+\[
+\boxed{F_{\mathrm{combined},m}=161.803\ \mathrm{kN}}
+\]
+
+<p>The combined amplitude is smaller
+than 200 kN because the two members
+do not experience peak loading
+simultaneously.</p>
+
+</details>
+
+<details>
+<summary>F4 — Vortex shedding and structural response [25 marks]</summary>
+
+<h3>Shedding frequency</h3>
+
+\[
+f_s=St\frac UD
+\]
+
+\[
+=0.2\frac51
+\]
+
+\[
+\boxed{f_s=1\ \mathrm{Hz}}
+\]
+
+<h3>Reduced velocity</h3>
+
+\[
+U_r=\frac{U}{f_nD}
+\]
+
+\[
+\boxed{U_r=4.167}
+\]
+
+<h3>Frequency ratio</h3>
+
+\[
+r=\frac{f_s}{f_n}
+\]
+
+\[
+\boxed{r=0.8333}
+\]
+
+<h3>Dynamic amplification</h3>
+
+\[
+DAF=
+\frac1{\sqrt{(1-r^2)^2+(2\zeta r)^2}}
+\]
+
+\[
+=
+\frac1{\sqrt{
+(1-0.8333^2)^2+
+[2(0.05)(0.8333)]^2
+}}
+\]
+
+\[
+\boxed{DAF\approx3.16}
+\]
+
+<h3>Interpretation</h3>
+
+<p>The prescribed excitation frequency
+is approaching the structural
+natural frequency, so dynamic
+amplification is significant.</p>
+
+<p>However, actual vortex-induced
+vibration involves fluid-structure
+interaction, changing lift forces,
+possible lock-in, added mass,
+hydrodynamic damping and nonlinear
+structural response.</p>
+
+<p>A fixed-frequency oscillator model
+does not capture all these effects.</p>
+
+</details>
+
+<hr>
+
+<h2>9.8 Paper G — Sediment transport</h2>
+
+<details>
+<summary>G1 — Pollutant advection and diffusion [20 marks]</summary>
+
+<h3>Governing equation</h3>
+
+\[
+C_t+UC_x=DC_{xx}
+\]
+
+<p>For an instantaneous release
+in an infinite uniform domain:</p>
+
+\[
+C(x,t)=
+\frac{M}{A\sqrt{4\pi Dt}}
+\exp\left[
+-\frac{(x-Ut)^2}{4Dt}
+\right]
+\]
+
+<h3>Plume centre</h3>
+
+\[
+x_c=Ut
+\]
+
+\[
+\boxed{x_c=50\ \mathrm m}
+\]
+
+<h3>Standard deviation</h3>
+
+\[
+\sigma_x=\sqrt{2Dt}
+\]
+
+\[
+=\sqrt{2(0.2)(100)}
+\]
+
+\[
+\boxed{\sigma_x=6.325\ \mathrm m}
+\]
+
+<h3>Maximum concentration</h3>
+
+<p>The exponential equals one
+at the plume centre.</p>
+
+\[
+C_{\max}
+=
+\frac{100}{20\sqrt{4\pi(0.2)(100)}}
+\]
+
+\[
+\boxed{C_{\max}\approx0.3154\ \mathrm{kg/m^3}}
+\]
+
+<p>Equivalently:</p>
+
+\[
+C_{\max}\approx315.4\ \mathrm{mg/L}
+\]
+
+<h3>Limitations</h3>
+
+<ul>
+<li>Constant flow velocity and diffusivity.</li>
+<li>Instantaneous cross-sectionally mixed release.</li>
+<li>Infinite one-dimensional domain.</li>
+<li>No reactions, settling or adsorption.</li>
+<li>No spatial variation in river geometry.</li>
+</ul>
+
+</details>
+
+<details>
+<summary>G2 — Particle settling [20 marks]</summary>
+
+<h3>Terminal force balance</h3>
+
+<p>Submerged particle weight:</p>
+
+\[
+W'=(\rho_s-\rho)g\frac{\pi d_p^3}{6}
+\]
+
+<p>Stokes drag:</p>
+
+\[
+F_D=3\pi\mu d_pw_s
+\]
+
+<p>At terminal velocity:</p>
+
+\[
+(\rho_s-\rho)g\frac{\pi d_p^3}{6}
+=
+3\pi\mu d_pw_s
+\]
+
+\[
+\boxed{
+w_s=
+\frac{(\rho_s-\rho)gd_p^2}{18\mu}
+}
+\]
+
+<p>Using dynamic viscosity equal to
+density times kinematic viscosity:</p>
+
+\[
+\boxed{
+w_s=\frac{Rgd_p^2}{18\nu}
+}
+\]
+
+<h3>Diameter conversion</h3>
+
+\[
+d_p=0.02\ \mathrm{mm}
+=2\times10^{-5}\ \mathrm m
+\]
+
+\[
+R=\frac{2650-1000}{1000}=1.65
+\]
+
+<h3>Settling velocity</h3>
+
+\[
+w_s=
+\frac{1.65(9.81)(2\times10^{-5})^2}
+{18(10^{-6})}
+\]
+
+\[
+\boxed{w_s=3.597\times10^{-4}\ \mathrm{m/s}}
+\]
+
+<h3>Particle Reynolds number</h3>
+
+\[
+Re_p=\frac{w_sd_p}{\nu}
+\]
+
+\[
+\boxed{Re_p=0.007194}
+\]
+
+<p>The Reynolds number is much
+smaller than one, supporting
+the creeping-flow approximation.</p>
+
+<h3>Settling time</h3>
+
+\[
+t_s=\frac2{w_s}
+\]
+
+\[
+\boxed{t_s\approx5560\ \mathrm s}
+\]
+
+\[
+\boxed{t_s\approx92.7\ \mathrm{min}}
+\]
+
+</details>
+
+<details>
+<summary>G3 — Sediment inception and bedload [20 marks]</summary>
+
+<h3>Bed shear stress</h3>
+
+<p>For a wide channel:</p>
+
+\[
+\tau_b=\rho ghS_f
+\]
+
+\[
+=1000(9.81)(2)(0.0002)
+\]
+
+\[
+\boxed{\tau_b=3.924\ \mathrm{Pa}}
+\]
+
+<h3>Shear velocity</h3>
+
+\[
+u_*=\sqrt{\frac{\tau_b}{\rho}}
+\]
+
+\[
+\boxed{u_*=0.06264\ \mathrm{m/s}}
+\]
+
+<h3>Shields parameter</h3>
+
+\[
+\theta=
+\frac{3.924}{(2650-1000)(9.81)(0.001)}
+\]
+
+\[
+\boxed{\theta=0.24242}
+\]
+
+<h3>Mobility</h3>
+
+\[
+\theta&gt;\theta_c
+\]
+
+\[
+0.24242&gt;0.047
+\]
+
+<p>The sediment is mobile under
+the adopted threshold model.</p>
+
+<h3>Bedload transport</h3>
+
+\[
+q_b=
+8\sqrt{Rgd_p^3}
+(\theta-\theta_c)^{3/2}
+\]
+
+\[
+q_b=
+8\sqrt{1.65(9.81)(0.001)^3}
+(0.24242-0.047)^{3/2}
+\]
+
+\[
+\boxed{
+q_b\approx8.79\times10^{-5}\ \mathrm{m^2/s}
+}
+\]
+
+<p>The result assumes that the
+calculated boundary shear represents
+the stress relevant to grain motion.</p>
+
+</details>
+
+<details>
+<summary>G4 — Suspended sediment [20 marks]</summary>
+
+<h3>Vertical flux equilibrium</h3>
+
+\[
+-w_sC-\varepsilon_s\frac{dC}{dz}=0
+\]
+
+\[
+\varepsilon_s=
+\kappa u_*z(1-z/h)
+\]
+
+<p>Therefore:</p>
+
+\[
+\frac1C\frac{dC}{dz}
+=
+-\frac{w_s}{\kappa u_*z(1-z/h)}
+\]
+
+<p>Define:</p>
+
+\[
+P=\frac{w_s}{\kappa u_*}
+\]
+
+\[
+\frac{dC}{C}
+=
+-P\frac h{z(h-z)}dz
+\]
+
+<h3>Partial fraction expansion</h3>
+
+\[
+\frac h{z(h-z)}
+=
+\frac1z+\frac1{h-z}
+\]
+
+<p>Integrate:</p>
+
+\[
+\ln C=-P[\ln z-\ln(h-z)]+K
+\]
+
+<p>Apply the reference condition
+C(a) = Ca:</p>
+
+\[
+\ln\left(\frac C{C_a}\right)
+=
+P\ln\left[
+\frac{h-z}{z}\frac a{h-a}
+\right]
+\]
+
+\[
+\boxed{
+\frac C{C_a}
+=
+\left[
+\frac{h-z}{z}
+\frac a{h-a}
+\right]^P
+}
+\]
+
+<h3>Rouse number</h3>
+
+\[
+P=\frac{0.01}{0.41(0.05)}
+\]
+
+\[
+\boxed{P=0.487805}
+\]
+
+<h3>Mid-depth concentration</h3>
+
+<p>At z = 1 m:</p>
+
+\[
+C=
+0.002
+\left[
+\frac{2-1}{1}
+\frac{0.1}{2-0.1}
+\right]^{0.487805}
+\]
+
+\[
+C=0.002(1/19)^{0.487805}
+\]
+
+\[
+\boxed{C\approx4.75\times10^{-4}}
+\]
+
+<p>The concentration is a
+dimensionless solid-volume fraction.</p>
+
+</details>
+
+<details>
+<summary>G5 — Morphodynamics [20 marks]</summary>
+
+<h3>Solid-volume conservation</h3>
+
+<p>Consider a bed control volume
+of length dx and unit width.</p>
+
+<p>The change in solid sediment
+volume is:</p>
+
+\[
+(1-p)\Delta x\frac{\partial z_b}{\partial t}
+\]
+
+<p>The net sediment transport
+entering the control volume is:</p>
+
+\[
+q_{\mathrm{in}}-q_{\mathrm{out}}
+\]
+
+<p>Equating these quantities:</p>
+
+\[
+(1-p)\Delta x
+\frac{\partial z_b}{\partial t}
+=
+q_{\mathrm{in}}-q_{\mathrm{out}}
+\]
+
+<p>Divide by control-volume length
+and take the differential limit:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_b}{\partial x}=0
+}
+\]
+
+<h3>Numerical calculation</h3>
+
+\[
+\frac{dz_b}{dt}
+=
+-\frac{q_{\mathrm{out}}-q_{\mathrm{in}}}
+{(1-p)L}
+\]
+
+\[
+=
+-\frac{0.00016-0.0001}{0.6(20)}
+\]
+
+\[
+\boxed{
+\frac{dz_b}{dt}=-5\times10^{-6}\ \mathrm{m/s}
+}
+\]
+
+<p>After one hour:</p>
+
+\[
+\Delta z_b=-5\times10^{-6}(3600)
+\]
+
+\[
+\boxed{\Delta z_b=-0.018\ \mathrm m}
+\]
+
+<p>The bed erodes by 18 mm.</p>
+
+<h3>Hydrodynamic coupling</h3>
+
+<p>Changes in bed elevation alter
+water depth, velocity, hydraulic
+resistance and bed shear stress.</p>
+
+<p>These changes affect subsequent
+sediment transport. Consequently,
+the flow and bed evolution are
+generally coupled processes.</p>
+
+</details>
+
+<hr>
+
+<h2>9.9 Examination answer summary</h2>
+
+<table>
+<tr><th>Question</th><th>Key numerical results</th></tr>
+<tr><td>A1</td><td>T = 12.566 s; wavelength = 157.08 m; c = 12.5 m/s.</td></tr>
+<tr><td>A2</td><td>Depth integral = 37.927 sin(0.6t) m²/s.</td></tr>
+<tr><td>A3</td><td>Divergence and curl both zero.</td></tr>
+<tr><td>A4</td><td>Terminal velocity = 3 m/s; t95 = 1.498 s.</td></tr>
+<tr><td>A6</td><td>Frequencies 1 and 3 Hz; Newton result 1.416667.</td></tr>
+<tr><td>B1</td><td>235.44 kN; centre of pressure 2.667 m.</td></tr>
+<tr><td>B2</td><td>Q = 0.062832 m³/s; U2 = 8 m/s; pressure difference 30 kPa.</td></tr>
+<tr><td>B3</td><td>Plate force = 785.398 N.</td></tr>
+<tr><td>B5</td><td>Model speed = 1 m/s; Reynolds ratio = 1/125.</td></tr>
+<tr><td>C1</td><td>Forward = 12.61; central = 12.01.</td></tr>
+<tr><td>C2</td><td>Updated concentration = 2.2 kg/m³.</td></tr>
+<tr><td>C3</td><td>Co = 0.4; r = 0.002; maximum dt = 0.0049505 s.</td></tr>
+<tr><td>C5</td><td>Order = 2; extrapolated Cd = 1.12; GCI = 1.106%.</td></tr>
+<tr><td>D2</td><td>Wavelength = 156.13 m; velocity amplitude = 0.562 m/s.</td></tr>
+<tr><td>D3</td><td>Wavenumber approximately 0.04294; phase difference approximately 73.8 degrees.</td></tr>
+<tr><td>D4</td><td>Power = 90.497 kW/m; Hm0 = 3 m; Tm02 = 7.5 s.</td></tr>
+<tr><td>E1</td><td>Reduced gravity = 0.3924 m/s²; speed = 0.1941 m/s.</td></tr>
+<tr><td>E2</td><td>Emptying time = 1054.1 s.</td></tr>
+<tr><td>E4</td><td>N = 0.08859 per second; Ri = 0.7848.</td></tr>
+<tr><td>F1</td><td>KC = 6; maximum combined load approximately 7.587 kN/m.</td></tr>
+<tr><td>F2</td><td>Total base shear = 519.552 kN; moment = 10.39104 MN m.</td></tr>
+<tr><td>F3</td><td>Normal drag = 512.5 N/m; combined inertia = 161.803 kN.</td></tr>
+<tr><td>F4</td><td>Shedding frequency = 1 Hz; DAF = 3.16.</td></tr>
+<tr><td>G1</td><td>Centre = 50 m; spread = 6.325 m; peak concentration = 0.3154 kg/m³.</td></tr>
+<tr><td>G2</td><td>Settling velocity = 0.0003597 m/s; Re = 0.007194.</td></tr>
+<tr><td>G3</td><td>Shields parameter = 0.24242; bedload approximately 0.0000879 m²/s.</td></tr>
+<tr><td>G4</td><td>Rouse number = 0.487805; mid-depth concentration approximately 0.000475.</td></tr>
+<tr><td>G5</td><td>Bed erosion = 18 mm.</td></tr>
+</table>
+
+<h2>9.10 Interactive revision progress tracker</h2>
+
+<p>Enter your marks from each completed
+mock examination.</p>
+
+<div class="worked-example">
+
+<table>
+<tr><th>Subject</th><th>Marks obtained</th><th>Total</th></tr>
+<tr><td>Mathematics</td><td><input id="scoreA" type="number" min="0" max="60" placeholder="Marks"></td><td>60</td></tr>
+<tr><td>Fluid fundamentals</td><td><input id="scoreB" type="number" min="0" max="100" placeholder="Marks"></td><td>100</td></tr>
+<tr><td>CFD</td><td><input id="scoreC" type="number" min="0" max="100" placeholder="Marks"></td><td>100</td></tr>
+<tr><td>Wave mechanics</td><td><input id="scoreD" type="number" min="0" max="100" placeholder="Marks"></td><td>100</td></tr>
+<tr><td>Buoyancy flows</td><td><input id="scoreE" type="number" min="0" max="100" placeholder="Marks"></td><td>100</td></tr>
+<tr><td>Hydrodynamic loading</td><td><input id="scoreF" type="number" min="0" max="100" placeholder="Marks"></td><td>100</td></tr>
+<tr><td>Sediment transport</td><td><input id="scoreG" type="number" min="0" max="100" placeholder="Marks"></td><td>100</td></tr>
+</table>
+
+<button onclick="
+const names=[
+'Mathematics',
+'Fluid fundamentals',
+'CFD',
+'Wave mechanics',
+'Buoyancy flows',
+'Hydrodynamic loading',
+'Sediment transport'
+];
+const ids=['A','B','C','D','E','F','G'];
+const totals=[60,100,100,100,100,100,100];
+const results=[];
+const out=document.getElementById('examProgressResult');
+
+for(let i=0;i&lt;ids.length;i++){
+const raw=document.getElementById('score'+ids[i]).value;
+if(raw.trim()==='')continue;
+const value=Number(raw);
+if(!Number.isFinite(value)||value&lt;0||value&gt;totals[i]){
+out.textContent='Invalid marks for '+names[i];
+return;
+}
+results.push({
+name:names[i],
+score:value,
+total:totals[i],
+percent:100*value/totals[i]
+});
+}
+
+if(results.length===0){
+out.textContent='Enter at least one examination result.';
+return;
+}
+
+const average=results.reduce((s,r)=>s+r.percent,0)/results.length;
+const ranked=[...results].sort((a,b)=>a.percent-b.percent);
+const sum=results.reduce((s,r)=>s+r.score,0);
+const total=results.reduce((s,r)=>s+r.total,0);
+
+out.textContent=[
+'Completed papers: '+results.length+'/7',
+'Total marks: '+sum+'/'+total,
+'Equal-subject average: '+average.toFixed(2)+'%',
+'Marks-weighted average: '+(100*sum/total).toFixed(2)+'%',
+'',
+'Revision priorities:',
+...ranked.map((r,i)=>
+(i+1)+'. '+r.name+': '+r.percent.toFixed(1)+'%'
+)
+].join('\n');
+
+const chart=document.getElementById('examProgressChart');
+chart.replaceChildren();
+
+const ns='http://www.w3.org/2000/svg';
+
+results.forEach((r,i)=>{
+const y=20+i*48;
+const label=document.createElementNS(ns,'text');
+label.setAttribute('x','10');
+label.setAttribute('y',y+15);
+label.setAttribute('fill','currentColor');
+label.setAttribute('font-size','12');
+label.textContent=r.name;
+chart.appendChild(label);
+
+const bg=document.createElementNS(ns,'rect');
+bg.setAttribute('x','180');
+bg.setAttribute('y',y);
+bg.setAttribute('width','350');
+bg.setAttribute('height','22');
+bg.setAttribute('rx','4');
+bg.setAttribute('fill','#94a3b8');
+bg.setAttribute('opacity','.2');
+chart.appendChild(bg);
+
+const bar=document.createElementNS(ns,'rect');
+bar.setAttribute('x','180');
+bar.setAttribute('y',y);
+bar.setAttribute('width',350*r.percent/100);
+bar.setAttribute('height','22');
+bar.setAttribute('rx','4');
+bar.setAttribute('fill',
+r.percent&gt;=70?'#16a34a':
+r.percent&gt;=50?'#d97706':'#dc2626'
+);
+chart.appendChild(bar);
+
+const score=document.createElementNS(ns,'text');
+score.setAttribute('x','545');
+score.setAttribute('y',y+15);
+score.setAttribute('fill','currentColor');
+score.setAttribute('font-size','13');
+score.textContent=r.percent.toFixed(1)+'%';
+chart.appendChild(score);
+});
+">Analyse revision performance</button>
+
+<pre id="examProgressResult">
+Enter your completed examination marks.
+</pre>
+
+<svg id="examProgressChart"
+viewBox="0 0 620 360" width="100%">
+</svg>
+
+<p>These marks are for personal revision
+only. They are not an official MSc
+classification or academic prediction.</p>
+
+</div>
+
+<h2>9.11 Final examination preparation strategy</h2>
+
+<table>
+<tr><th>Stage</th><th>Study activity</th></tr>
+<tr><td>Foundation</td><td>Review governing equations, units and mathematical prerequisites.</td></tr>
+<tr><td>Derivation</td><td>Reproduce important derivations without notes.</td></tr>
+<tr><td>Application</td><td>Complete numerical problems and engineering examples.</td></tr>
+<tr><td>Timed assessment</td><td>Complete the mock examination independently.</td></tr>
+<tr><td>Error analysis</td><td>Identify mathematical and conceptual mistakes.</td></tr>
+<tr><td>Targeted revision</td><td>Return to the weakest chapters.</td></tr>
+<tr><td>Reassessment</td><td>Repeat the paper under timed conditions.</td></tr>
+</table>
+
+<h2>9.12 Examination readiness checklist</h2>
+
+<div class="worked-example">
+
+<p><label><input type="checkbox">
+I can identify the governing equations
+for each engineering problem.</label></p>
+
+<p><label><input type="checkbox">
+I can explain the assumptions behind
+each important equation.</label></p>
+
+<p><label><input type="checkbox">
+I can perform differentiation and
+integration without relying entirely
+on memorised results.</label></p>
+
+<p><label><input type="checkbox">
+I can derive the linear wave
+dispersion relationship.</label></p>
+
+<p><label><input type="checkbox">
+I can calculate drag, inertia,
+base shear and overturning moment.</label></p>
+
+<p><label><input type="checkbox">
+I can derive the principal jet
+and plume similarity scalings.</label></p>
+
+<p><label><input type="checkbox">
+I can calculate reduced gravity
+and gravity-current velocity.</label></p>
+
+<p><label><input type="checkbox">
+I can assess settling regimes
+and sediment mobility.</label></p>
+
+<p><label><input type="checkbox">
+I can derive the Rouse profile
+and Exner equation.</label></p>
+
+<p><label><input type="checkbox">
+I understand numerical stability,
+conservation and pressure coupling.</label></p>
+
+<p><label><input type="checkbox">
+I can distinguish CFD verification
+from physical validation.</label></p>
+
+<p><label><input type="checkbox">
+I have completed timed practice
+and reviewed my mistakes.</label></p>
+
+<p>Checklist selections are temporary
+and reset when the chapter is reloaded.</p>
+
+</div>
+
+<div class="chapter-summary">
+
+<h3>EFM Academy — Curriculum completion</h3>
+
+<p>The planned curriculum connects
+mathematical foundations, fundamental
+fluid mechanics, numerical modelling,
+wave mechanics, buoyancy-driven flows,
+hydrodynamic loading and sediment transport.</p>
+
+<p>The objective is not simply to
+memorise equations, but to understand
+their physical origins, mathematical
+derivations, assumptions and limitations.</p>
+
+<p>Use the teaching chapters,
+interactive calculators, worked examples
+and examination resources together.</p>
+
+</div>
+
+`);
+registerLesson(
+"Examinations and Revision",
+"Wave mechanics formula sheet",
+String.raw`
+
+<div class="learning-objectives">
+<h3>CIVE70076 — Wave Mechanics Revision Handbook</h3>
+<p>A consolidated reference for wave mechanics
+equations, mathematical relationships, assumptions,
+engineering applications and examination preparation.</p>
+
+<ul>
+<li>Wave parameters and water-depth regimes.</li>
+<li>Small-amplitude wave theory (SAWT).</li>
+<li>Velocity potential and boundary conditions.</li>
+<li>Dispersion, particle kinematics and pressure.</li>
+<li>Wave energy, group velocity and shoaling.</li>
+<li>Nonlinear waves and random sea states.</li>
+<li>Wave spectra and statistical analysis.</li>
+</ul>
+</div>
+
+<h2>4.1 Notation and coordinate system</h2>
+
+<p>The horizontal coordinate x increases in the
+direction of wave propagation. The vertical
+coordinate z increases upwards.</p>
+
+\[
+z=0:\quad \text{Still water level}
+\]
+
+\[
+z=-d:\quad \text{Seabed}
+\]
+
+\[
+\psi=\omega t-kx
+\]
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr>
+<tr><td>\(H\)</td><td>Wave height</td><td>m</td></tr>
+<tr><td>\(a\)</td><td>Wave amplitude</td><td>m</td></tr>
+<tr><td>\(T\)</td><td>Wave period</td><td>s</td></tr>
+<tr><td>\(f\)</td><td>Wave frequency</td><td>Hz</td></tr>
+<tr><td>\(\omega\)</td><td>Angular frequency</td><td>rad/s</td></tr>
+<tr><td>\(\lambda\)</td><td>Wavelength</td><td>m</td></tr>
+<tr><td>\(k\)</td><td>Wavenumber</td><td>rad/m</td></tr>
+<tr><td>\(d\)</td><td>Still water depth</td><td>m</td></tr>
+<tr><td>\(\eta\)</td><td>Surface elevation</td><td>m</td></tr>
+<tr><td>\(\phi\)</td><td>Velocity potential</td><td>m²/s</td></tr>
+<tr><td>\(u,w\)</td><td>Horizontal and vertical velocities</td><td>m/s</td></tr>
+<tr><td>\(c\)</td><td>Phase velocity</td><td>m/s</td></tr>
+<tr><td>\(c_g\)</td><td>Group velocity</td><td>m/s</td></tr>
+<tr><td>\(\rho\)</td><td>Fluid density</td><td>kg/m³</td></tr>
+<tr><td>\(g\)</td><td>Gravitational acceleration</td><td>m/s²</td></tr>
+</table>
+
+<h2>4.2 Fundamental wave relationships</h2>
+
+\[
+\boxed{H=2a}
+\]
+
+\[
+\boxed{f=\frac1T}
+\]
+
+\[
+\boxed{\omega=2\pi f=\frac{2\pi}{T}}
+\]
+
+\[
+\boxed{k=\frac{2\pi}{\lambda}}
+\]
+
+\[
+\boxed{c=\frac{\omega}{k}=\frac{\lambda}{T}}
+\]
+
+\[
+\boxed{\eta=a\sin(\omega t-kx)}
+\]
+
+<h3>Wave steepness</h3>
+
+\[
+\epsilon=ka=\frac{\pi H}{\lambda}
+\]
+
+<p>Linear wave theory requires sufficiently
+small wave steepness and small relative
+amplitude.</p>
+
+\[
+ka\ll1,\qquad \frac ad\ll1
+\]
+
+<h3>Phase difference</h3>
+
+\[
+\Delta\psi=\omega\Delta t-k\Delta x
+\]
+
+<p>At the same instant:</p>
+
+\[
+\boxed{|\Delta\psi|=k|\Delta x|}
+\]
+
+<p>For two structural members separated
+along the wave propagation direction,
+this phase difference determines whether
+their hydrodynamic loads reinforce or
+partially cancel each other.</p>
+
+<h2>4.3 Mathematical identities</h2>
+
+<table>
+<tr><th>Function</th><th>Definition</th></tr>
+<tr><td>\(\sinh x\)</td><td>\(\frac{e^x-e^{-x}}2\)</td></tr>
+<tr><td>\(\cosh x\)</td><td>\(\frac{e^x+e^{-x}}2\)</td></tr>
+<tr><td>\(\tanh x\)</td><td>\(\frac{\sinh x}{\cosh x}\)</td></tr>
+<tr><td>\(\operatorname{sech}x\)</td><td>\(\frac1{\cosh x}\)</td></tr>
+</table>
+
+\[
+\cosh^2x-\sinh^2x=1
+\]
+
+\[
+\sinh(2x)=2\sinh x\cosh x
+\]
+
+\[
+\frac{d}{dx}\sinh x=\cosh x
+\]
+
+\[
+\frac{d}{dx}\cosh x=\sinh x
+\]
+
+\[
+\frac{d}{dx}\tanh x=\operatorname{sech}^2x
+\]
+
+<h3>Shallow-water approximations</h3>
+
+\[
+\sinh x\approx x
+\]
+
+\[
+\cosh x\approx1
+\]
+
+\[
+\tanh x\approx x
+\]
+
+<h3>Deep-water approximations</h3>
+
+<p>For large positive x:</p>
+
+\[
+\sinh x\approx\frac{e^x}{2}
+\]
+
+\[
+\cosh x\approx\frac{e^x}{2}
+\]
+
+\[
+\tanh x\approx1
+\]
+
+<h2>4.4 Small-amplitude wave theory assumptions</h2>
+
+<div class="definition">
+
+<ul>
+<li>Fluid is incompressible.</li>
+<li>Fluid is inviscid.</li>
+<li>Flow is irrotational.</li>
+<li>Wave amplitude and steepness are sufficiently small.</li>
+<li>The seabed is horizontal and impermeable.</li>
+<li>Atmospheric pressure is constant at the free surface.</li>
+<li>Surface tension is neglected for gravity waves.</li>
+<li>No background current is included in the basic model.</li>
+</ul>
+
+</div>
+
+<h2>4.5 Governing equations</h2>
+
+<h3>Continuity</h3>
+
+\[
+\nabla\cdot\mathbf u=0
+\]
+
+<h3>Irrotationality</h3>
+
+\[
+\nabla\times\mathbf u=\mathbf0
+\]
+
+<h3>Velocity potential</h3>
+
+\[
+\boxed{\mathbf u=\nabla\phi}
+\]
+
+\[
+u=\frac{\partial\phi}{\partial x}
+\]
+
+\[
+w=\frac{\partial\phi}{\partial z}
+\]
+
+<h3>Laplace equation</h3>
+
+\[
+\boxed{\nabla^2\phi=0}
+\]
+
+<p>For two-dimensional wave motion:</p>
+
+\[
+\boxed{
+\frac{\partial^2\phi}{\partial x^2}
++
+\frac{\partial^2\phi}{\partial z^2}=0
+}
+\]
+
+<h3>Unsteady Bernoulli equation</h3>
+
+\[
+\frac{\partial\phi}{\partial t}
++\frac12|\nabla\phi|^2
++\frac p\rho+gz=F(t)
+\]
+
+<p>The arbitrary time-dependent function
+can be absorbed into the potential gauge.</p>
+
+<h2>4.6 Boundary conditions</h2>
+
+<h3>Seabed boundary condition</h3>
+
+\[
+\boxed{
+\phi_z=0\quad\text{at }z=-d
+}
+\]
+
+<h3>Exact kinematic free-surface condition</h3>
+
+\[
+\boxed{
+\eta_t+\phi_x\eta_x=\phi_z
+\quad\text{at }z=\eta
+}
+\]
+
+<h3>Exact dynamic free-surface condition</h3>
+
+<p>Using atmospheric gauge pressure
+and a suitable potential gauge:</p>
+
+\[
+\boxed{
+\phi_t+\frac12(\phi_x^2+\phi_z^2)
++g\eta=0
+\quad\text{at }z=\eta
+}
+\]
+
+<h3>Linearised kinematic condition</h3>
+
+\[
+\boxed{\eta_t=\phi_z\quad\text{at }z=0}
+\]
+
+<h3>Linearised dynamic condition</h3>
+
+\[
+\boxed{\phi_t+g\eta=0\quad\text{at }z=0}
+\]
+
+<h3>Combined free-surface condition</h3>
+
+<p>Differentiate the linear dynamic
+condition with respect to time:</p>
+
+\[
+\phi_{tt}+g\eta_t=0
+\]
+
+<p>Substitute the kinematic condition:</p>
+
+\[
+\boxed{
+\phi_{tt}+g\phi_z=0
+\quad\text{at }z=0
+}
+\]
+
+<div class="exam-tip">
+<h3>Important examination distinction</h3>
+
+<p>The exact boundary conditions apply
+at the moving free surface z = eta.
+The linearised conditions apply at
+the mean free surface z = 0.</p>
+
+</div>
+
+<h2>4.7 Linear wave velocity potential</h2>
+
+<p>Using the phase convention:</p>
+
+\[
+\eta=a\sin\psi
+\]
+
+\[
+\psi=\omega t-kx
+\]
+
+<p>The finite-depth velocity potential is:</p>
+
+\[
+\boxed{
+\phi=
+\frac{ag}{\omega}
+\frac{\cosh[k(z+d)]}{\cosh(kd)}
+\cos\psi
+}
+\]
+
+<p>Using the dispersion relationship,
+an equivalent expression is:</p>
+
+\[
+\boxed{
+\phi=
+\frac{a\omega}{k}
+\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\cos\psi
+}
+\]
+
+<h3>Derivation sequence</h3>
+
+<div class="derivation">
+
+<ol>
+<li>Apply continuity and irrotationality.</li>
+<li>Obtain Laplace's equation.</li>
+<li>Assume a separated harmonic solution.</li>
+<li>Apply the impermeable seabed condition.</li>
+<li>Apply the linear dynamic condition.</li>
+<li>Apply the linear kinematic condition.</li>
+<li>Obtain the dispersion relationship.</li>
+</ol>
+
+\[
+\phi=F(z)\cos\psi
+\]
+
+\[
+F''-k^2F=0
+\]
+
+\[
+F=A\cosh[k(z+d)]+B\sinh[k(z+d)]
+\]
+
+<p>The seabed condition gives B = 0.</p>
+
+\[
+A=\frac{ag}{\omega\cosh(kd)}
+\]
+
+</div>
+
+<h2>4.8 Dispersion relationship</h2>
+
+\[
+\boxed{\omega^2=gk\tanh(kd)}
+\]
+
+<p>For prescribed wave period and depth,
+solve this nonlinear equation for k.</p>
+
+<h3>Water-depth classification</h3>
+
+<table>
+<tr>
+<th>Regime</th>
+<th>Relative depth</th>
+<th>Dimensionless depth</th>
+</tr>
+<tr>
+<td>Shallow water</td>
+<td>\(d/\lambda\le1/20\)</td>
+<td>\(kd\le\pi/10\)</td>
+</tr>
+<tr>
+<td>Intermediate water</td>
+<td>\(1/20&lt;d/\lambda&lt;1/2\)</td>
+<td>\(\pi/10&lt;kd&lt;\pi\)</td>
+</tr>
+<tr>
+<td>Deep water</td>
+<td>\(d/\lambda\ge1/2\)</td>
+<td>\(kd\ge\pi\)</td>
+</tr>
+</table>
+
+<p>These boundaries are conventional
+engineering approximation criteria.</p>
+
+<h3>Deep water</h3>
+
+\[
+\omega^2\approx gk
+\]
+
+\[
+\boxed{k=\frac{\omega^2}{g}}
+\]
+
+\[
+\boxed{\lambda=\frac{gT^2}{2\pi}}
+\]
+
+\[
+\boxed{c=\frac{gT}{2\pi}}
+\]
+
+<h3>Shallow water</h3>
+
+\[
+\tanh(kd)\approx kd
+\]
+
+\[
+\omega^2\approx gdk^2
+\]
+
+\[
+\boxed{c=\sqrt{gd}}
+\]
+
+\[
+\boxed{\lambda=T\sqrt{gd}}
+\]
+
+<h3>Newton-Raphson solution</h3>
+
+\[
+F(k)=gk\tanh(kd)-\omega^2
+\]
+
+\[
+F'(k)=g\left[
+\tanh(kd)+kd\operatorname{sech}^2(kd)
+\right]
+\]
+
+\[
+\boxed{
+k_{n+1}=k_n-\frac{F(k_n)}{F'(k_n)}
+}
+\]
+
+<h2>4.9 Water particle velocities</h2>
+
+<p>Define the vertical transfer functions:</p>
+
+\[
+C(z)=\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\]
+
+\[
+S(z)=\frac{\sinh[k(z+d)]}{\sinh(kd)}
+\]
+
+<h3>Horizontal velocity</h3>
+
+\[
+\boxed{
+u=a\omega C(z)\sin\psi
+}
+\]
+
+<h3>Vertical velocity</h3>
+
+\[
+\boxed{
+w=a\omega S(z)\cos\psi
+}
+\]
+
+<h3>Horizontal acceleration</h3>
+
+\[
+\boxed{
+\frac{\partial u}{\partial t}
+=a\omega^2C(z)\cos\psi
+}
+\]
+
+<h3>Vertical acceleration</h3>
+
+\[
+\boxed{
+\frac{\partial w}{\partial t}
+=-a\omega^2S(z)\sin\psi
+}
+\]
+
+<p>These are first-order local accelerations.
+The nonlinear convective acceleration
+terms are neglected in SAWT.</p>
+
+<h3>Velocity and acceleration amplitudes</h3>
+
+<table>
+<tr><th>Quantity</th><th>Amplitude</th></tr>
+<tr><td>Horizontal velocity</td><td>\(a\omega C(z)\)</td></tr>
+<tr><td>Vertical velocity</td><td>\(a\omega S(z)\)</td></tr>
+<tr><td>Horizontal acceleration</td><td>\(a\omega^2C(z)\)</td></tr>
+<tr><td>Vertical acceleration</td><td>\(a\omega^2S(z)\)</td></tr>
+</table>
+
+<h3>Deep-water kinematics</h3>
+
+\[
+\boxed{u=a\omega e^{kz}\sin\psi}
+\]
+
+\[
+\boxed{w=a\omega e^{kz}\cos\psi}
+\]
+
+\[
+\boxed{u_t=a\omega^2e^{kz}\cos\psi}
+\]
+
+\[
+\boxed{w_t=-a\omega^2e^{kz}\sin\psi}
+\]
+
+<h3>Shallow-water kinematics</h3>
+
+\[
+u\approx\frac{a\omega}{kd}\sin\psi
+\]
+
+\[
+w\approx a\omega\frac{z+d}{d}\cos\psi
+\]
+
+<p>Horizontal velocity is approximately
+uniform through the water depth.</p>
+
+<h2>4.10 Water particle trajectories</h2>
+
+<p>Integrating first-order velocities
+at a fixed mean particle position gives
+the first-order particle displacements:</p>
+
+\[
+\xi=-aC(z)\cos\psi
+\]
+
+\[
+\zeta=aS(z)\sin\psi
+\]
+
+<p>The trajectory satisfies:</p>
+
+\[
+\boxed{
+\frac{\xi^2}{a^2C^2}
++
+\frac{\zeta^2}{a^2S^2}=1
+}
+\]
+
+<p>This describes an ellipse when both
+semi-axes are nonzero.</p>
+
+<svg viewBox="0 0 720 350" width="100%"
+role="img" aria-label="Schematic wave particle trajectories">
+
+<rect x="20" y="55" width="680" height="260"
+fill="#2563eb" opacity=".07"/>
+
+<path d="M20 55 Q62.5 5 105 55
+T190 55 T275 55 T360 55 T445 55
+T530 55 T615 55 T700 55"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<path d="M20 55H700"
+stroke="#94a3b8" stroke-dasharray="6 5"/>
+
+<path d="M20 315H700"
+stroke="#64748b" stroke-width="5"/>
+
+<g fill="none" stroke="#2563eb" stroke-width="2">
+<circle cx="125" cy="115" r="35"/>
+<circle cx="125" cy="200" r="19"/>
+<circle cx="125" cy="270" r="8"/>
+
+<ellipse cx="360" cy="115" rx="42" ry="30"/>
+<ellipse cx="360" cy="200" rx="34" ry="16"/>
+<ellipse cx="360" cy="270" rx="29" ry="6"/>
+
+<ellipse cx="595" cy="115" rx="53" ry="14"/>
+<ellipse cx="595" cy="200" rx="52" ry="8"/>
+<ellipse cx="595" cy="270" rx="51" ry="3"/>
+</g>
+
+<g fill="currentColor" font-size="14" text-anchor="middle">
+<text x="125" y="340">Deep water</text>
+<text x="360" y="340">Intermediate water</text>
+<text x="595" y="340">Shallow water</text>
+</g>
+
+<g fill="#dc2626">
+<circle cx="160" cy="115" r="4"/>
+<circle cx="402" cy="115" r="4"/>
+<circle cx="648" cy="115" r="4"/>
+</g>
+
+</svg>
+
+<p><em>Schematic comparison, not to scale.
+Each column represents a different
+relative water depth.</em></p>
+
+<table>
+<tr><th>Regime</th><th>Particle motion</th></tr>
+<tr><td>Deep water</td><td>Approximately circular, decreasing exponentially with depth.</td></tr>
+<tr><td>Intermediate water</td><td>Elliptical trajectories.</td></tr>
+<tr><td>Shallow water</td><td>Predominantly horizontal motion.</td></tr>
+<tr><td>At the seabed</td><td>Zero vertical velocity and horizontal oscillation in inviscid theory.</td></tr>
+</table>
+
+<h2>4.11 Wave pressure</h2>
+
+<p>Linearised unsteady Bernoulli equation:</p>
+
+\[
+p-p_{\mathrm{atm}}
+=-\rho gz-\rho\phi_t
+\]
+
+<p>Substitute the velocity potential:</p>
+
+\[
+\boxed{
+p-p_{\mathrm{atm}}
+=
+-\rho gz+
+\rho ga
+\frac{\cosh[k(z+d)]}{\cosh(kd)}
+\sin\psi
+}
+\]
+
+<h3>Hydrostatic pressure</h3>
+
+\[
+p_h=-\rho gz
+\]
+
+<h3>Dynamic wave pressure</h3>
+
+\[
+\boxed{
+p'=\rho gaK_p(z)\sin\psi
+}
+\]
+
+\[
+\boxed{
+K_p(z)=
+\frac{\cosh[k(z+d)]}{\cosh(kd)}
+}
+\]
+
+<h3>Dynamic pressure amplitude</h3>
+
+\[
+p'_m=\rho gaK_p(z)
+\]
+
+<h3>Deep-water pressure</h3>
+
+\[
+\boxed{p'_m=\rho gae^{kz}}
+\]
+
+<h3>Seabed pressure amplitude</h3>
+
+\[
+\boxed{
+p'_m(-d)=\frac{\rho ga}{\cosh(kd)}
+}
+\]
+
+<div class="exam-tip">
+<p>Always distinguish absolute pressure,
+gauge pressure, hydrostatic pressure
+and dynamic wave pressure.</p>
+</div>
+
+<h2>4.12 Phase and group velocity</h2>
+
+<h3>Phase velocity</h3>
+
+\[
+\boxed{c=\frac{\omega}{k}}
+\]
+
+<h3>Group velocity</h3>
+
+\[
+\boxed{c_g=\frac{d\omega}{dk}}
+\]
+
+<p>Differentiate the dispersion relationship
+with respect to k at constant depth:</p>
+
+\[
+2\omega\frac{d\omega}{dk}
+=
+g[\tanh(kd)+kd\operatorname{sech}^2(kd)]
+\]
+
+<p>After simplification:</p>
+
+\[
+\boxed{
+c_g=
+\frac c2
+\left[
+1+\frac{2kd}{\sinh(2kd)}
+\right]
+}
+\]
+
+<p>Define the group velocity factor:</p>
+
+\[
+n=\frac{c_g}{c}
+\]
+
+\[
+\boxed{
+n=\frac12
+\left[
+1+\frac{2kd}{\sinh(2kd)}
+\right]
+}
+\]
+
+<table>
+<tr><th>Regime</th><th>Phase velocity</th><th>Group velocity</th></tr>
+<tr><td>Deep water</td><td>\(gT/(2\pi)\)</td><td>\(c/2\)</td></tr>
+<tr><td>Intermediate</td><td>\(\omega/k\)</td><td>\(nc\)</td></tr>
+<tr><td>Shallow water</td><td>\(\sqrt{gd}\)</td><td>\(c\)</td></tr>
+</table>
+
+<p>Phase velocity describes the motion
+of individual wave crests. Group velocity
+describes the propagation of a narrow-band
+wave envelope and, in linear conservative
+wave theory, its energy.</p>
+
+<h2>4.13 Wave energy and power</h2>
+
+<h3>Mean potential energy per unit area</h3>
+
+\[
+E_P=\frac14\rho ga^2
+\]
+
+<h3>Mean kinetic energy per unit area</h3>
+
+\[
+E_K=\frac14\rho ga^2
+\]
+
+<h3>Total regular-wave energy</h3>
+
+\[
+\boxed{
+E=\frac12\rho ga^2
+=\frac18\rho gH^2
+}
+\]
+
+<p>Units: J/m².</p>
+
+<h3>Wave energy flux per unit crest width</h3>
+
+\[
+\boxed{P=Ec_g}
+\]
+
+\[
+\boxed{P=\frac18\rho gH^2c_g}
+\]
+
+<p>Units: W/m.</p>
+
+<h3>Deep-water regular-wave power</h3>
+
+\[
+c_g=\frac{gT}{4\pi}
+\]
+
+\[
+\boxed{
+P=\frac{\rho g^2H^2T}{32\pi}
+}
+\]
+
+<h2>4.14 Shoaling and refraction</h2>
+
+<h3>Conservation of wave energy flux</h3>
+
+<p>For steady, normally incident waves
+without dissipation, currents or
+geometrical spreading:</p>
+
+\[
+E_1c_{g1}=E_2c_{g2}
+\]
+
+\[
+H_1^2c_{g1}=H_2^2c_{g2}
+\]
+
+\[
+\boxed{
+H_2=H_1\sqrt{\frac{c_{g1}}{c_{g2}}}
+}
+\]
+
+<h3>Shoaling coefficient</h3>
+
+\[
+\boxed{
+K_s=\sqrt{\frac{c_{g0}}{c_g}}
+}
+\]
+
+<h3>Wave refraction</h3>
+
+<p>For straight parallel depth contours
+and no current, let alpha be the wave
+propagation angle measured from the
+normal to the contours.</p>
+
+\[
+\boxed{
+\frac{\sin\alpha_1}{c_1}
+=
+\frac{\sin\alpha_2}{c_2}
+}
+\]
+
+<h3>Refraction coefficient</h3>
+
+\[
+K_r=
+\sqrt{\frac{\cos\alpha_0}{\cos\alpha}}
+\]
+
+\[
+\boxed{H=H_0K_sK_r}
+\]
+
+<p>This expression assumes conservative
+wave transformation without breaking,
+reflection or significant dissipation.</p>
+
+<h2>4.15 Wave breaking</h2>
+
+<h3>Depth-limited breaking approximation</h3>
+
+\[
+\boxed{H_b\approx\gamma_b d_b}
+\]
+
+<p>A commonly used preliminary value is:</p>
+
+\[
+\gamma_b\approx0.78
+\]
+
+<p>The breaker index depends on
+wave conditions, beach slope and
+the selected empirical model.</p>
+
+<h3>Miche breaking criterion</h3>
+
+\[
+\boxed{
+\frac{H_b}{\lambda_b}
+\approx0.142\tanh(k_bd_b)
+}
+\]
+
+<p>These are engineering approximations,
+not universal exact breaking limits.</p>
+
+<h2>4.16 Nonlinear wave theory</h2>
+
+<h3>Second-order deep-water Stokes wave</h3>
+
+<p>Using the sine-phase convention
+adopted throughout this handbook:</p>
+
+\[
+\boxed{
+\eta=
+a\sin\psi
+-\frac12ka^2\cos(2\psi)
+}
+\]
+
+<p>The second harmonic increases
+crest elevation and reduces trough
+depth relative to the linear solution.</p>
+
+<h3>Finite-depth second-order surface elevation</h3>
+
+\[
+\sigma=\tanh(kd)
+\]
+
+\[
+\boxed{
+\eta=
+a\sin\psi-
+\frac{ka^2}{4}
+\frac{3-\sigma^2}{\sigma^3}
+\cos(2\psi)
+}
+\]
+
+<p>This is the second-order Stokes
+surface-elevation expression for a
+uniform-depth gravity wave, using
+the first-harmonic amplitude a.</p>
+
+<h3>Ursell number</h3>
+
+\[
+\boxed{
+Ur=\frac{H\lambda^2}{d^3}
+}
+\]
+
+<p>The Ursell number compares
+nonlinearity with dispersion in
+shallow-water wave problems.</p>
+
+<p>Different references may define
+the Ursell number with different
+constant factors.</p>
+
+<h3>Wave theory selection</h3>
+
+<table>
+<tr><th>Theory</th><th>Typical application</th></tr>
+<tr><td>Airy</td><td>Small-amplitude regular waves.</td></tr>
+<tr><td>Stokes</td><td>Finite-amplitude periodic waves with moderate nonlinearity.</td></tr>
+<tr><td>Cnoidal</td><td>Long nonlinear waves in shallow water.</td></tr>
+<tr><td>Solitary</td><td>Isolated long-wave pulses.</td></tr>
+<tr><td>Stream function</td><td>Numerical representation of strongly nonlinear periodic waves.</td></tr>
+</table>
+
+<h3>Solitary-wave approximation</h3>
+
+\[
+\eta=
+H\operatorname{sech}^2
+\left[
+\sqrt{\frac{3H}{4d^3}}(x-ct)
+\right]
+\]
+
+\[
+c\approx\sqrt{gd}
+\left(1+\frac{H}{2d}\right)
+\]
+
+<p>These are leading-order weakly
+nonlinear shallow-water expressions.</p>
+
+<h3>Deep-water Stokes drift</h3>
+
+\[
+\boxed{
+U_S(z)=\omega ka^2e^{2kz}
+}
+\]
+
+<p>Stokes drift is a second-order
+Lagrangian mean transport velocity.
+It is absent from the closed
+first-order particle trajectories.</p>
+
+<h2>4.17 Random waves</h2>
+
+<p>A random sea surface can be represented
+as a superposition of linear wave components.</p>
+
+\[
+\boxed{
+\eta(x,t)=
+\sum_{j=1}^{N}
+a_j\cos(\omega_jt-k_jx+\epsilon_j)
+}
+\]
+
+<p>Here epsilon represents the
+component phase. A cosine convention
+is used for spectral synthesis without
+changing the underlying wave physics.</p>
+
+<h3>Component amplitude from a spectrum</h3>
+
+\[
+\boxed{
+a_j=\sqrt{2S(f_j)\Delta f}
+}
+\]
+
+<h3>Mean surface elevation</h3>
+
+\[
+\overline\eta=
+\frac1{T_r}\int_0^{T_r}\eta(t)\,dt
+\]
+
+<h3>Surface elevation variance</h3>
+
+\[
+\sigma_\eta^2=
+\overline{(\eta-\overline\eta)^2}
+\]
+
+<h3>Significant wave height</h3>
+
+<p>The observed significant wave height
+H1/3 is the average height of the
+highest one-third of individual waves.</p>
+
+<p>The spectral estimate is:</p>
+
+\[
+\boxed{H_{m0}=4\sqrt{m_0}}
+\]
+
+<p>For a narrow-band Gaussian sea:</p>
+
+\[
+H_{1/3}\approx H_{m0}
+\]
+
+<h2>4.18 Wave spectra and spectral moments</h2>
+
+<p>For a one-sided frequency spectrum:</p>
+
+\[
+\boxed{
+m_n=\int_0^\infty f^nS(f)\,df
+}
+\]
+
+<table>
+<tr><th>Moment</th><th>Unit</th><th>Application</th></tr>
+<tr><td>\(m_0\)</td><td>m²</td><td>Variance and significant wave height.</td></tr>
+<tr><td>\(m_1\)</td><td>m²/s</td><td>Mean spectral period.</td></tr>
+<tr><td>\(m_2\)</td><td>m²/s²</td><td>Zero-crossing period estimate.</td></tr>
+<tr><td>\(m_{-1}\)</td><td>m² s</td><td>Energy period.</td></tr>
+</table>
+
+<h3>Spectral significant wave height</h3>
+
+\[
+\boxed{H_{m0}=4\sqrt{m_0}}
+\]
+
+<h3>Mean spectral period</h3>
+
+\[
+\boxed{T_{m01}=\frac{m_0}{m_1}}
+\]
+
+<h3>Zero-crossing period estimate</h3>
+
+\[
+\boxed{T_{m02}=\sqrt{\frac{m_0}{m_2}}}
+\]
+
+<h3>Energy period</h3>
+
+\[
+\boxed{T_e=\frac{m_{-1}}{m_0}}
+\]
+
+<h3>Peak period</h3>
+
+\[
+\boxed{T_p=\frac1{f_p}}
+\]
+
+<p>The peak frequency maximises the
+spectral density.</p>
+
+<h3>Frequency versus angular-frequency spectra</h3>
+
+\[
+\omega=2\pi f
+\]
+
+\[
+S_f(f)\,df=S_\omega(\omega)\,d\omega
+\]
+
+\[
+\boxed{
+S_\omega(\omega)=\frac{S_f(f)}{2\pi}
+}
+\]
+
+<p>If moments are calculated using
+angular frequency instead of frequency,
+the corresponding period expressions
+require the appropriate factors of
+2 pi.</p>
+
+<h2>4.19 Pierson-Moskowitz and JONSWAP spectra</h2>
+
+<h3>Pierson-Moskowitz spectral form</h3>
+
+\[
+S(f)=
+\frac{\alpha g^2}{(2\pi)^4f^5}
+\exp\left[
+-\frac54\left(\frac{f_p}{f}\right)^4
+\right]
+\]
+
+<p>The classical fully developed
+sea formulation uses an empirical
+coefficient alpha of approximately
+0.0081.</p>
+
+<h3>JONSWAP spectral form</h3>
+
+\[
+\boxed{
+S_J(f)=S_{\mathrm{base}}(f)\gamma^{r(f)}
+}
+\]
+
+\[
+r(f)=
+\exp\left[
+-\frac{(f-f_p)^2}{2\sigma^2f_p^2}
+\right]
+\]
+
+<p>Common spectral width parameters:</p>
+
+\[
+\sigma=
+\begin{cases}
+0.07,&amp; f\le f_p\\
+0.09,&amp; f&gt;f_p
+\end{cases}
+\]
+
+<p>A commonly used illustrative peak
+enhancement factor is gamma = 3.3.</p>
+
+<p>For a prescribed significant wave height,
+the spectrum should be normalised so that:</p>
+
+\[
+\int_0^\infty S_J(f)\,df
+=\frac{H_{m0}^2}{16}
+\]
+
+<h3>Directional wave spectrum</h3>
+
+\[
+S(f,\theta)=S(f)D(f,\theta)
+\]
+
+\[
+\int_{-\pi}^{\pi}D(f,\theta)\,d\theta=1
+\]
+
+<p>The directional spreading function
+distributes wave energy among
+propagation directions.</p>
+
+<h2>4.20 Wave-height probability</h2>
+
+<p>Under the narrow-band Gaussian
+sea approximation, individual wave
+heights follow a Rayleigh distribution.</p>
+
+\[
+\boxed{
+P(H&gt;h)=
+\exp\left(-\frac{h^2}{8m_0}\right)
+}
+\]
+
+<p>Using spectral significant wave height:</p>
+
+\[
+\boxed{
+P(H&gt;h)=
+\exp\left[
+-2\left(\frac{h}{H_{m0}}\right)^2
+\right]
+}
+\]
+
+<h3>Approximate characteristic maximum</h3>
+
+<p>For N independent waves, the
+one-expected-exceedance estimate is:</p>
+
+\[
+\boxed{
+H_{\max,\mathrm{char}}
+\approx
+H_{m0}\sqrt{\frac{\ln N}{2}}
+}
+\]
+
+<p>This is not a guaranteed maximum
+or an exact expected maximum.
+Real wave heights may be dependent
+and nonlinear.</p>
+
+<h2>4.21 Random-sea energy and power</h2>
+
+\[
+\boxed{E=\rho gm_0}
+\]
+
+\[
+\boxed{
+E=\frac1{16}\rho gH_{m0}^2
+}
+\]
+
+<h3>General spectral energy flux</h3>
+
+\[
+P=\rho g
+\int_0^\infty S(f)c_g(f)\,df
+\]
+
+<h3>Deep-water spectral power</h3>
+
+\[
+\boxed{
+P=
+\frac{\rho g^2}{64\pi}
+H_{m0}^2T_e
+}
+\]
+
+<p>For seawater with density 1025 kg/m³:</p>
+
+\[
+\boxed{
+P\approx0.49H_{m0}^2T_e
+\quad\mathrm{kW/m}
+}
+\]
+
+<div class="warning">
+<h3>Regular waves versus random waves</h3>
+
+<p>Regular-wave energy:</p>
+
+\[
+E=\frac18\rho gH^2
+\]
+
+<p>Random-sea energy:</p>
+
+\[
+E=\frac1{16}\rho gH_{m0}^2
+\]
+
+<p>Do not interchange these expressions.
+They use different definitions of
+representative wave height.</p>
+
+</div>
+
+<h2>4.22 Interactive wave mechanics calculator</h2>
+
+<div class="worked-example">
+
+<h3>Finite-depth wave solver</h3>
+
+<p>Enter wave height, period, water depth,
+measurement elevation and structural spacing.</p>
+
+<table>
+<tr><td>Wave height H (m)</td>
+<td><input id="wmH" type="number" value="12" min="0" step="0.1"></td></tr>
+
+<tr><td>Wave period T (s)</td>
+<td><input id="wmT" type="number" value="10" min="0.1" step="0.1"></td></tr>
+
+<tr><td>Water depth d (m)</td>
+<td><input id="wmD" type="number" value="40" min="0.1" step="0.1"></td></tr>
+
+<tr><td>Elevation z (m)</td>
+<td><input id="wmZ" type="number" value="-20" max="0" step="0.1"></td></tr>
+
+<tr><td>Member separation (m)</td>
+<td><input id="wmX" type="number" value="30" min="0" step="0.1"></td></tr>
+
+<tr><td>Fluid density (kg/m³)</td>
+<td><input id="wmRho" type="number" value="1025" min="1"></td></tr>
+</table>
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const H=get('wmH');
+const T=get('wmT');
+const d=get('wmD');
+const z=get('wmZ');
+const dx=get('wmX');
+const rho=get('wmRho');
+const out=document.getElementById('wmResult');
+const g=9.81;
+
+if(![H,T,d,z,dx,rho].every(Number.isFinite)
+||H&lt;0||T&lt;=0||d&lt;=0
+||z&lt;-d||z&gt;0||dx&lt;0||rho&lt;=0){
+out.textContent='Invalid input. Require H ≥ 0, T > 0, d > 0, -d ≤ z ≤ 0 and positive density.';
+return;
+}
+
+const a=H/2;
+const omega=2*Math.PI/T;
+const F=k=>g*k*Math.tanh(k*d)-omega*omega;
+
+let lo=0;
+let hi=Math.max(
+omega*omega/g,
+omega/Math.sqrt(g*d)
+);
+
+for(let i=0;i&lt;100 &amp;&amp; F(hi)&lt;0;i++){
+hi*=2;
+}
+
+if(!Number.isFinite(hi)||F(hi)&lt;0){
+out.textContent='Unable to bracket dispersion root.';
+return;
+}
+
+for(let i=0;i&lt;100;i++){
+const mid=(lo+hi)/2;
+if(F(mid)&gt;0)hi=mid;
+else lo=mid;
+}
+
+const k=(lo+hi)/2;
+const L=2*Math.PI/k;
+const kd=k*d;
+const c=omega/k;
+
+const n=kd&gt;350?0.5:
+0.5*(1+2*kd/Math.sinh(2*kd));
+
+const cg=n*c;
+
+const denominator=-Math.expm1(-2*kd);
+
+const C=(Math.exp(k*z)+Math.exp(-k*(z+2*d)))
+/denominator;
+
+const S=Math.exp(k*z)*
+(-Math.expm1(-2*k*(z+d)))/denominator;
+
+const Kp=(Math.exp(k*z)+Math.exp(-k*(z+2*d)))
+/(1+Math.exp(-2*kd));
+
+const u=a*omega*C;
+const w=a*omega*S;
+const ax=omega*u;
+const az=omega*w;
+const pressure=rho*g*a*Kp;
+const E=rho*g*H*H/8;
+const P=E*cg;
+const phase=k*dx*180/Math.PI;
+
+const regime=d/L&lt;=0.05?'Shallow water':
+d/L&gt;=0.5?'Deep water':'Intermediate water';
+
+const lines=[
+'WAVE PARAMETERS',
+'Angular frequency: '+omega.toFixed(6)+' rad/s',
+'Wavenumber: '+k.toFixed(6)+' 1/m',
+'Wavelength: '+L.toFixed(3)+' m',
+'Dimensionless depth kd: '+kd.toFixed(4),
+'Water depth regime: '+regime,
+'Wave steepness ka: '+(k*a).toFixed(4),
+'Relative amplitude a/d: '+(a/d).toFixed(4),
+'',
+'WAVE PROPAGATION',
+'Phase velocity: '+c.toFixed(4)+' m/s',
+'Group velocity: '+cg.toFixed(4)+' m/s',
+'Group velocity factor: '+n.toFixed(4),
+'Member phase difference: '+phase.toFixed(3)+' degrees',
+'',
+'PARTICLE KINEMATICS',
+'Horizontal velocity amplitude: '+u.toFixed(4)+' m/s',
+'Vertical velocity amplitude: '+w.toFixed(4)+' m/s',
+'Horizontal acceleration amplitude: '+ax.toFixed(4)+' m/s²',
+'Vertical acceleration amplitude: '+az.toFixed(4)+' m/s²',
+'Dynamic pressure amplitude: '+(pressure/1000).toFixed(4)+' kPa',
+'',
+'WAVE ENERGY',
+'Mean energy density: '+E.toFixed(2)+' J/m²',
+'Energy flux: '+(P/1000).toFixed(3)+' kW/m',
+'',
+'Dispersion residual: '+F(k).toExponential(3)
+];
+
+if(k*a&gt;0.1||a/d&gt;0.1){
+lines.push(
+'',
+'CAUTION: Wave amplitude or steepness may be too large for accurate linear theory. Check nonlinear effects.'
+);
+}
+
+out.textContent=lines.join('\n');
+">Calculate wave parameters</button>
+
+<pre id="wmResult">
+Enter parameters and select Calculate.
+</pre>
+
+<p>The calculator uses bisection to
+solve the finite-depth dispersion equation.
+The transfer functions are evaluated
+using exponential forms to reduce
+hyperbolic-function overflow.</p>
+
+<p>The warning threshold is a conservative
+screening indicator, not a universal
+wave-theory validity boundary.</p>
+
+</div>
+
+<h2>4.23 Python implementation</h2>
+
+<pre><code class="language-python">import numpy as np
+from scipy.optimize import brentq
+
+g = 9.81
+rho = 1025.0
+
+H = 12.0
+T = 10.0
+d = 40.0
+z = -20.0
+
+a = H / 2
+omega = 2 * np.pi / T
+
+
+def dispersion(k):
+    return g * k * np.tanh(k * d) - omega**2
+
+
+upper = max(
+    omega**2 / g,
+    omega / np.sqrt(g * d)
+)
+
+while dispersion(upper) &lt; 0:
+    upper *= 2
+
+k = brentq(dispersion, 0, upper)
+
+L = 2 * np.pi / k
+c = omega / k
+
+cg = c / 2 * (
+    1 + 2*k*d / np.sinh(2*k*d)
+)
+
+C = np.cosh(k*(z+d)) / np.sinh(k*d)
+S = np.sinh(k*(z+d)) / np.sinh(k*d)
+
+u_max = a * omega * C
+w_max = a * omega * S
+
+ax_max = omega * u_max
+az_max = omega * w_max
+
+Kp = np.cosh(k*(z+d)) / np.cosh(k*d)
+
+p_max = rho * g * a * Kp
+
+E = rho * g * H**2 / 8
+P = E * cg
+
+print(f"Wavenumber: {k:.6f} 1/m")
+print(f"Wavelength: {L:.3f} m")
+print(f"Phase velocity: {c:.3f} m/s")
+print(f"Group velocity: {cg:.3f} m/s")
+print(f"Horizontal velocity: {u_max:.3f} m/s")
+print(f"Vertical velocity: {w_max:.3f} m/s")
+print(f"Horizontal acceleration: {ax_max:.3f} m/s²")
+print(f"Vertical acceleration: {az_max:.3f} m/s²")
+print(f"Dynamic pressure: {p_max/1000:.3f} kPa")
+print(f"Energy density: {E:.3f} J/m²")
+print(f"Wave power: {P/1000:.3f} kW/m")
+</code></pre>
+
+<h3>Required Python dependencies</h3>
+
+<pre><code>python -m pip install numpy scipy</code></pre>
+
+<h2>4.24 Engineering connection — Hydrodynamic loading</h2>
+
+<p>Wave mechanics provides the fluid
+velocities and accelerations required
+for structural load calculations.</p>
+
+<h3>Morison equation for a fixed cylinder</h3>
+
+\[
+\boxed{
+f_x=
+\frac12\rho C_DD u|u|
++
+\rho C_M\frac{\pi D^2}{4}
+\frac{\partial u}{\partial t}
+}
+\]
+
+<h3>Base shear</h3>
+
+\[
+F_x(t)=\int_{-d}^{0}f_x(z,t)\,dz
+\]
+
+<h3>Overturning moment about seabed</h3>
+
+\[
+\boxed{
+M_y(t)=
+\int_{-d}^{0}(z+d)f_x(z,t)\,dz
+}
+\]
+
+<p>For multiple structural members,
+calculate their local wave phases
+and normal velocity components before
+combining their global loads.</p>
+
+<p>For combined steady current and
+linear waves, a simplified kinematic
+superposition is:</p>
+
+\[
+u_{\mathrm{total}}=U_c+u_{\mathrm{wave}}
+\]
+
+<p>The drag term must then use:</p>
+
+\[
+u_{\mathrm{total}}|u_{\mathrm{total}}|
+\]
+
+<p>This superposition neglects changes
+to wave dispersion and kinematics
+caused by wave-current interaction.</p>
+
+<h2>4.25 Waves on a uniform current</h2>
+
+<p>For a uniform depth-independent
+current U parallel to the wave direction,
+define intrinsic angular frequency:</p>
+
+\[
+\boxed{\sigma=\omega-kU}
+\]
+
+<p>The intrinsic dispersion relationship is:</p>
+
+\[
+\boxed{
+(\omega-kU)^2=gk\tanh(kd)
+}
+\]
+
+<p>The absolute group velocity for
+the positive intrinsic-frequency branch is:</p>
+
+\[
+\boxed{
+c_{g,\mathrm{abs}}=U+c_{g,\mathrm{intrinsic}}
+}
+\]
+
+<p>For slowly varying currents,
+wave action rather than wave energy
+alone is the relevant conserved quantity
+under appropriate conservative assumptions.</p>
+
+\[
+\mathcal A=\frac E\sigma
+\]
+
+<h2>4.26 Examination problem-solving workflow</h2>
+
+<table>
+<tr><th>Step</th><th>Required calculation</th></tr>
+<tr><td>1</td><td>List known wave height, period, depth and density.</td></tr>
+<tr><td>2</td><td>Calculate amplitude and angular frequency.</td></tr>
+<tr><td>3</td><td>Solve the dispersion equation for k.</td></tr>
+<tr><td>4</td><td>Calculate wavelength and classify relative depth.</td></tr>
+<tr><td>5</td><td>Check wave steepness and relative amplitude.</td></tr>
+<tr><td>6</td><td>Select the appropriate wave theory.</td></tr>
+<tr><td>7</td><td>Define the phase and coordinate system.</td></tr>
+<tr><td>8</td><td>Calculate velocities and accelerations.</td></tr>
+<tr><td>9</td><td>Calculate pressure, energy or structural loads as required.</td></tr>
+<tr><td>10</td><td>Check units, limiting behaviour and physical validity.</td></tr>
+</table>
+
+<h2>4.27 Essential limiting checks</h2>
+
+<table>
+<tr><th>Condition</th><th>Expected result</th></tr>
+<tr><td>Wave amplitude approaches zero</td><td>Wave velocities, accelerations and dynamic pressure approach zero.</td></tr>
+<tr><td>At the seabed</td><td>Vertical velocity is zero.</td></tr>
+<tr><td>Deep-water limit</td><td>Group velocity approaches half the phase velocity.</td></tr>
+<tr><td>Shallow-water limit</td><td>Group velocity approaches phase velocity.</td></tr>
+<tr><td>Increasing depth below the surface</td><td>Deep-water wave kinematics decay exponentially.</td></tr>
+<tr><td>Zero member separation</td><td>Zero spatial phase difference.</td></tr>
+<tr><td>Separation of one wavelength</td><td>Phase difference of 360 degrees.</td></tr>
+</table>
+
+<h2>4.28 Common examination mistakes</h2>
+
+<div class="warning">
+
+<ul>
+<li>Using wave height instead of amplitude.</li>
+<li>Confusing frequency with angular frequency.</li>
+<li>Using the deep-water dispersion equation in intermediate water.</li>
+<li>Measuring z upwards from the seabed while using still-water-level formulas.</li>
+<li>Using cosh where sinh is required.</li>
+<li>Confusing velocity and acceleration phase.</li>
+<li>Adding maximum drag and inertia without considering phase.</li>
+<li>Confusing group velocity with phase velocity.</li>
+<li>Using regular-wave energy for a random sea.</li>
+<li>Mixing frequency and angular-frequency spectral moments.</li>
+<li>Applying linear wave theory without checking its validity.</li>
+<li>Ignoring wave phase differences between structural members.</li>
+</ul>
+
+</div>
+
+<h2>4.29 Rapid revision — Essential equations</h2>
+
+<table>
+<tr><th>Topic</th><th>Equation</th></tr>
+
+<tr><td>Amplitude</td>
+<td>\(a=H/2\)</td></tr>
+
+<tr><td>Angular frequency</td>
+<td>\(\omega=2\pi/T\)</td></tr>
+
+<tr><td>Wavenumber</td>
+<td>\(k=2\pi/\lambda\)</td></tr>
+
+<tr><td>Surface elevation</td>
+<td>\(\eta=a\sin\psi\)</td></tr>
+
+<tr><td>Dispersion</td>
+<td>\(\omega^2=gk\tanh(kd)\)</td></tr>
+
+<tr><td>Velocity potential</td>
+<td>\(\phi=\frac{ag}{\omega}K_p\cos\psi\)</td></tr>
+
+<tr><td>Horizontal velocity</td>
+<td>\(u=a\omega C\sin\psi\)</td></tr>
+
+<tr><td>Vertical velocity</td>
+<td>\(w=a\omega S\cos\psi\)</td></tr>
+
+<tr><td>Horizontal acceleration</td>
+<td>\(u_t=a\omega^2C\cos\psi\)</td></tr>
+
+<tr><td>Vertical acceleration</td>
+<td>\(w_t=-a\omega^2S\sin\psi\)</td></tr>
+
+<tr><td>Dynamic pressure</td>
+<td>\(p'=\rho gaK_p\sin\psi\)</td></tr>
+
+<tr><td>Phase velocity</td>
+<td>\(c=\omega/k\)</td></tr>
+
+<tr><td>Group velocity</td>
+<td>\(c_g=\frac c2[1+2kd/\sinh(2kd)]\)</td></tr>
+
+<tr><td>Regular-wave energy</td>
+<td>\(E=\rho gH^2/8\)</td></tr>
+
+<tr><td>Energy flux</td>
+<td>\(P=Ec_g\)</td></tr>
+
+<tr><td>Shoaling</td>
+<td>\(H_2=H_1\sqrt{c_{g1}/c_{g2}}\)</td></tr>
+
+<tr><td>Spatial phase difference</td>
+<td>\(|\Delta\psi|=k|\Delta x|\)</td></tr>
+
+<tr><td>Significant wave height</td>
+<td>\(H_{m0}=4\sqrt{m_0}\)</td></tr>
+
+<tr><td>Zero-crossing period</td>
+<td>\(T_{m02}=\sqrt{m_0/m_2}\)</td></tr>
+
+<tr><td>Energy period</td>
+<td>\(T_e=m_{-1}/m_0\)</td></tr>
+
+<tr><td>Random-sea energy</td>
+<td>\(E=\rho gm_0\)</td></tr>
+
+<tr><td>Deep-water random-sea power</td>
+<td>\(P=\rho g^2H_{m0}^2T_e/(64\pi)\)</td></tr>
+
+</table>
+
+<h2>4.30 Self-assessment checklist</h2>
+
+<div class="worked-example">
+
+<p><label><input type="checkbox">
+I can derive the dispersion relationship
+from the governing equations.</label></p>
+
+<p><label><input type="checkbox">
+I understand exact and linearised
+free-surface boundary conditions.</label></p>
+
+<p><label><input type="checkbox">
+I can calculate the velocity potential
+for finite-depth waves.</label></p>
+
+<p><label><input type="checkbox">
+I can derive particle velocities
+and accelerations from the potential.</label></p>
+
+<p><label><input type="checkbox">
+I understand deep, intermediate
+and shallow-water limits.</label></p>
+
+<p><label><input type="checkbox">
+I can calculate wave pressure
+at any submerged elevation.</label></p>
+
+<p><label><input type="checkbox">
+I can distinguish phase velocity
+from group velocity.</label></p>
+
+<p><label><input type="checkbox">
+I can calculate wave energy,
+power and shoaling.</label></p>
+
+<p><label><input type="checkbox">
+I understand the limitations
+of small-amplitude wave theory.</label></p>
+
+<p><label><input type="checkbox">
+I can calculate spectral moments,
+significant wave height and periods.</label></p>
+
+<p><label><input type="checkbox">
+I can connect wave kinematics
+to Morison loading and overturning moments.</label></p>
+
+<p><label><input type="checkbox">
+I have completed the wave mechanics
+mock examination.</label></p>
+
+<p>Checklist selections reset
+when the chapter is reloaded.</p>
+
+</div>
+
+<h2>4.31 Further reading</h2>
+
+<ul>
+<li>Dean and Dalrymple — Water Wave Mechanics for Engineers and Scientists.</li>
+<li>Holthuijsen — Waves in Oceanic and Coastal Waters.</li>
+<li>Mei, Stiassnie and Yue — Theory and Applications of Ocean Surface Waves.</li>
+<li>US Army Corps of Engineers — Coastal Engineering Manual.</li>
+<li>Original CIVE70076 lecture notes and tutorial solutions.</li>
+</ul>
+
+<div class="chapter-summary">
+
+<h3>Chapter summary</h3>
+
+<p>Wave mechanics connects the
+governing equations of potential
+flow with free-surface boundary
+conditions to predict wave propagation,
+particle motion, pressure and energy.</p>
+
+<p>The dispersion relationship is the
+central mathematical connection
+between wave period, wavelength
+and water depth.</p>
+
+<p>For examination preparation,
+prioritise understanding the derivation
+of linear wave theory, the physical
+meaning of its assumptions and the
+application of its equations to
+practical engineering problems.</p>
+
+</div>
+
+`);
