@@ -4140,3 +4140,3385 @@ smooth the computed solution.</p>
 </div>
 
 `);
+registerLesson(
+"Examinations and Revision",
+"Buoyancy-driven flows formula sheet",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Revision objectives</h3>
+<ul>
+<li>Calculate buoyancy and reduced gravity.</li>
+<li>Apply the Boussinesq approximation.</li>
+<li>Analyse jets, plumes and thermals.</li>
+<li>Solve emptying-box and filling-box problems.</li>
+<li>Understand gravity currents and stratification.</li>
+<li>Evaluate convection, instability and mixing.</li>
+</ul>
+</div>
+
+<h2>5.1 Density differences</h2>
+
+\[
+\Delta\rho=\rho_h-\rho_l
+\]
+
+<p>Here rho-h is the heavier fluid
+density and rho-l is the lighter
+fluid density.</p>
+
+<h3>Reduced gravity</h3>
+
+\[
+\boxed{
+g'=g\frac{\Delta\rho}{\rho_0}
+}
+\]
+
+<p>Reduced gravity represents the
+effective gravitational acceleration
+associated with a density difference.</p>
+
+<h3>Signed buoyancy</h3>
+
+\[
+\boxed{
+b=-g\frac{\rho-\rho_0}{\rho_0}
+}
+\]
+
+<p>With upward-positive coordinates,
+positive buoyancy corresponds to fluid
+lighter than the reference environment.</p>
+
+<h3>Atwood number</h3>
+
+\[
+A_t=\frac{\rho_h-\rho_l}{\rho_h+\rho_l}
+\]
+
+<h2>5.2 Equation of state</h2>
+
+<p>A linear temperature-salinity
+approximation is:</p>
+
+\[
+\rho\approx\rho_0
+[1-\alpha(T-T_0)+\beta(S-S_0)]
+\]
+
+\[
+\alpha=
+-\frac1{\rho_0}
+\left(\frac{\partial\rho}{\partial T}\right)_S
+\]
+
+\[
+\beta=
+\frac1{\rho_0}
+\left(\frac{\partial\rho}{\partial S}\right)_T
+\]
+
+<p>For a small temperature difference:</p>
+
+\[
+|g'|\approx g\alpha|\Delta T|
+\]
+
+<p>The salinity coefficient must be
+consistent with the salinity units.</p>
+
+<h2>5.3 Boussinesq approximation</h2>
+
+<p>The density variation is assumed
+small relative to the reference density:</p>
+
+\[
+\frac{|\Delta\rho|}{\rho_0}\ll1
+\]
+
+<p>Density variations are neglected
+in inertia but retained in buoyancy.</p>
+
+\[
+\boxed{\nabla\cdot\mathbf u=0}
+\]
+
+\[
+\boxed{
+\frac{D\mathbf u}{Dt}
+=
+-\frac1{\rho_0}\nabla p'
++\nu\nabla^2\mathbf u
++b\mathbf e_z
+}
+\]
+
+<p>Here p-prime is pressure after
+subtracting the reference hydrostatic
+pressure distribution.</p>
+
+<h3>Buoyancy transport</h3>
+
+\[
+\boxed{
+\frac{Db}{Dt}
+=
+\kappa_b\nabla^2b+S_b
+}
+\]
+
+<h2>5.4 Important dimensionless numbers</h2>
+
+<table>
+<tr><th>Number</th><th>Equation</th><th>Meaning</th></tr>
+<tr>
+<td>Reynolds</td>
+<td>\(Re=UL/\nu\)</td>
+<td>Inertia versus viscosity.</td>
+</tr>
+<tr>
+<td>Densimetric Froude</td>
+<td>\(Fr_d=U/\sqrt{g'L}\)</td>
+<td>Inertia versus buoyancy.</td>
+</tr>
+<tr>
+<td>Bulk Richardson</td>
+<td>\(Ri=g'L/U^2\)</td>
+<td>Buoyancy versus inertia.</td>
+</tr>
+<tr>
+<td>Prandtl</td>
+<td>\(Pr=\nu/\kappa_T\)</td>
+<td>Momentum versus thermal diffusion.</td>
+</tr>
+<tr>
+<td>Grashof</td>
+<td>\(Gr=g'L^3/\nu^2\)</td>
+<td>Buoyancy relative to viscous effects.</td>
+</tr>
+<tr>
+<td>Rayleigh</td>
+<td>\(Ra=g'L^3/(\nu\kappa_T)\)</td>
+<td>Thermal convection tendency.</td>
+</tr>
+</table>
+
+\[
+\boxed{Ri=Fr_d^{-2}}
+\]
+
+\[
+Ra=Gr\,Pr
+\]
+
+<h2>5.5 Emptying-box flow</h2>
+
+<p>Consider a reservoir of constant
+horizontal area A draining through
+an opening of area Ao.</p>
+
+<p>For a gravity-driven pressure head h:</p>
+
+\[
+Q=C_dA_o\sqrt{2gh}
+\]
+
+<p>For an analogous reduced-gravity
+draining model:</p>
+
+\[
+\boxed{Q=C_dA_o\sqrt{2g'h}}
+\]
+
+<p>Volume conservation gives:</p>
+
+\[
+A\frac{dh}{dt}
+=-C_dA_o\sqrt{2g'h}
+\]
+
+<p>Separate variables:</p>
+
+\[
+\frac{dh}{\sqrt h}
+=
+-\frac{C_dA_o\sqrt{2g'}}A\,dt
+\]
+
+<p>Integrate using h = h0 at t = 0:</p>
+
+\[
+2\sqrt h-2\sqrt{h_0}
+=
+-\frac{C_dA_o\sqrt{2g'}}A t
+\]
+
+\[
+\boxed{
+h(t)=
+\left[
+\sqrt{h_0}
+-\frac{C_dA_o\sqrt{2g'}}{2A}t
+\right]^2
+}
+\]
+
+<p>The solution is valid until the
+reservoir empties.</p>
+
+<h3>Emptying time</h3>
+
+\[
+\boxed{
+t_e=
+\frac{2A\sqrt{h_0}}
+{C_dA_o\sqrt{2g'}}
+}
+\]
+
+<p>Actual exchange flows through multiple
+openings require the appropriate pressure
+balance and effective opening area.</p>
+
+<h2>5.6 Two-opening displacement ventilation</h2>
+
+<p>For idealised upper and lower
+openings with negligible other losses:</p>
+
+\[
+\frac1{A_e^2}
+=
+\frac1{(C_{d1}A_1)^2}
++
+\frac1{(C_{d2}A_2)^2}
+\]
+
+<p>The effective area Ae includes
+the opening discharge coefficients.</p>
+
+\[
+\boxed{Q=A_e\sqrt{2g'H_b}}
+\]
+
+<p>Hb is the effective vertical
+buoyancy-head length.</p>
+
+<h2>5.7 Integral fluxes</h2>
+
+<p>For an axisymmetric vertical flow:</p>
+
+<h3>Volume flux</h3>
+
+\[
+Q=\int_Aw\,dA
+\]
+
+<h3>Kinematic momentum flux</h3>
+
+\[
+M=\int_Aw^2\,dA
+\]
+
+<h3>Buoyancy flux</h3>
+
+\[
+B=\int_Abw\,dA
+\]
+
+<table>
+<tr><th>Flux</th><th>SI unit</th></tr>
+<tr><td>Q</td><td>m³/s</td></tr>
+<tr><td>M</td><td>m⁴/s²</td></tr>
+<tr><td>B</td><td>m⁴/s³</td></tr>
+</table>
+
+<h2>5.8 Top-hat jet and plume model</h2>
+
+<p>For uniform velocity W and buoyancy
+b within a circular radius R:</p>
+
+\[
+Q=\pi R^2W
+\]
+
+\[
+M=\pi R^2W^2
+\]
+
+\[
+B=\pi R^2Wb
+\]
+
+<p>Consequently:</p>
+
+\[
+\boxed{W=\frac MQ}
+\]
+
+\[
+\boxed{R=\frac{Q}{\sqrt{\pi M}}}
+\]
+
+\[
+\boxed{b=\frac BQ}
+\]
+
+<h3>Entrainment hypothesis</h3>
+
+\[
+u_e=\alpha_eW
+\]
+
+<p>Volume conservation:</p>
+
+\[
+\frac{dQ}{dz}=2\pi R\alpha_eW
+\]
+
+\[
+\boxed{
+\frac{dQ}{dz}
+=2\alpha_e\sqrt{\pi M}
+}
+\]
+
+<h3>Momentum conservation</h3>
+
+\[
+\boxed{
+\frac{dM}{dz}=\frac{BQ}{M}
+}
+\]
+
+<h3>Buoyancy conservation</h3>
+
+<p>For a homogeneous ambient fluid
+without buoyancy sources or losses:</p>
+
+\[
+\boxed{\frac{dB}{dz}=0}
+\]
+
+<p>Numerical prefactors depend on
+the assumed radial profiles and
+entrainment-coefficient convention.</p>
+
+<h2>5.9 Pure turbulent jet</h2>
+
+<p>For negligible buoyancy:</p>
+
+\[
+B=0
+\]
+
+\[
+M=M_0
+\]
+
+<p>Integrating the entrainment equation:</p>
+
+\[
+Q=Q_0+2\alpha_e\sqrt{\pi M_0}z
+\]
+
+<p>Far from the source, the
+axisymmetric jet scalings are:</p>
+
+\[
+\boxed{Q\propto z}
+\]
+
+\[
+\boxed{W\propto z^{-1}}
+\]
+
+\[
+\boxed{R\propto z}
+\]
+
+<h2>5.10 Pure turbulent plume</h2>
+
+<p>For a buoyancy-driven plume in
+a homogeneous environment:</p>
+
+\[
+B=B_0
+\]
+
+<p>The classical similarity scalings are:</p>
+
+\[
+\boxed{Q\propto B_0^{1/3}z^{5/3}}
+\]
+
+\[
+\boxed{M\propto B_0^{2/3}z^{4/3}}
+\]
+
+\[
+\boxed{W\propto B_0^{1/3}z^{-1/3}}
+\]
+
+\[
+\boxed{R\propto z}
+\]
+
+\[
+\boxed{b\propto B_0^{2/3}z^{-5/3}}
+\]
+
+<h3>Top-hat similarity coefficients</h3>
+
+<p>Using the integral equations above
+and a point-source idealisation:</p>
+
+\[
+R=\frac65\alpha_e z
+\]
+
+\[
+W=
+\left(
+\frac{25B_0}{48\pi\alpha_e^2}
+\right)^{1/3}z^{-1/3}
+\]
+
+\[
+Q=\pi R^2W
+\]
+
+<h2>5.11 Jet-plume comparison</h2>
+
+<svg viewBox="0 0 720 350" width="100%">
+
+<path d="M80 310L20 40H260L200 310Z"
+fill="#2563eb" fill-opacity=".13"
+stroke="#2563eb" stroke-width="2"/>
+
+<path d="M440 310L310 40H690L560 310Z"
+fill="#f97316" fill-opacity=".13"
+stroke="#f97316" stroke-width="2"/>
+
+<g stroke="currentColor" stroke-width="2">
+<path d="M140 310V70 M500 310V70"/>
+<path d="M130 85L140 70L150 85"/>
+<path d="M490 85L500 70L510 85"/>
+</g>
+
+<g fill="currentColor" font-size="15" text-anchor="middle">
+<text x="140" y="25">Momentum-driven jet</text>
+<text x="500" y="25">Buoyancy-driven plume</text>
+<text x="140" y="150">W ∝ z⁻¹</text>
+<text x="500" y="150">W ∝ z⁻¹/³</text>
+<text x="140" y="185">M = constant</text>
+<text x="500" y="185">B = constant</text>
+<text x="140" y="340">Momentum source</text>
+<text x="500" y="340">Buoyancy source</text>
+</g>
+
+</svg>
+
+<table>
+<tr><th>Quantity</th><th>Pure jet</th><th>Pure plume</th></tr>
+<tr><td>Volume flux</td><td>\(Q\propto z\)</td><td>\(Q\propto z^{5/3}\)</td></tr>
+<tr><td>Momentum flux</td><td>Constant</td><td>\(M\propto z^{4/3}\)</td></tr>
+<tr><td>Velocity</td><td>\(W\propto z^{-1}\)</td><td>\(W\propto z^{-1/3}\)</td></tr>
+<tr><td>Radius</td><td>\(R\propto z\)</td><td>\(R\propto z\)</td></tr>
+</table>
+
+<h2>5.12 Forced plumes</h2>
+
+<p>A forced plume possesses both
+initial momentum and buoyancy.</p>
+
+<p>The characteristic momentum-to-buoyancy
+transition length is:</p>
+
+\[
+\boxed{
+L_M=\frac{M_0^{3/4}}{|B_0|^{1/2}}
+}
+\]
+
+<p>Near the source, momentum may dominate.
+Farther downstream, buoyancy may dominate.</p>
+
+<h2>5.13 Thermals</h2>
+
+<p>A thermal is a finite buoyant
+fluid release rather than a
+continuously supplied plume.</p>
+
+<p>Define total buoyancy:</p>
+
+\[
+\mathcal B=\int_Vb\,dV
+\]
+
+<p>For an idealised turbulent thermal
+with conserved total buoyancy:</p>
+
+\[
+R\propto z
+\]
+
+\[
+\boxed{z\propto\mathcal B^{1/4}t^{1/2}}
+\]
+
+\[
+W\propto t^{-1/2}
+\]
+
+<p>These are similarity scalings.
+Their prefactors depend on entrainment,
+geometry and added-mass assumptions.</p>
+
+<h2>5.14 Filling-box model</h2>
+
+<p>Consider a plume supplying an upper
+buoyant layer in a closed enclosure.</p>
+
+<p>Let h be the interface height
+above the floor and A the floor area.</p>
+
+\[
+V_{\mathrm{upper}}=A(H-h)
+\]
+
+<p>Volume conservation:</p>
+
+\[
+-A\frac{dh}{dt}=Q_p(h)
+\]
+
+<p>For an ideal pure plume:</p>
+
+\[
+Q_p(h)=C_pB_0^{1/3}h^{5/3}
+\]
+
+\[
+\boxed{
+\frac{dh}{dt}
+=
+-\frac{C_pB_0^{1/3}}A h^{5/3}
+}
+\]
+
+<p>Integrating:</p>
+
+\[
+\boxed{
+h(t)=
+\left[
+h_0^{-2/3}
++
+\frac{2C_pB_0^{1/3}}{3A}t
+\right]^{-3/2}
+}
+\]
+
+<p>This simple interface model assumes
+a sharp interface and neglects the
+details of the evolving stratification.</p>
+
+<h2>5.15 Stable stratification</h2>
+
+<p>With z positive upwards:</p>
+
+\[
+\boxed{
+N^2=-\frac g{\rho_0}\frac{d\rho}{dz}
+}
+\]
+
+<p>N is the Brunt-Väisälä or
+buoyancy frequency.</p>
+
+<table>
+<tr><th>Condition</th><th>Interpretation</th></tr>
+<tr><td>\(N^2&gt;0\)</td><td>Stable stratification.</td></tr>
+<tr><td>\(N^2=0\)</td><td>Neutral stratification.</td></tr>
+<tr><td>\(N^2&lt;0\)</td><td>Unstable density stratification.</td></tr>
+</table>
+
+<h3>Buoyancy oscillation</h3>
+
+\[
+\frac{d^2\zeta}{dt^2}+N^2\zeta=0
+\]
+
+\[
+\boxed{T_N=\frac{2\pi}{N}}
+\]
+
+<h2>5.16 Plumes in stratified environments</h2>
+
+<p>For constant stable ambient
+buoyancy frequency:</p>
+
+\[
+\boxed{
+\frac{dB}{dz}=-N^2Q
+}
+\]
+
+<p>Entrainment progressively reduces
+the plume's buoyancy relative to
+the surrounding fluid.</p>
+
+<p>A characteristic rise-height scale is:</p>
+
+\[
+\boxed{
+L_N=\left(\frac{B_0}{N^3}\right)^{1/4}
+}
+\]
+
+<p>Actual neutral-buoyancy and maximum
+rise heights differ by model-dependent
+coefficients.</p>
+
+<h2>5.17 Internal gravity waves</h2>
+
+<p>For a uniformly stratified,
+nonrotating, inviscid Boussinesq fluid:</p>
+
+\[
+\boxed{
+\omega^2=
+N^2\frac{k_h^2}{k_h^2+m^2}
+}
+\]
+
+<p>Here kh is horizontal wavenumber
+and m is vertical wavenumber.</p>
+
+\[
+0&lt;\omega\le N
+\]
+
+<h3>Two-layer long internal waves</h3>
+
+<p>Under the Boussinesq and rigid-lid
+approximations:</p>
+
+\[
+\boxed{
+c_i=
+\sqrt{
+g'\frac{h_1h_2}{h_1+h_2}
+}
+}
+\]
+
+<h2>5.18 Gravity currents</h2>
+
+<p>A dense gravity current spreads
+beneath a lighter ambient fluid.</p>
+
+<svg viewBox="0 0 720 260" width="100%">
+<rect x="30" y="35" width="660" height="195"
+fill="#60a5fa" opacity=".12"/>
+<path d="M30 230V135H330
+C420 135 450 100 500 130
+C540 145 560 195 580 230Z"
+fill="#2563eb" fill-opacity=".4"
+stroke="#2563eb" stroke-width="2"/>
+<path d="M30 230H690"
+stroke="currentColor" stroke-width="3"/>
+<path d="M540 95H660L645 85M660 95L645 105"
+stroke="#dc2626" stroke-width="3" fill="none"/>
+<path d="M160 135V230 M150 135H170 M150 230H170"
+stroke="currentColor" stroke-width="2"/>
+<g fill="currentColor" font-size="15">
+<text x="80" y="65">Lighter ambient fluid</text>
+<text x="60" y="185">Dense fluid</text>
+<text x="180" y="185">h</text>
+<text x="575" y="80">Front speed U</text>
+<text x="450" y="250">Gravity-current head</text>
+</g>
+</svg>
+
+<h3>Front velocity</h3>
+
+\[
+\boxed{U_f=Fr_f\sqrt{g'h}}
+\]
+
+<p>The front Froude number depends
+on current geometry, ambient depth
+and the adopted front condition.</p>
+
+<h3>Slumping phase</h3>
+
+<p>When the front speed is approximately
+constant:</p>
+
+\[
+x_f\approx U_ft
+\]
+
+<h3>Fixed-volume planar inertial current</h3>
+
+<p>For volume per unit width qv:</p>
+
+\[
+q_v\sim hx_f
+\]
+
+\[
+\frac{dx_f}{dt}
+\sim\sqrt{\frac{g'q_v}{x_f}}
+\]
+
+\[
+\boxed{
+x_f\propto(g'q_v)^{1/3}t^{2/3}
+}
+\]
+
+<h3>Fixed-volume axisymmetric inertial current</h3>
+
+\[
+\boxed{
+R_f\propto(g'V)^{1/4}t^{1/2}
+}
+\]
+
+<p>These scaling laws are not universal
+across viscous, entraining or continuously
+supplied gravity currents.</p>
+
+<h2>5.19 Shear instability</h2>
+
+<h3>Gradient Richardson number</h3>
+
+\[
+\boxed{
+Ri_g=
+\frac{N^2}{(dU/dz)^2}
+}
+\]
+
+<p>For ideal inviscid parallel
+stratified shear flow, Ri-g greater
+than one-quarter everywhere is a
+sufficient condition for linear stability
+under the Miles-Howard theorem.</p>
+
+<p>Values below one-quarter permit,
+but do not guarantee, instability.</p>
+
+<h2>5.20 Rayleigh-Taylor instability</h2>
+
+<p>Occurs when a heavier fluid lies
+above a lighter fluid in a gravitational field.</p>
+
+<p>For two ideal inviscid semi-infinite
+fluids without surface tension:</p>
+
+\[
+\boxed{\sigma=\sqrt{A_tgk}}
+\]
+
+<p>The disturbance grows as:</p>
+
+\[
+\eta(t)\propto e^{\sigma t}
+\]
+
+<h2>5.21 Rayleigh-Bénard convection</h2>
+
+\[
+\boxed{
+Ra=\frac{g\alpha\Delta TH^3}
+{\nu\kappa_T}
+}
+\]
+
+<p>For an ideal horizontal layer heated
+from below, with rigid isothermal
+upper and lower boundaries:</p>
+
+\[
+Ra_c\approx1708
+\]
+
+<p>The critical value changes with
+the boundary conditions.</p>
+
+<h3>Nusselt number</h3>
+
+\[
+\boxed{
+Nu=\frac{q''H}{k_T\Delta T}
+}
+\]
+
+<p>Nu compares total heat transport
+with conductive heat transport.</p>
+
+<h2>5.22 Stratified turbulence and mixing</h2>
+
+<h3>Ozmidov length</h3>
+
+\[
+\boxed{
+L_O=\left(\frac{\varepsilon}{N^3}\right)^{1/2}
+}
+\]
+
+<h3>Buoyancy Reynolds number</h3>
+
+\[
+\boxed{
+Re_b=\frac{\varepsilon}{\nu N^2}
+}
+\]
+
+<h3>Osborn diffusivity estimate</h3>
+
+\[
+\boxed{
+K_\rho=\Gamma\frac{\varepsilon}{N^2}
+}
+\]
+
+<p>A flux coefficient Gamma near 0.2
+is frequently used as an estimate,
+but it is not universal.</p>
+
+<h3>Mixing efficiency</h3>
+
+<p>When irreversible mixing and dissipation
+are the relevant energy sinks:</p>
+
+\[
+\eta_m=\frac{\Gamma}{1+\Gamma}
+\]
+
+<h2>5.23 Interactive gravity-current calculator</h2>
+
+<div class="worked-example">
+
+<label>Heavy fluid density (kg/m³)</label>
+<input id="revBuoyHeavy" type="number" value="1044">
+
+<label>Light fluid density (kg/m³)</label>
+<input id="revBuoyLight" type="number" value="999.4" step="0.1">
+
+<label>Current depth (m)</label>
+<input id="revBuoyH" type="number" value="0.1" step="0.01">
+
+<label>Front Froude number</label>
+<input id="revBuoyFr" type="number" value="1" step="0.1">
+
+<label>Travel distance (m)</label>
+<input id="revBuoyL" type="number" value="0.625" step="0.001">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const rh=get('revBuoyHeavy');
+const rl=get('revBuoyLight');
+const h=get('revBuoyH');
+const Fr=get('revBuoyFr');
+const L=get('revBuoyL');
+const out=document.getElementById('revBuoyResult');
+
+if(!(rh&gt;rl &amp;&amp; rl&gt;0 &amp;&amp; h&gt;0
+&amp;&amp; Fr&gt;0 &amp;&amp; L&gt;=0)){
+out.textContent='Enter valid heavy and light fluid parameters.';
+return;
+}
+
+const gp=9.81*(rh-rl)/rl;
+const U=Fr*Math.sqrt(gp*h);
+
+out.textContent=[
+'Density difference: '+(rh-rl).toFixed(4)+' kg/m³',
+'Relative density difference: '+((rh-rl)/rl*100).toFixed(4)+' %',
+'Reduced gravity: '+gp.toFixed(6)+' m/s²',
+'Estimated front speed: '+U.toFixed(6)+' m/s',
+'Estimated travel time: '+(L/U).toFixed(4)+' s',
+'Bulk Richardson number: '+(1/(Fr*Fr)).toFixed(4),
+'Atwood number: '+((rh-rl)/(rh+rl)).toFixed(6)
+].join('\n');
+">Calculate gravity-current properties</button>
+
+<pre id="revBuoyResult">Results appear here.</pre>
+
+<p>The travel time assumes a constant
+front speed and prescribed current depth.
+It is not a complete lock-exchange simulation.</p>
+
+</div>
+
+<h2>5.24 Worked examination example</h2>
+
+<div class="worked-example">
+
+<p>A dense fluid of density 1020 kg/m³
+flows beneath freshwater of density
+1000 kg/m³. The current depth is 0.2 m.
+Assume a front Froude number of 1.</p>
+
+<h3>Reduced gravity</h3>
+
+\[
+g'=9.81\frac{1020-1000}{1000}
+\]
+
+\[
+\boxed{g'=0.1962\ \mathrm{m/s^2}}
+\]
+
+<h3>Front speed</h3>
+
+\[
+U_f=\sqrt{0.1962(0.2)}
+\]
+
+\[
+\boxed{U_f=0.1981\ \mathrm{m/s}}
+\]
+
+<h3>Travel time over 2 m</h3>
+
+\[
+t=\frac2{0.1981}
+\]
+
+\[
+\boxed{t\approx10.10\ \mathrm s}
+\]
+
+</div>
+
+<h2>5.25 Rapid examination questions</h2>
+
+<details>
+<summary>What is the main assumption
+of the Boussinesq approximation?</summary>
+<p>Relative density variations are small
+and are retained in buoyancy while
+being neglected in inertia.</p>
+</details>
+
+<details>
+<summary>What is conserved in a pure jet
+and a pure plume?</summary>
+<p>In the ideal homogeneous-ambient model,
+a pure jet conserves momentum flux,
+while a pure plume conserves buoyancy flux.</p>
+</details>
+
+<details>
+<summary>Calculate the buoyancy frequency
+when density decreases upwards at
+0.5 kg/m³ per metre and rho0 = 1000 kg/m³.</summary>
+\[
+N^2=-\frac{9.81}{1000}(-0.5)
+\]
+\[
+\boxed{N=0.0700\ \mathrm{s^{-1}}}
+\]
+</details>
+
+<details>
+<summary>How does gravity-current speed
+change when reduced gravity quadruples?</summary>
+\[
+U_f\propto\sqrt{g'}
+\]
+<p>The speed doubles if depth and front
+Froude number remain unchanged.</p>
+</details>
+
+<div class="chapter-summary">
+<h3>Buoyancy-driven flows examination checklist</h3>
+<ul>
+<li>Convert densities into consistent SI units.</li>
+<li>Define the reference density.</li>
+<li>Distinguish signed buoyancy from positive reduced gravity.</li>
+<li>Check the Boussinesq approximation.</li>
+<li>Distinguish jets, plumes and thermals.</li>
+<li>Identify the conserved fluxes.</li>
+<li>State the entrainment convention.</li>
+<li>Check the ambient stratification.</li>
+<li>Identify the gravity-current propagation regime.</li>
+<li>Distinguish scaling laws from exact solutions.</li>
+</ul>
+</div>
+
+`);
+registerLesson(
+"Examinations and Revision",
+"Hydrodynamic loading formula sheet",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Revision objectives</h3>
+<ul>
+<li>Identify the dominant hydrodynamic loading regime.</li>
+<li>Calculate drag, lift and inertia forces.</li>
+<li>Apply Morison's equation to structural members.</li>
+<li>Calculate base shear and overturning moments.</li>
+<li>Account for wave phase differences.</li>
+<li>Understand vortex shedding, diffraction and structural response.</li>
+<li>Recognise fatigue and reliability relationships.</li>
+</ul>
+</div>
+
+<h2>6.1 Fundamental loading parameters</h2>
+
+<table>
+<tr><th>Parameter</th><th>Equation</th><th>Meaning</th></tr>
+<tr><td>Reynolds number</td><td>\(Re=UD/\nu\)</td><td>Inertia versus viscosity.</td></tr>
+<tr><td>Keulegan-Carpenter number</td><td>\(KC=U_mT/D\)</td><td>Oscillatory excursion relative to diameter.</td></tr>
+<tr><td>Frequency parameter</td><td>\(\beta=D^2/(\nu T)\)</td><td>Oscillatory viscous effects.</td></tr>
+<tr><td>Diffraction parameter</td><td>\(kD=2\pi D/\lambda\)</td><td>Structure size relative to wavelength.</td></tr>
+<tr><td>Strouhal number</td><td>\(St=f_sD/U\)</td><td>Vortex shedding frequency.</td></tr>
+</table>
+
+<p>For the same characteristic velocity,
+diameter and period:</p>
+
+\[
+\boxed{Re=KC\,\beta}
+\]
+
+<h2>6.2 Loading regime selection</h2>
+
+<table>
+<tr><th>Condition</th><th>Typical approach</th></tr>
+<tr><td>Steady current</td><td>Drag-based loading.</td></tr>
+<tr><td>Slender member, small KC</td><td>Inertia may dominate.</td></tr>
+<tr><td>Slender member, large KC</td><td>Drag may dominate.</td></tr>
+<tr><td>Slender member, oscillatory flow</td><td>Morison equation.</td></tr>
+<tr><td>Large structure relative to wavelength</td><td>Diffraction and radiation analysis.</td></tr>
+<tr><td>Breaking waves or impact</td><td>Suitable impulsive loading model.</td></tr>
+</table>
+
+<p>A commonly used preliminary slender-body
+criterion is D/lambda below approximately 0.2.
+The actual suitability of Morison loading
+depends on geometry and flow conditions.</p>
+
+<h2>6.3 Drag force</h2>
+
+\[
+\boxed{
+F_D=\frac12\rho C_DA_{\mathrm{ref}}U|U|
+}
+\]
+
+<p>For a circular cylinder in
+normal cross-flow, per unit length:</p>
+
+\[
+\boxed{
+f_D=\frac12\rho C_DD\,u|u|
+}
+\]
+
+<p>Units of distributed force: N/m.</p>
+
+<h3>Drag coefficient</h3>
+
+\[
+C_D=
+\frac{|F_D|}
+{\frac12\rho A_{\mathrm{ref}}U^2}
+\]
+
+<p>Drag coefficients depend on Reynolds
+number, surface roughness, oscillatory
+flow conditions and structural geometry.</p>
+
+<h2>6.4 Lift force</h2>
+
+\[
+\boxed{
+F_L=\frac12\rho C_LA_{\mathrm{ref}}U^2
+}
+\]
+
+<p>Lift acts perpendicular to the
+reference flow direction.</p>
+
+<p>For oscillating lift:</p>
+
+\[
+F_L(t)=F_{L,m}\sin(2\pi f_st+\epsilon)
+\]
+
+<p>This harmonic representation is
+an idealisation of the fluctuating force.</p>
+
+<h2>6.5 Vortex shedding</h2>
+
+\[
+\boxed{
+f_s=St\frac UD
+}
+\]
+
+\[
+T_s=\frac1{f_s}
+\]
+
+<p>A Strouhal number near 0.2 is a
+common preliminary estimate for
+circular cylinders in suitable
+Reynolds-number regimes.</p>
+
+<h3>Reduced velocity</h3>
+
+\[
+\boxed{
+U_r=\frac{U}{f_nD}
+}
+\]
+
+<p>Vortex-induced vibration may become
+important when the shedding frequency
+approaches a structural natural frequency.</p>
+
+<h2>6.6 Added mass</h2>
+
+\[
+m_a=C_A\rho V
+\]
+
+<p>For a circular cylinder per unit length:</p>
+
+\[
+\boxed{
+m_a'=C_A\rho\frac{\pi D^2}{4}
+}
+\]
+
+<p>For an ideal circular cylinder
+in unbounded potential flow:</p>
+
+\[
+C_A=1
+\]
+
+<h3>Inertia coefficient</h3>
+
+\[
+\boxed{C_M=1+C_A}
+\]
+
+<p>This relationship uses the conventional
+decomposition into Froude-Krylov and
+added-mass contributions.</p>
+
+<h2>6.7 Morison equation</h2>
+
+<p>For a fixed slender circular cylinder
+subjected to normal flow:</p>
+
+\[
+\boxed{
+f=
+\frac12\rho C_DD\,u|u|
++
+\rho C_M\frac{\pi D^2}{4}\dot u
+}
+\]
+
+<h3>Drag component</h3>
+
+\[
+f_D=\frac12\rho C_DD\,u|u|
+\]
+
+<h3>Inertia component</h3>
+
+\[
+f_I=\rho C_M\frac{\pi D^2}{4}\dot u
+\]
+
+<h3>Moving cylinder formulation</h3>
+
+\[
+f=
+\frac12\rho C_DD
+(u-\dot x)|u-\dot x|
++
+\rho C_MA_c\dot u
+-
+\rho C_AA_c\ddot x
+\]
+
+\[
+A_c=\frac{\pi D^2}{4}
+\]
+
+<p>The moving-member expression assumes
+the conventional relative-velocity
+drag and added-mass formulation.</p>
+
+<h2>6.8 Drag-to-inertia ratio</h2>
+
+<p>For harmonic velocity:</p>
+
+\[
+u=U_m\sin\psi
+\]
+
+\[
+\dot u=\omega U_m\cos\psi
+\]
+
+<p>Maximum drag magnitude:</p>
+
+\[
+f_{D,m}=\frac12\rho C_DDU_m^2
+\]
+
+<p>Maximum inertia magnitude:</p>
+
+\[
+f_{I,m}=
+\rho C_M\frac{\pi D^2}{4}\omega U_m
+\]
+
+<p>Taking their ratio:</p>
+
+\[
+\boxed{
+\frac{f_{D,m}}{f_{I,m}}
+=
+\frac{C_D}{\pi^2C_M}KC
+}
+\]
+
+<p>Equal component amplitudes occur when:</p>
+
+\[
+KC=\frac{\pi^2C_M}{C_D}
+\]
+
+<div class="warning">
+<p>The maximum drag and inertia forces
+do not occur at the same phase.
+Do not simply add their individual maxima
+and report the result as the actual
+maximum combined force.</p>
+</div>
+
+<h2>6.9 Wave kinematics for loading</h2>
+
+\[
+\psi=\omega t-kx
+\]
+
+\[
+\omega^2=gk\tanh(kd)
+\]
+
+\[
+\boxed{
+u=
+a\omega
+\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\sin\psi
+}
+\]
+
+\[
+\boxed{
+\dot u=
+a\omega^2
+\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\cos\psi
+}
+\]
+
+\[
+w=
+a\omega
+\frac{\sinh[k(z+d)]}{\sinh(kd)}
+\cos\psi
+\]
+
+\[
+\dot w=
+-a\omega^2
+\frac{\sinh[k(z+d)]}{\sinh(kd)}
+\sin\psi
+\]
+
+<h2>6.10 Combined wave and current loading</h2>
+
+<p>For an engineering superposition
+with a prescribed steady current:</p>
+
+\[
+u_{\mathrm{total}}=U_c+u_w
+\]
+
+\[
+\boxed{
+f_D=
+\frac12\rho C_DD
+(U_c+u_w)|U_c+u_w|
+}
+\]
+
+<p>For a steady spatially uniform current
+and linear wave acceleration:</p>
+
+\[
+f_I=\rho C_MA_c\dot u_w
+\]
+
+<p>The nonlinear drag term must be
+evaluated using the combined velocity.</p>
+
+\[
+(U_c+u_w)|U_c+u_w|
+\ne
+U_c|U_c|+u_w|u_w|
+\]
+
+<p>Strong currents may also modify
+the wave dispersion and kinematics.
+Simple superposition does not account
+for those interactions.</p>
+
+<h2>6.11 Inclined structural members</h2>
+
+<p>Define the member tangent:</p>
+
+\[
+\widehat{\mathbf s}
+=
+\frac{\mathbf r_2-\mathbf r_1}
+{|\mathbf r_2-\mathbf r_1|}
+\]
+
+<p>Normal velocity:</p>
+
+\[
+\boxed{
+\mathbf u_n=
+\mathbf u-
+(\mathbf u\cdot\widehat{\mathbf s})
+\widehat{\mathbf s}
+}
+\]
+
+<p>Normal acceleration:</p>
+
+\[
+\boxed{
+\mathbf a_n=
+\mathbf a-
+(\mathbf a\cdot\widehat{\mathbf s})
+\widehat{\mathbf s}
+}
+\]
+
+<h3>Vector Morison loading</h3>
+
+\[
+\boxed{
+\mathbf f=
+\frac12\rho C_DD|\mathbf u_n|\mathbf u_n
++
+\rho C_MA_c\mathbf a_n
+}
+\]
+
+<p>This is the cross-flow approximation.
+Axial drag and end effects are excluded.</p>
+
+<svg viewBox="0 0 700 330" width="100%">
+
+<path d="M190 270L510 70"
+stroke="#64748b" stroke-width="24"
+stroke-linecap="round"/>
+
+<path d="M350 170H620L605 160M620 170L605 180"
+stroke="#2563eb" stroke-width="4" fill="none"/>
+
+<path d="M350 170L544 49L526 49M544 49L536 65"
+stroke="#16a34a" stroke-width="3" fill="none"/>
+
+<path d="M350 170L426 291L408 282M426 291L426 273"
+stroke="#dc2626" stroke-width="3" fill="none"/>
+
+<path d="M544 49L620 170L426 291"
+stroke="currentColor" stroke-dasharray="6 5" fill="none"/>
+
+<g fill="currentColor" font-size="16">
+<text x="540" y="155">Total velocity u</text>
+<text x="390" y="75">Parallel component</text>
+<text x="440" y="285">Normal component</text>
+<text x="100" y="280">Member axis</text>
+</g>
+
+</svg>
+
+<h3>Scalar inclination relationship</h3>
+
+<p>For angle theta between the flow
+direction and the member axis:</p>
+
+\[
+\boxed{U_n=U\sin\theta}
+\]
+
+<p>The drag magnitude varies as:</p>
+
+\[
+f_D\propto\sin^2\theta
+\]
+
+<p>The force component along the original
+flow direction, for purely normal drag,
+varies as:</p>
+
+\[
+\boxed{f_{D,x}\propto\sin^3\theta}
+\]
+
+<p>Distinguish normal force magnitude
+from its global horizontal component.</p>
+
+<h2>6.12 Base shear</h2>
+
+<p>For a distributed horizontal load:</p>
+
+\[
+\boxed{
+F_x(t)=\int_L f_x(s,t)\,ds
+}
+\]
+
+<p>For multiple members:</p>
+
+\[
+\boxed{
+F_{\mathrm{base}}(t)
+=
+\sum_j\int_{L_j}f_{x,j}(s,t)\,ds
+}
+\]
+
+<p>All member forces must be evaluated
+at the same global time.</p>
+
+<h2>6.13 Overturning moment</h2>
+
+\[
+\boxed{
+\mathbf M_O=
+\int_L
+(\mathbf r-\mathbf r_O)\times\mathbf f\,ds
+}
+\]
+
+<p>For horizontal force in the x direction
+on a vertical column, taking moments
+about its seabed base:</p>
+
+\[
+\boxed{
+M_y(t)=
+\int_{-d}^{0}
+(z+d)f_x(z,t)\,dz
+}
+\]
+
+<p>For general three-dimensional
+loading, retain the complete cross product.</p>
+
+<h2>6.14 Uniform current loading</h2>
+
+<p>For a vertical cylinder in a
+depth-uniform steady current:</p>
+
+\[
+f_D=\frac12\rho C_DDU_c^2
+\]
+
+\[
+\boxed{
+F_D=\frac12\rho C_DDU_c^2d
+}
+\]
+
+\[
+\boxed{
+M_D=\frac14\rho C_DDU_c^2d^2
+}
+\]
+
+<p>The resultant acts at mid-depth
+for uniform distributed loading.</p>
+
+<h2>6.15 Integrated linear-wave loading</h2>
+
+<p>For a vertical cylinder extending
+from the seabed to still-water level,
+define:</p>
+
+\[
+C(z)=\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\]
+
+\[
+K_D=\frac12\rho C_DDa^2\omega^2
+\]
+
+\[
+K_I=\rho C_MA_ca\omega^2
+\]
+
+<p>The distributed horizontal force is:</p>
+
+\[
+f_x=
+K_DC^2(z)\sin\psi|\sin\psi|
++
+K_IC(z)\cos\psi
+\]
+
+<h3>Integrated inertia force</h3>
+
+\[
+\int_{-d}^{0}C(z)\,dz=\frac1k
+\]
+
+\[
+\boxed{
+F_I(t)=\frac{K_I}{k}\cos\psi
+}
+\]
+
+<h3>Integrated drag force</h3>
+
+\[
+\int_{-d}^{0}C^2(z)\,dz
+=
+\frac{
+d/2+\sinh(2kd)/(4k)
+}
+{\sinh^2(kd)}
+\]
+
+\[
+\boxed{
+F_D(t)=
+K_D
+\frac{
+d/2+\sinh(2kd)/(4k)
+}
+{\sinh^2(kd)}
+\sin\psi|\sin\psi|
+}
+\]
+
+<h2>6.16 Integrated overturning moment</h2>
+
+<p>Introduce the seabed-based coordinate:</p>
+
+\[
+y=z+d
+\]
+
+<p>Thus y varies from zero to d.</p>
+
+<h3>Inertia moment integral</h3>
+
+\[
+J_I=
+\int_0^d
+y\frac{\cosh(ky)}{\sinh(kd)}\,dy
+\]
+
+\[
+\boxed{
+J_I=
+\frac dk-
+\frac{\cosh(kd)-1}
+{k^2\sinh(kd)}
+}
+\]
+
+\[
+\boxed{M_I=K_IJ_I\cos\psi}
+\]
+
+<h3>Drag moment integral</h3>
+
+\[
+J_D=
+\int_0^d
+y\frac{\cosh^2(ky)}{\sinh^2(kd)}\,dy
+\]
+
+\[
+\boxed{
+J_D=
+\frac{
+d^2/4+
+d\sinh(2kd)/(4k)
+-
+[\cosh(2kd)-1]/(8k^2)
+}
+{\sinh^2(kd)}
+}
+\]
+
+\[
+\boxed{
+M_D=
+K_DJ_D\sin\psi|\sin\psi|
+}
+\]
+
+<h3>Combined overturning moment</h3>
+
+\[
+\boxed{
+M(t)=M_D(t)+M_I(t)
+}
+\]
+
+<p>These closed-form expressions assume
+a fixed vertical cylinder, linear
+regular-wave kinematics, constant
+coefficients, no current and integration
+to still-water level.</p>
+
+<h2>6.17 Maximum combined harmonic loading</h2>
+
+<p>Consider the idealised loading function:</p>
+
+\[
+F(\psi)=A\sin\psi|\sin\psi|+B\cos\psi
+\]
+
+<p>For positive component amplitudes A and B,
+the maximum absolute force is:</p>
+
+\[
+\boxed{
+F_{\max}=
+\begin{cases}
+A+\dfrac{B^2}{4A},&amp;0\le B\le2A,\ A&gt;0\\
+B,&amp;B&gt;2A
+\end{cases}
+}
+\]
+
+<p>For pure inertia, A = 0 and
+the maximum magnitude is B.</p>
+
+<p>For several structural members with
+different phases, a phase sweep is
+generally more convenient.</p>
+
+<h2>6.18 Jacket structure loading</h2>
+
+<p>For each member j:</p>
+
+\[
+\mathbf r_j(s)=
+\mathbf r_{j,1}+s\widehat{\mathbf s}_j
+\]
+
+\[
+\psi_j(s,t)=
+\omega t-\mathbf k\cdot\mathbf r_j(s)
+\]
+
+\[
+\mathbf F_j(t)=
+\int_0^{L_j}\mathbf f_j(s,t)\,ds
+\]
+
+\[
+\mathbf M_j(t)=
+\int_0^{L_j}
+[\mathbf r_j(s)-\mathbf r_O]
+\times\mathbf f_j(s,t)\,ds
+\]
+
+\[
+\boxed{
+\mathbf F_{\mathrm{total}}(t)
+=\sum_j\mathbf F_j(t)
+}
+\]
+
+\[
+\boxed{
+\mathbf M_{\mathrm{total}}(t)
+=\sum_j\mathbf M_j(t)
+}
+\]
+
+<h3>Phase difference between members</h3>
+
+\[
+\Delta\psi=-\mathbf k\cdot\Delta\mathbf r
+\]
+
+<p>For two identical harmonic inertia
+loads separated by phase difference delta:</p>
+
+\[
+F_1+F_2=
+2F_0\cos(\Delta\psi/2)
+\cos(\psi+\Delta\psi/2)
+\]
+
+<p>The combined amplitude is:</p>
+
+\[
+\boxed{
+2F_0|\cos(\Delta\psi/2)|
+}
+\]
+
+<p>This simple expression does not apply
+directly to nonlinear drag harmonics.</p>
+
+<h2>6.19 Structural member classification</h2>
+
+<table>
+<tr><th>Member</th><th>Loading considerations</th></tr>
+<tr>
+<td>Vertical column</td>
+<td>Horizontal wave velocity acts normally to the axis.</td>
+</tr>
+<tr>
+<td>Horizontal member parallel to waves</td>
+<td>Horizontal cross-flow loading vanishes, but vertical kinematics and axial effects may remain.</td>
+</tr>
+<tr>
+<td>Horizontal transverse member</td>
+<td>Horizontal wave velocity acts normally to the member.</td>
+</tr>
+<tr>
+<td>Diagonal brace</td>
+<td>Project velocity and acceleration onto the normal plane.</td>
+</tr>
+</table>
+
+<div class="exam-tip">
+<p>Never assume all horizontal members
+have zero hydrodynamic loading.
+Their orientation and the velocity
+components determine the result.</p>
+</div>
+
+<h2>6.20 Diffraction and radiation</h2>
+
+<p>For large offshore structures,
+the incident wave field may be
+significantly disturbed by the body.</p>
+
+<p>Decompose the potential:</p>
+
+\[
+\phi=
+\phi_{\mathrm{incident}}
++
+\phi_{\mathrm{diffraction}}
++
+\phi_{\mathrm{radiation}}
+\]
+
+<p>Linear dynamic pressure:</p>
+
+\[
+p'=-\rho\phi_t
+\]
+
+<p>Pressure force on the body:</p>
+
+\[
+\boxed{
+\mathbf F=-\int_Sp'\mathbf n\,dS
+}
+\]
+
+<p>The normal points outward from
+the solid body into the fluid.</p>
+
+<h2>6.21 Wave-induced structural response</h2>
+
+<p>A single-degree-of-freedom model:</p>
+
+\[
+(m+m_a)\ddot x+c\dot x+k_sx=F(t)
+\]
+
+\[
+\omega_n=\sqrt{\frac{k_s}{m+m_a}}
+\]
+
+\[
+\zeta=
+\frac{c}{2\sqrt{k_s(m+m_a)}}
+\]
+
+<p>For harmonic excitation:</p>
+
+\[
+\boxed{
+X=
+\frac{F_0}
+{\sqrt{
+[k_s-(m+m_a)\omega^2]^2+
+(c\omega)^2
+}}
+}
+\]
+
+<h3>Dynamic amplification factor</h3>
+
+\[
+r=\frac{\omega}{\omega_n}
+\]
+
+\[
+\boxed{
+DAF=
+\frac1{\sqrt{(1-r^2)^2+(2\zeta r)^2}}
+}
+\]
+
+<h2>6.22 Slamming and impulsive loading</h2>
+
+<p>A simplified engineering impact
+force representation is:</p>
+
+\[
+F_s=\frac12\rho C_sA_sU_n^2
+\]
+
+<p>The coefficient Cs and effective
+impact area depend strongly on
+geometry and impact conditions.</p>
+
+<h3>Impulse</h3>
+
+\[
+\boxed{
+I=\int_{t_1}^{t_2}F(t)\,dt
+}
+\]
+
+<p>Short-duration loading may require
+a transient structural response analysis
+rather than a static force calculation.</p>
+
+<h2>6.23 Fatigue</h2>
+
+<p>A simplified S-N curve:</p>
+
+\[
+\boxed{
+N=C(\Delta\sigma)^{-m}
+}
+\]
+
+<p>Here N is the number of cycles to
+failure at stress range delta-sigma.</p>
+
+<h3>Miner's cumulative damage rule</h3>
+
+\[
+\boxed{
+D_f=\sum_i\frac{n_i}{N_i}
+}
+\]
+
+<p>The nominal failure criterion is
+often Df = 1, subject to applicable
+design factors and fatigue standards.</p>
+
+<h2>6.24 Structural reliability</h2>
+
+<p>Define the limit-state function:</p>
+
+\[
+g(\mathbf X)=R-S
+\]
+
+<p>Failure occurs when:</p>
+
+\[
+g(\mathbf X)\le0
+\]
+
+\[
+P_f=P[g(\mathbf X)\le0]
+\]
+
+<p>For independent normally distributed
+resistance and load effect:</p>
+
+\[
+\boxed{
+\beta_R=
+\frac{\mu_R-\mu_S}
+{\sqrt{\sigma_R^2+\sigma_S^2}}
+}
+\]
+
+\[
+\boxed{P_f=\Phi(-\beta_R)}
+\]
+
+<p>This closed-form relationship
+requires the stated distribution
+and independence assumptions.</p>
+
+<h2>6.25 Interactive Morison loading calculator</h2>
+
+<div class="worked-example">
+
+<label>Fluid density (kg/m³)</label>
+<input id="revHydroRho" type="number" value="1025">
+
+<label>Member diameter (m)</label>
+<input id="revHydroD" type="number" value="4" step="0.1">
+
+<label>Velocity amplitude (m/s)</label>
+<input id="revHydroU" type="number" value="2" step="0.1">
+
+<label>Wave period (s)</label>
+<input id="revHydroT" type="number" value="10">
+
+<label>Drag coefficient</label>
+<input id="revHydroCd" type="number" value="1" step="0.1">
+
+<label>Inertia coefficient</label>
+<input id="revHydroCm" type="number" value="2" step="0.1">
+
+<label>Angle between member and flow (degrees)</label>
+<input id="revHydroAngle" type="number" value="90">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const rho=get('revHydroRho');
+const D=get('revHydroD');
+const U=get('revHydroU');
+const T=get('revHydroT');
+const Cd=get('revHydroCd');
+const Cm=get('revHydroCm');
+const angle=get('revHydroAngle');
+const out=document.getElementById('revHydroResult');
+
+if(!(rho&gt;0 &amp;&amp; D&gt;0 &amp;&amp; U&gt;=0
+&amp;&amp; T&gt;0 &amp;&amp; Cd&gt;=0 &amp;&amp; Cm&gt;=0
+&amp;&amp; angle&gt;=0 &amp;&amp; angle&lt;=180)){
+out.textContent='Invalid loading parameters.';
+return;
+}
+
+const s=Math.sin(angle*Math.PI/180);
+const Un=U*s;
+const w=2*Math.PI/T;
+const A=0.5*rho*Cd*D*Un*Un;
+const B=rho*Cm*Math.PI*D*D/4*w*Un;
+const peak=A&gt;0 &amp;&amp; B&lt;=2*A
+? A+B*B/(4*A):B;
+
+out.textContent=[
+'Normal velocity amplitude: '+Un.toFixed(5)+' m/s',
+'Normal KC number: '+(Un*T/D).toFixed(5),
+'Normal drag amplitude: '+(A/1000).toFixed(5)+' kN/m',
+'Normal inertia amplitude: '+(B/1000).toFixed(5)+' kN/m',
+'Drag-to-inertia amplitude ratio: '+(B&gt;0?(A/B).toFixed(5):'Undefined'),
+'Peak combined normal load: '+(peak/1000).toFixed(5)+' kN/m',
+'Peak load along incident flow: '+(peak*s/1000).toFixed(5)+' kN/m'
+].join('\n');
+
+const pts=[];
+const scale=Math.max(A+B,1);
+
+for(let i=0;i&lt;=240;i++){
+const p=2*Math.PI*i/240;
+const v=A*Math.sin(p)*Math.abs(Math.sin(p))+B*Math.cos(p);
+pts.push((50+600*i/240)+','+(130-100*v/scale));
+}
+
+document.getElementById('revHydroCurve')
+.setAttribute('points',pts.join(' '));
+">Calculate loading</button>
+
+<pre id="revHydroResult">Results appear here.</pre>
+
+<svg viewBox="0 0 700 290" width="100%">
+<path d="M50 25V240H650 M50 130H650"
+stroke="currentColor" fill="none"/>
+<polyline id="revHydroCurve"
+points="" stroke="#2563eb"
+stroke-width="3" fill="none"/>
+<g fill="currentColor" font-size="14" text-anchor="middle">
+<text x="50" y="260">0°</text>
+<text x="200" y="260">90°</text>
+<text x="350" y="260">180°</text>
+<text x="500" y="260">270°</text>
+<text x="650" y="260">360°</text>
+<text x="350" y="285">Wave phase</text>
+<text x="350" y="18">Combined normal force, normalised</text>
+</g>
+</svg>
+
+<p>This calculator assumes fixed-direction
+harmonic flow and a fixed slender member.
+It does not include vertical wave motion,
+currents or structural interference.</p>
+
+</div>
+
+<h2>6.26 Worked examination example</h2>
+
+<div class="worked-example">
+
+<p>A vertical cylinder has diameter 4 m
+and submerged length 40 m. It experiences
+a uniform steady current of 1 m/s.</p>
+
+\[
+\rho=1025\ \mathrm{kg/m^3}
+\]
+
+\[
+C_D=1
+\]
+
+<h3>Distributed drag</h3>
+
+\[
+f_D=\frac12(1025)(1)(4)(1)^2
+\]
+
+\[
+\boxed{f_D=2050\ \mathrm{N/m}}
+\]
+
+<h3>Base shear</h3>
+
+\[
+F_D=2050(40)
+\]
+
+\[
+\boxed{F_D=82\ \mathrm{kN}}
+\]
+
+<h3>Overturning moment</h3>
+
+\[
+M_D=2050\frac{40^2}{2}
+\]
+
+\[
+\boxed{M_D=1.64\ \mathrm{MN\,m}}
+\]
+
+<h3>Four identical columns</h3>
+
+<p>Neglecting shielding and assuming
+identical current exposure:</p>
+
+\[
+\boxed{F_{\mathrm{total}}=328\ \mathrm{kN}}
+\]
+
+\[
+\boxed{M_{\mathrm{total}}=6.56\ \mathrm{MN\,m}}
+\]
+
+<p>These values include vertical-column
+loading only, not the complete jacket.</p>
+
+</div>
+
+<h2>6.27 Rapid examination questions</h2>
+
+<details>
+<summary>What happens to drag if current
+velocity doubles?</summary>
+\[
+F_D\propto U^2
+\]
+<p>Drag increases fourfold if the
+drag coefficient remains constant.</p>
+</details>
+
+<details>
+<summary>What happens to uniform-current
+overturning moment if water depth doubles?</summary>
+\[
+M_D\propto d^2
+\]
+<p>It increases fourfold for the same
+diameter, current and drag coefficient.</p>
+</details>
+
+<details>
+<summary>Why must the phase of each
+jacket member be considered?</summary>
+<p>Members at different positions experience
+different wave phases. Their instantaneous
+forces may reinforce or partially cancel.</p>
+</details>
+
+<details>
+<summary>Why is the inertia force zero
+at maximum harmonic velocity?</summary>
+\[
+u=U_m\sin\psi
+\]
+\[
+\dot u=\omega U_m\cos\psi
+\]
+<p>At maximum velocity, the local
+harmonic acceleration is zero.</p>
+</details>
+
+<div class="chapter-summary">
+<h3>Hydrodynamic loading examination checklist</h3>
+<ul>
+<li>Calculate Re, KC and relative structure size.</li>
+<li>Check whether Morison theory is appropriate.</li>
+<li>Define the structural coordinate system.</li>
+<li>Use consistent wave kinematics.</li>
+<li>Project velocity and acceleration correctly.</li>
+<li>Include drag and inertia where required.</li>
+<li>Integrate distributed forces over member length.</li>
+<li>Use the correct moment reference point.</li>
+<li>Include phase differences between members.</li>
+<li>Sum instantaneous loads before finding maxima.</li>
+<li>Check units: N/m, N and N·m.</li>
+<li>Document coefficient and shielding assumptions.</li>
+</ul>
+</div>
+
+`);
+registerLesson(
+"Examinations and Revision",
+"Sediment transport formula sheet",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Revision objectives</h3>
+<ul>
+<li>Recall advection and diffusion equations.</li>
+<li>Calculate particle settling velocity.</li>
+<li>Identify sediment transport regimes.</li>
+<li>Calculate bed shear stress and Shields parameter.</li>
+<li>Estimate bedload and suspended sediment transport.</li>
+<li>Apply the Rouse concentration profile.</li>
+<li>Calculate sediment-driven bed evolution.</li>
+</ul>
+</div>
+
+<h2>7.1 Fundamental sediment properties</h2>
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr>
+<tr><td>ρ</td><td>Fluid density</td><td>kg/m³</td></tr>
+<tr><td>ρs</td><td>Particle density</td><td>kg/m³</td></tr>
+<tr><td>dp</td><td>Particle diameter</td><td>m</td></tr>
+<tr><td>ν</td><td>Fluid kinematic viscosity</td><td>m²/s</td></tr>
+<tr><td>ws</td><td>Settling velocity</td><td>m/s</td></tr>
+<tr><td>u*</td><td>Shear velocity</td><td>m/s</td></tr>
+<tr><td>τb</td><td>Bed shear stress</td><td>Pa</td></tr>
+<tr><td>θ</td><td>Shields parameter</td><td>Dimensionless</td></tr>
+<tr><td>p</td><td>Bed porosity</td><td>Dimensionless</td></tr>
+</table>
+
+<h3>Relative particle density</h3>
+
+\[
+s=\frac{\rho_s}{\rho}
+\]
+
+<h3>Submerged relative density</h3>
+
+\[
+\boxed{R=s-1}
+\]
+
+<h2>7.2 Advection</h2>
+
+<p>For constant one-dimensional velocity:</p>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
++
+U\frac{\partial C}{\partial x}=0
+}
+\]
+
+<p>Solution:</p>
+
+\[
+C(x,t)=C_0(x-Ut)
+\]
+
+<p>Advection transports a concentration
+distribution without changing its
+shape in this idealised model.</p>
+
+<h2>7.3 Diffusion</h2>
+
+<h3>Fick's first law</h3>
+
+\[
+\boxed{
+J=-D\frac{\partial C}{\partial x}
+}
+\]
+
+<h3>Fick's second law</h3>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
+=
+D\frac{\partial^2C}{\partial x^2}
+}
+\]
+
+<p>These expressions assume constant
+diffusivity in the second equation.</p>
+
+<h3>Diffusion length scale</h3>
+
+\[
+\boxed{\sigma_x=\sqrt{2Dt}}
+\]
+
+<h2>7.4 Advection-diffusion equation</h2>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
++
+\nabla\cdot(\mathbf uC)
+=
+\nabla\cdot(\mathbf D\nabla C)+S_C
+}
+\]
+
+<p>For constant one-dimensional velocity
+and diffusivity:</p>
+
+\[
+C_t+UC_x=DC_{xx}
+\]
+
+<h3>Instantaneous point release</h3>
+
+<p>For an infinite one-dimensional
+domain with constant cross-sectional
+area A and released mass M:</p>
+
+\[
+\boxed{
+C(x,t)=
+\frac{M}{A\sqrt{4\pi Dt}}
+\exp\left[
+-\frac{(x-Ut)^2}{4Dt}
+\right]
+}
+\]
+
+<p>Plume centre:</p>
+
+\[
+x_c=Ut
+\]
+
+<p>Plume variance:</p>
+
+\[
+\sigma_x^2=2Dt
+\]
+
+<p>Maximum concentration:</p>
+
+\[
+C_{\max}=\frac{M}{A\sqrt{4\pi Dt}}
+\]
+
+<h2>7.5 Transport with first-order decay</h2>
+
+\[
+C_t+UC_x=DC_{xx}-k_dC
+\]
+
+<p>For the instantaneous release solution:</p>
+
+\[
+\boxed{
+C(x,t)=
+\frac{Me^{-k_dt}}{A\sqrt{4\pi Dt}}
+\exp\left[
+-\frac{(x-Ut)^2}{4Dt}
+\right]
+}
+\]
+
+\[
+t_{1/2}=\frac{\ln2}{k_d}
+\]
+
+<h2>7.6 Dimensionless transport parameters</h2>
+
+\[
+\boxed{Pe=\frac{UL}{D}}
+\]
+
+\[
+Sc=\frac{\nu}{D}
+\]
+
+\[
+Da=\frac{k_dL}{U}
+\]
+
+<table>
+<tr><th>Parameter</th><th>Interpretation</th></tr>
+<tr><td>Large Pe</td><td>Advection dominates at the selected scale.</td></tr>
+<tr><td>Small Pe</td><td>Diffusion dominates at the selected scale.</td></tr>
+<tr><td>Large Da</td><td>Reaction is fast relative to advective transport.</td></tr>
+</table>
+
+<h2>7.7 Particle forces</h2>
+
+<p>For a spherical particle:</p>
+
+\[
+V_p=\frac{\pi d_p^3}{6}
+\]
+
+\[
+A_p=\frac{\pi d_p^2}{4}
+\]
+
+<h3>Particle weight</h3>
+
+\[
+W=\rho_sgV_p
+\]
+
+<h3>Buoyancy</h3>
+
+\[
+F_B=\rho gV_p
+\]
+
+<h3>Submerged weight</h3>
+
+\[
+\boxed{
+W'=(\rho_s-\rho)gV_p
+}
+\]
+
+<h3>Drag force</h3>
+
+\[
+F_D=\frac12\rho C_DA_pw_s^2
+\]
+
+<h2>7.8 Terminal settling velocity</h2>
+
+<p>At terminal velocity:</p>
+
+\[
+W'=F_D
+\]
+
+\[
+(\rho_s-\rho)g\frac{\pi d_p^3}{6}
+=
+\frac12\rho C_D\frac{\pi d_p^2}{4}w_s^2
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+w_s=
+\sqrt{\frac{4Rgd_p}{3C_D}}
+}
+\]
+
+<p>The drag coefficient generally depends
+on particle Reynolds number:</p>
+
+\[
+\boxed{Re_p=\frac{w_sd_p}{\nu}}
+\]
+
+<h2>7.9 Stokes settling</h2>
+
+<p>For a rigid sphere in creeping flow:</p>
+
+\[
+C_D=\frac{24}{Re_p}
+\]
+
+\[
+\boxed{
+w_s=\frac{Rgd_p^2}{18\nu}
+}
+\]
+
+<p>Check that the calculated particle
+Reynolds number is much smaller than one.
+Otherwise, the Stokes approximation
+is not appropriate.</p>
+
+<h2>7.10 Transitional settling</h2>
+
+<p>A common rigid-sphere correlation is
+the Schiller-Naumann relationship:</p>
+
+\[
+\boxed{
+C_D=
+\frac{24}{Re_p}
+(1+0.15Re_p^{0.687})
+}
+\]
+
+<p>It is commonly used up to particle
+Reynolds numbers of approximately 1000.</p>
+
+<p>Since Cd depends on settling velocity,
+solve the terminal force balance iteratively.</p>
+
+<h2>7.11 High-Reynolds-number settling</h2>
+
+<p>When an approximately constant
+drag coefficient is appropriate:</p>
+
+\[
+\boxed{
+w_s\propto\sqrt{d_p}
+}
+\]
+
+<p>For a rigid smooth sphere,
+Cd near 0.44 is a common approximation
+over part of the high-Reynolds-number
+subcritical regime.</p>
+
+<p>It is not valid across all Reynolds
+numbers or particle shapes.</p>
+
+<h2>7.12 Dimensionless grain diameter</h2>
+
+\[
+\boxed{
+D_*=d_p
+\left(
+\frac{Rg}{\nu^2}
+\right)^{1/3}
+}
+\]
+
+<h3>Archimedes number</h3>
+
+\[
+Ar=\frac{Rgd_p^3}{\nu^2}
+\]
+
+\[
+Ar=D_*^3
+\]
+
+<p>The terminal force balance can be
+written as:</p>
+
+\[
+\boxed{
+C_DRe_p^2=\frac43Ar
+}
+\]
+
+<h2>7.13 Ferguson-Church settling relationship</h2>
+
+\[
+\boxed{
+w_s=
+\frac{Rgd_p^2}
+{C_1\nu+\sqrt{0.75C_2Rgd_p^3}}
+}
+\]
+
+<p>C1 and C2 depend on particle shape
+and the adopted calibration.</p>
+
+<p>Illustrative values for natural
+sediment are C1 = 18 and C2 = 1.</p>
+
+<p>Do not automatically apply a natural
+sediment correlation to deformable
+liquid droplets.</p>
+
+<h2>7.14 Hindered settling</h2>
+
+<p>A commonly used empirical model
+for concentrated particle suspensions:</p>
+
+\[
+\boxed{
+w_h=w_{s0}(1-C_v)^n
+}
+\]
+
+<p>Here Cv is the volumetric solids
+concentration and n is an empirical
+exponent dependent on settling regime.</p>
+
+<h2>7.15 Droplet settling</h2>
+
+<p>For liquid droplets, deformation
+and internal circulation may affect drag.</p>
+
+<h3>Bond or Eötvös number</h3>
+
+\[
+\boxed{
+Bo=\frac{|\rho_p-\rho|gd_p^2}{\sigma}
+}
+\]
+
+<h3>Weber number</h3>
+
+\[
+\boxed{
+We=\frac{\rho w_s^2d_p}{\sigma}
+}
+\]
+
+<p>Large deformation-related parameters
+may invalidate a rigid-sphere model.</p>
+
+<div class="warning">
+<p>Mercury droplets are not automatically
+equivalent to rigid spherical sediment
+particles. Surface tension, deformation,
+breakup and interfacial conditions may
+need to be considered.</p>
+</div>
+
+<h2>7.16 Settling time and transport distance</h2>
+
+<p>For constant settling velocity:</p>
+
+\[
+\boxed{t_s=\frac h{w_s}}
+\]
+
+<p>For a uniform horizontal current:</p>
+
+\[
+\boxed{L_s=\frac{Uh}{w_s}}
+\]
+
+<p>These estimates neglect turbulent
+mixing, resuspension, particle interactions
+and spatially varying velocities.</p>
+
+<h2>7.17 River hydraulics</h2>
+
+\[
+Q=UA
+\]
+
+\[
+R_h=\frac A{P_w}
+\]
+
+\[
+U=\frac1nR_h^{2/3}S_f^{1/2}
+\]
+
+<h3>Mean boundary shear stress</h3>
+
+<p>For steady uniform open-channel flow:</p>
+
+\[
+\boxed{\tau_b\approx\rho gR_hS_f}
+\]
+
+<p>For a wide rectangular channel:</p>
+
+\[
+\boxed{\tau_b\approx\rho ghS_f}
+\]
+
+<p>The total boundary shear may include
+form drag as well as grain-related stress.</p>
+
+<h3>Shear velocity</h3>
+
+\[
+\boxed{
+u_*=\sqrt{\frac{\tau_b}{\rho}}
+}
+\]
+
+<h2>7.18 Shields parameter</h2>
+
+\[
+\boxed{
+\theta=
+\frac{\tau_b}
+{(\rho_s-\rho)gd_p}
+}
+\]
+
+<p>Equivalent expression:</p>
+
+\[
+\boxed{
+\theta=\frac{u_*^2}{Rgd_p}
+}
+\]
+
+<h3>Critical Shields parameter</h3>
+
+<p>A commonly used Soulsby-Whitehouse
+approximation is:</p>
+
+\[
+\boxed{
+\theta_c=
+\frac{0.30}{1+1.2D_*}
++
+0.055[1-e^{-0.020D_*}]
+}
+\]
+
+<h3>Critical shear stress</h3>
+
+\[
+\boxed{
+\tau_c=
+\theta_c(\rho_s-\rho)gd_p
+}
+\]
+
+<h3>Critical shear velocity</h3>
+
+\[
+\boxed{
+u_{*,c}=\sqrt{\theta_cRgd_p}
+}
+\]
+
+<h2>7.19 Sediment mobility</h2>
+
+<table>
+<tr><th>Condition</th><th>Interpretation</th></tr>
+<tr><td>\(\theta&lt;\theta_c\)</td><td>Below estimated initiation threshold.</td></tr>
+<tr><td>\(\theta\approx\theta_c\)</td><td>Near incipient motion.</td></tr>
+<tr><td>\(\theta&gt;\theta_c\)</td><td>Motion is expected under the model assumptions.</td></tr>
+</table>
+
+<p>Actual entrainment is affected by
+turbulent fluctuations, packing,
+grain exposure, bed slope and cohesion.</p>
+
+<h2>7.20 Bedload transport</h2>
+
+<p>Dimensionless volumetric bedload
+transport per unit width:</p>
+
+\[
+\boxed{
+\Phi_b=
+\frac{q_b}{\sqrt{Rgd_p^3}}
+}
+\]
+
+<h3>Meyer-Peter and Müller relationship</h3>
+
+\[
+\boxed{
+\Phi_b=
+8(\theta-\theta_c)^{3/2}
+}
+\]
+
+<p>Apply only when theta exceeds
+the selected threshold.</p>
+
+\[
+\boxed{
+q_b=
+8\sqrt{Rgd_p^3}
+\max(\theta-\theta_c,0)^{3/2}
+}
+\]
+
+<p>The original classical coefficient
+and threshold are empirical.
+Alternative calibrations exist.</p>
+
+<h3>Mass transport per unit width</h3>
+
+\[
+q_{b,m}=\rho_sq_b
+\]
+
+<p>Here qb is the solid-volume transport
+rate, excluding pore volume.</p>
+
+<h2>7.21 Bedload and suspended load</h2>
+
+<svg viewBox="0 0 720 300" width="100%">
+
+<rect x="30" y="30" width="660" height="220"
+fill="#3b82f6" opacity=".1"/>
+
+<path d="M30 250H690V280H30Z"
+fill="#a16207" opacity=".45"/>
+
+<path d="M30 30H690" stroke="#2563eb" stroke-width="3"/>
+
+<g fill="#a16207">
+<circle cx="70" cy="240" r="6"/>
+<circle cx="140" cy="235" r="6"/>
+<circle cx="210" cy="225" r="6"/>
+<circle cx="280" cy="240" r="6"/>
+<circle cx="350" cy="230" r="6"/>
+<circle cx="420" cy="238" r="6"/>
+<circle cx="490" cy="220" r="6"/>
+<circle cx="560" cy="235" r="6"/>
+<circle cx="630" cy="240" r="6"/>
+<circle cx="100" cy="100" r="3"/>
+<circle cx="160" cy="160" r="3"/>
+<circle cx="220" cy="80" r="3"/>
+<circle cx="300" cy="140" r="3"/>
+<circle cx="380" cy="110" r="3"/>
+<circle cx="460" cy="180" r="3"/>
+<circle cx="540" cy="90" r="3"/>
+<circle cx="600" cy="150" r="3"/>
+</g>
+
+<g stroke="#a16207" fill="none" stroke-width="2"
+stroke-dasharray="4 3">
+<path d="M70 240Q105 190 140 235"/>
+<path d="M140 235Q175 185 210 225"/>
+<path d="M210 225Q245 180 280 240"/>
+</g>
+
+<path d="M70 55H240L225 45M240 55L225 65"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="15">
+<text x="250" y="60">Mean flow</text>
+<text x="320" y="100">Suspended sediment</text>
+<text x="310" y="210">Saltation and bedload</text>
+<text x="360" y="295" text-anchor="middle">Sediment bed</text>
+</g>
+
+</svg>
+
+<h2>7.22 Vertical sediment equilibrium</h2>
+
+<p>Let z be elevation above the bed,
+with z = 0 at the bed and z = h
+at the free surface.</p>
+
+<p>Downward settling flux:</p>
+
+\[
+J_s=-w_sC
+\]
+
+<p>Turbulent diffusion flux:</p>
+
+\[
+J_d=-\varepsilon_s\frac{dC}{dz}
+\]
+
+<p>At equilibrium with zero net
+vertical sediment flux:</p>
+
+\[
+-w_sC-\varepsilon_s\frac{dC}{dz}=0
+\]
+
+\[
+\boxed{
+\varepsilon_s\frac{dC}{dz}=-w_sC
+}
+\]
+
+<h2>7.23 Sediment diffusivity</h2>
+
+<p>Using a parabolic diffusivity model:</p>
+
+\[
+\boxed{
+\varepsilon_s=
+\beta_s\kappa u_*z
+\left(1-\frac zh\right)
+}
+\]
+
+<p>Here beta-s is the ratio of sediment
+diffusivity to the adopted momentum
+eddy viscosity.</p>
+
+<h2>7.24 Rouse number</h2>
+
+\[
+\boxed{
+P=\frac{w_s}{\beta_s\kappa u_*}
+}
+\]
+
+<p>For beta-s equal to one:</p>
+
+\[
+P=\frac{w_s}{\kappa u_*}
+\]
+
+<table>
+<tr><th>Rouse number</th><th>Qualitative interpretation</th></tr>
+<tr><td>Small</td><td>Relatively well-mixed suspension.</td></tr>
+<tr><td>Intermediate</td><td>Strong vertical concentration variation.</td></tr>
+<tr><td>Large</td><td>Particles concentrated close to the bed.</td></tr>
+</table>
+
+<p>Specific numerical transport-mode
+thresholds are approximate and
+convention dependent.</p>
+
+<h2>7.25 Rouse concentration profile</h2>
+
+<p>Substitute the diffusivity model
+into the vertical flux balance:</p>
+
+\[
+\frac1C\frac{dC}{dz}
+=
+-\frac{w_s}
+{\beta_s\kappa u_*z(1-z/h)}
+\]
+
+\[
+\frac{dC}{C}
+=
+-P\frac{h}{z(h-z)}dz
+\]
+
+<p>Use partial fractions:</p>
+
+\[
+\frac{h}{z(h-z)}
+=
+\frac1z+\frac1{h-z}
+\]
+
+<p>Integrate:</p>
+
+\[
+\ln C=
+-P\ln\left(\frac z{h-z}\right)+K
+\]
+
+<p>Apply reference concentration Ca
+at elevation a:</p>
+
+\[
+\boxed{
+\frac{C(z)}{C_a}
+=
+\left[
+\frac{h-z}{z}
+\frac{a}{h-a}
+\right]^P
+}
+\]
+
+<p>The model is applied above a
+nonzero reference elevation.
+Do not evaluate it directly at z = 0.</p>
+
+<h2>7.26 Suspended sediment transport</h2>
+
+<p>For volumetric concentration C:</p>
+
+\[
+\boxed{
+q_s=\int_a^h u(z)C(z)\,dz
+}
+\]
+
+<p>Units: m²/s of solid-volume
+transport per unit width.</p>
+
+<p>For mass concentration Cm:</p>
+
+\[
+q_{s,m}=\int_a^h u(z)C_m(z)\,dz
+\]
+
+<p>Units: kg/(m·s).</p>
+
+<h3>Total sediment transport</h3>
+
+\[
+\boxed{q_t=q_b+q_s}
+\]
+
+<p>Ensure bedload and suspended-load
+definitions do not double-count
+transport in the near-bed layer.</p>
+
+<h2>7.27 Near-bed velocity profile</h2>
+
+<p>For an ideal logarithmic region:</p>
+
+\[
+\boxed{
+u(z)=\frac{u_*}{\kappa}
+\ln\left(\frac z{z_0}\right)
+}
+\]
+
+<p>For fully rough conditions,
+a commonly used estimate is:</p>
+
+\[
+z_0\approx\frac{k_s}{30}
+\]
+
+<p>The relationship is not valid
+throughout the entire water column
+or inside the roughness elements.</p>
+
+<h2>7.28 Deposition and erosion</h2>
+
+<p>A simple deposition flux model is:</p>
+
+\[
+\boxed{D_s=w_sC_b}
+\]
+
+<p>For volumetric concentration,
+the flux has units of m/s.</p>
+
+<p>One empirical cohesive-sediment
+erosion formulation is:</p>
+
+\[
+E_s=
+M_e\max\left(
+\frac{\tau_b}{\tau_{ce}}-1,0
+\right)
+\]
+
+<p>The erosion coefficient Me must
+have units consistent with the
+selected mass or volume flux.</p>
+
+<h2>7.29 Exner equation</h2>
+
+<p>For bed elevation zb, porosity p
+and solid-volume bedload transport qb:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_b}{\partial x}=0
+}
+\]
+
+<p>With suspended sediment exchange:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_b}{\partial x}
+=
+D_s-E_s
+}
+\]
+
+<p>Here Ds and Es are solid-volume
+exchange fluxes per unit bed area.</p>
+
+<p>For total-load equilibrium models,
+the transport divergence may instead
+be expressed using total sediment
+transport, with the appropriate
+storage assumptions.</p>
+
+<h3>Finite-volume bed update</h3>
+
+\[
+\boxed{
+z_{b,i}^{n+1}
+=
+z_{b,i}^n
+-
+\frac{\Delta t}{(1-p)\Delta x}
+(q_{i+1/2}-q_{i-1/2})
+}
+\]
+
+<h2>7.30 Morphodynamic interpretation</h2>
+
+<table>
+<tr><th>Transport gradient</th><th>Bed response</th></tr>
+<tr><td>\(\partial q_b/\partial x&gt;0\)</td><td>Erosion.</td></tr>
+<tr><td>\(\partial q_b/\partial x&lt;0\)</td><td>Deposition.</td></tr>
+<tr><td>\(\partial q_b/\partial x=0\)</td><td>No bed change from bedload divergence.</td></tr>
+</table>
+
+<p>These interpretations assume
+no additional sediment exchange terms.</p>
+
+<h2>7.31 Interactive sediment revision calculator</h2>
+
+<div class="worked-example">
+
+<label>Fluid density (kg/m³)</label>
+<input id="revSedRho" type="number" value="1000">
+
+<label>Particle density (kg/m³)</label>
+<input id="revSedRhos" type="number" value="2650">
+
+<label>Particle diameter (mm)</label>
+<input id="revSedD" type="number" value="0.5" step="0.1">
+
+<label>Kinematic viscosity (m²/s)</label>
+<input id="revSedNu" type="number" value="0.000001" step="0.0000001">
+
+<label>Bed shear stress (Pa)</label>
+<input id="revSedTau" type="number" value="1" step="0.1">
+
+<label>Water depth (m)</label>
+<input id="revSedH" type="number" value="2" step="0.1">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const rho=get('revSedRho');
+const rhos=get('revSedRhos');
+const d=get('revSedD')/1000;
+const nu=get('revSedNu');
+const tau=get('revSedTau');
+const h=get('revSedH');
+const out=document.getElementById('revSedResult');
+
+if(!(rho&gt;0 &amp;&amp; rhos&gt;rho &amp;&amp; d&gt;0
+&amp;&amp; nu&gt;0 &amp;&amp; tau&gt;0 &amp;&amp; h&gt;0)){
+out.textContent='Enter valid settling-particle and flow parameters.';
+return;
+}
+
+const g=9.81;
+const R=rhos/rho-1;
+const Dstar=d*Math.cbrt(R*g/(nu*nu));
+const theta=tau/((rhos-rho)*g*d);
+const tc=0.30/(1+1.2*Dstar)
++0.055*(1-Math.exp(-0.020*Dstar));
+const us=Math.sqrt(tau/rho);
+
+const ws=R*g*d*d/
+(18*nu+Math.sqrt(0.75*R*g*d*d*d));
+
+const Re=ws*d/nu;
+const P=ws/(0.41*us);
+const qb=8*Math.sqrt(R*g*d*d*d)
+*Math.pow(Math.max(theta-tc,0),1.5);
+
+out.textContent=[
+'Relative submerged density: '+R.toFixed(6),
+'Dimensionless grain diameter: '+Dstar.toFixed(5),
+'Estimated settling velocity: '+ws.toFixed(6)+' m/s',
+'Particle Reynolds number: '+Re.toFixed(5),
+'Shear velocity: '+us.toFixed(6)+' m/s',
+'Shields parameter: '+theta.toFixed(6),
+'Critical Shields parameter: '+tc.toFixed(6),
+'Critical bed shear: '+(tc*(rhos-rho)*g*d).toFixed(6)+' Pa',
+'Estimated mobility: '+(theta&gt;tc?'Above threshold':'Below threshold'),
+'Rouse number: '+P.toFixed(6),
+'Estimated bedload: '+qb.toExponential(6)+' m²/s',
+'Still-water settling time: '+(h/ws).toFixed(4)+' s'
+].join('\n');
+
+const pts=[];
+const ar=0.05;
+for(let i=0;i&lt;=200;i++){
+const zr=ar+(0.999-ar)*i/200;
+const cr=Math.pow((1-zr)/zr*ar/(1-ar),P);
+pts.push((60+500*cr)+','+(250-220*zr));
+}
+
+document.getElementById('revSedRouseCurve')
+.setAttribute('points',pts.join(' '));
+">Calculate sediment properties</button>
+
+<pre id="revSedResult">Results appear here.</pre>
+
+<svg viewBox="0 0 650 310" width="100%">
+
+<path d="M60 30V250H560"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+<path d="M60 140H560 M310 30V250"
+stroke="currentColor" opacity=".15"/>
+
+<polyline id="revSedRouseCurve"
+points="" stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="14" text-anchor="middle">
+<text x="60" y="270">0</text>
+<text x="310" y="270">0.5</text>
+<text x="560" y="270">1</text>
+<text x="35" y="255">0</text>
+<text x="35" y="145">0.5</text>
+<text x="35" y="35">1</text>
+<text x="310" y="300">Normalised concentration C/Ca</text>
+<text x="35" y="18">z/h</text>
+</g>
+
+</svg>
+
+<p>The calculator combines an illustrative
+natural-sediment settling correlation,
+a Shields threshold approximation,
+a classical bedload power law and a
+Rouse profile with beta-s = 1.</p>
+
+<p>This combination is for revision
+and sensitivity analysis, not a
+calibrated sediment transport model.</p>
+
+</div>
+
+<h2>7.32 Worked examination example</h2>
+
+<div class="worked-example">
+
+<p>Consider quartz sediment with:</p>
+
+\[
+\rho_s=2650\ \mathrm{kg/m^3}
+\]
+
+\[
+\rho=1000\ \mathrm{kg/m^3}
+\]
+
+\[
+d_p=0.5\ \mathrm{mm}
+\]
+
+\[
+\tau_b=1\ \mathrm{Pa}
+\]
+
+<h3>Step 1: Convert particle diameter</h3>
+
+\[
+d_p=0.0005\ \mathrm m
+\]
+
+<h3>Step 2: Shear velocity</h3>
+
+\[
+u_*=\sqrt{\frac1{1000}}
+\]
+
+\[
+\boxed{u_*=0.03162\ \mathrm{m/s}}
+\]
+
+<h3>Step 3: Shields parameter</h3>
+
+\[
+\theta=
+\frac1{(2650-1000)(9.81)(0.0005)}
+\]
+
+\[
+\boxed{\theta=0.1236}
+\]
+
+<h3>Step 4: Mobility</h3>
+
+<p>Assume an illustrative critical
+Shields parameter of 0.047:</p>
+
+\[
+0.1236&gt;0.047
+\]
+
+<p>The applied shear exceeds the
+selected threshold.</p>
+
+<h3>Step 5: Bedload estimate</h3>
+
+\[
+q_b=
+8\sqrt{1.65(9.81)(0.0005)^3}
+(0.1236-0.047)^{3/2}
+\]
+
+\[
+\boxed{
+q_b\approx7.6\times10^{-6}\ \mathrm{m^2/s}
+}
+\]
+
+</div>
+
+<h2>7.33 Worked morphodynamic example</h2>
+
+<div class="worked-example">
+
+<p>Consider a 10 m long bed control volume
+with porosity 0.4.</p>
+
+\[
+q_{\mathrm{in}}=0.0002\ \mathrm{m^2/s}
+\]
+
+\[
+q_{\mathrm{out}}=0.0001\ \mathrm{m^2/s}
+\]
+
+<p>Assume no suspended sediment exchange.</p>
+
+\[
+\frac{dz_b}{dt}
+=
+-\frac{q_{\mathrm{out}}-q_{\mathrm{in}}}
+{(1-p)L}
+\]
+
+\[
+=
+-\frac{0.0001-0.0002}{0.6(10)}
+\]
+
+\[
+=1.667\times10^{-5}\ \mathrm{m/s}
+\]
+
+<p>For 24 hours at constant transport rates:</p>
+
+\[
+\Delta z_b=
+1.667\times10^{-5}(86400)
+\]
+
+\[
+\boxed{\Delta z_b=1.44\ \mathrm m}
+\]
+
+<p>The positive value represents deposition.
+Such a large bed change would normally
+alter the flow and sediment transport,
+so constant rates over 24 hours may
+not be physically realistic.</p>
+
+</div>
+
+<h2>7.34 Rapid examination questions</h2>
+
+<details>
+<summary>Why must Stokes settling be checked
+using particle Reynolds number?</summary>
+<p>Stokes drag assumes creeping flow.
+At larger particle Reynolds numbers,
+inertial effects alter the drag relationship.</p>
+</details>
+
+<details>
+<summary>What happens to the Stokes settling
+velocity when particle diameter doubles?</summary>
+\[
+w_s\propto d_p^2
+\]
+<p>Settling velocity increases fourfold,
+provided the creeping-flow approximation
+remains valid.</p>
+</details>
+
+<details>
+<summary>Calculate the Rouse number for
+ws = 0.005 m/s and u* = 0.023 m/s.</summary>
+\[
+P=\frac{0.005}{0.41(0.023)}
+\]
+\[
+\boxed{P\approx0.530}
+\]
+<p>This indicates a relatively
+well-suspended particle population
+under the adopted diffusivity model.</p>
+</details>
+
+<details>
+<summary>What happens to pollutant plume
+width when diffusion time quadruples?</summary>
+\[
+\sigma_x=\sqrt{2Dt}
+\]
+<p>The standard deviation doubles.</p>
+</details>
+
+<details>
+<summary>What happens when more sediment
+enters a bed control volume than leaves it?</summary>
+<p>In the absence of other sediment
+exchange terms, the bed aggrades
+through deposition.</p>
+</details>
+
+<div class="chapter-summary">
+<h3>Sediment transport examination checklist</h3>
+<ul>
+<li>Convert particle diameter from millimetres to metres.</li>
+<li>Calculate submerged relative density.</li>
+<li>Choose an appropriate settling correlation.</li>
+<li>Check particle Reynolds number.</li>
+<li>Consider particle shape and droplet deformation.</li>
+<li>Calculate shear stress and shear velocity.</li>
+<li>Distinguish total stress from grain-related stress.</li>
+<li>Compare Shields parameter with the critical value.</li>
+<li>Calculate bedload only within the model's applicability.</li>
+<li>Use the correct Rouse coordinate system.</li>
+<li>Distinguish mass and volume concentration.</li>
+<li>Apply the correct Exner sign convention.</li>
+<li>Check whether predicted bed changes are physically realistic.</li>
+</ul>
+</div>
+
+`);
