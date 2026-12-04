@@ -1,8 +1,149 @@
-const content={
-'Mathematical Foundations':[['Trigonometry','A sinusoid A cos(kx−ωt) repeats after a phase change of 2π.'],['Hyperbolic functions','sinh x=(eˣ−e⁻ˣ)/2; cosh x=(eˣ+e⁻ˣ)/2.'],['Differentiation'],['Integration'],['Vectors'],['Partial derivatives'],['Gradient and divergence'],['Curl'],['ODEs'],['PDEs'],['Fourier analysis'],['Numerical root finding']],
-'Fluid Mechanics Fundamentals · CIVE70073':[['Fluid properties'],['Hydrostatics','For constant density and upward z, dp/dz=−ρg.'],['Hydrostatic forces'],['Continuity','Incompressible flow satisfies ∇·u=0.'],['Momentum conservation'],['Bernoulli','For steady inviscid flow along a streamline, p/ρ+U²/2+gz is constant.'],['Navier–Stokes'],['Dimensional analysis'],['Boundary layers'],['Turbulence']],
-'Computational Fluid Dynamics · CIVE70074':[['Governing equations'],['Finite differences'],['Finite volumes'],['Mesh generation'],['Boundary conditions'],['Pressure–velocity coupling'],['Time stepping'],['Stability'],['Turbulence models'],['OpenFOAM'],['Grid convergence'],['Verification and validation']],
-'Wave Mechanics · CIVE70076':[['Wave description','For η=a cos(kx−ωt), k=2π/λ and ω=2π/T. Constant phase implies dx/dt=ω/k.'],['Potential flow'],['Boundary conditions'],['Airy theory'],['Dispersion','The linear finite-depth relation is ω²=gk tanh(kd). Solve for positive k.'],['Particle kinematics'],['Pressure'],['Energy and group velocity','Mean linear wave energy per horizontal area is ρga²/2. Energy travels at group speed in linear theory without current.'],['Shoaling'],['Stokes waves'],['Random waves'],['Spectra and directionality']],
-'Buoyancy-Driven Flows · CIVE70077':[['Buoyancy','Reduced gravity g′=gΔρ/ρ₀ measures the strength of a small density contrast.'],['Boussinesq approximation'],['Emptying boxes'],['Jets'],['Plumes'],['Thermals'],['Filling boxes'],['Instability'],['Convection'],['Internal waves'],['Gravity currents'],['Stratified turbulence and mixing']],
-'Hydrodynamic Loading · CIVE70080':[['Load regimes'],['Drag','Drag per unit length on a fixed circular cylinder is ½ρCdD u|u| for normal flow.'],['Lift'],['Vortex shedding'],['Added mass'],['Morison equation','For a fixed slender circular member in normal flow, f=½ρCdD u|u|+ρCmπD²/4 · du/dt.'],['Diffraction'],['Base shear'],['Overturning moment','Integrate horizontal force per length times its lever arm above the moment reference.'],['Jacket structures'],['Slamming'],['Reliability']],
-'Sediment Transport · CIVE70075':[['Advection'],['Diffusion'],['Advection–diffusion'],['Particle forces'],['Settling','Stokes settling for a small rigid sphere at low particle Reynolds number gives ws=(ρp−ρ)gd²/(18μ).'],['River hydrodynamics'],['Shields parameter','θ=τb/[(ρs−ρ)gd] compares bed stress with submerged particle weight scaling.'],['Bedload'],['Suspended load and Rouse profile'],['Morphodynamics']]};
+
+/*
+ * EFM Academy
+ * Central academic content registry
+ */
+
+const content = {
+    "Mathematical Foundations": [
+        ["Trigonometry"],
+        ["Hyperbolic functions"],
+        ["Differentiation"],
+        ["Integration"],
+        ["Vectors"],
+        ["Partial derivatives"],
+        ["Gradient and divergence"],
+        ["Curl"],
+        ["Ordinary differential equations"],
+        ["Partial differential equations"],
+        ["Fourier analysis"],
+        ["Numerical root finding"]
+    ],
+
+    "Fluid Mechanics Fundamentals · CIVE70073": [
+        ["Fluid properties"],
+        ["Hydrostatics"],
+        ["Hydrostatic forces"],
+        ["Continuity"],
+        ["Momentum conservation"],
+        ["Bernoulli equation"],
+        ["Navier–Stokes equations"],
+        ["Dimensional analysis"],
+        ["Boundary layers"],
+        ["Turbulence"]
+    ],
+
+    "Computational Fluid Dynamics · CIVE70074": [
+        ["Governing equations"],
+        ["Finite differences"],
+        ["Finite volumes"],
+        ["Mesh generation"],
+        ["Boundary conditions"],
+        ["Pressure–velocity coupling"],
+        ["Time stepping"],
+        ["Numerical stability"],
+        ["Turbulence models"],
+        ["OpenFOAM"],
+        ["Grid convergence"],
+        ["Verification and validation"]
+    ],
+
+    "Wave Mechanics · CIVE70076": [
+        ["Wave description"],
+        ["Potential flow"],
+        ["Boundary conditions"],
+        ["Airy wave theory"],
+        ["Dispersion relation"],
+        ["Particle kinematics"],
+        ["Wave pressure"],
+        ["Energy and group velocity"],
+        ["Shoaling"],
+        ["Stokes waves"],
+        ["Random waves"],
+        ["Spectra and directionality"]
+    ],
+
+    "Buoyancy-Driven Flows · CIVE70077": [
+        ["Buoyancy"],
+        ["Boussinesq approximation"],
+        ["Emptying boxes"],
+        ["Jets"],
+        ["Plumes"],
+        ["Thermals"],
+        ["Filling boxes"],
+        ["Instability"],
+        ["Convection"],
+        ["Internal waves"],
+        ["Gravity currents"],
+        ["Stratified turbulence and mixing"]
+    ],
+
+    "Hydrodynamic Loading · CIVE70080": [
+        ["Load regimes"],
+        ["Drag"],
+        ["Lift"],
+        ["Vortex shedding"],
+        ["Added mass"],
+        ["Morison equation"],
+        ["Diffraction"],
+        ["Base shear"],
+        ["Overturning moment"],
+        ["Jacket structures"],
+        ["Slamming"],
+        ["Reliability"]
+    ],
+
+    "Sediment Transport · CIVE70075": [
+        ["Advection"],
+        ["Diffusion"],
+        ["Advection–diffusion"],
+        ["Particle forces"],
+        ["Settling velocity"],
+        ["River hydrodynamics"],
+        ["Shields parameter"],
+        ["Bedload"],
+        ["Suspended load and Rouse profile"],
+        ["Morphodynamics"]
+    ],
+
+    "Examinations and Revision": [
+        ["Mathematical formula sheet"],
+        ["Fluid mechanics formula sheet"],
+        ["CFD formula sheet"],
+        ["Wave mechanics formula sheet"],
+        ["Buoyancy-driven flows formula sheet"],
+        ["Hydrodynamic loading formula sheet"],
+        ["Sediment transport formula sheet"],
+        ["Mock examinations"],
+        ["Worked examination solutions"]
+    ]
+};
+
+/*
+ * Register a complete academic module.
+ */
+function registerModule(moduleName, lessons) {
+    if (!Object.prototype.hasOwnProperty.call(content, moduleName)) {
+        throw new Error("Unknown module: " + moduleName);
+    }
+
+    content[moduleName] = lessons;
+}
+
+/*
+ * Register or replace an individual chapter.
+ */
+function registerLesson(moduleName, title, body) {
+    if (!Object.prototype.hasOwnProperty.call(content, moduleName)) {
+        throw new Error("Unknown module: " + moduleName);
+    }
+
+    const lessons = content[moduleName];
+    const index = lessons.findIndex(lesson => lesson[0] === title);
+
+    if (index >= 0) {
+        lessons[index] = [title, body];
+    } else {
+        lessons.push([title, body]);
+    }
+}

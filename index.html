@@ -1,1 +1,598 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EFM Academy | Documentation</title><link rel="stylesheet" href="style.css"></head><body><header><div class="bar"><button id="menu" aria-label="Toggle navigation">☰</button><a class="brand" href="#home">◈ &nbsp; EFM Academy</a><input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation"><button id="theme" aria-label="Toggle theme">◐</button><a class="repo" href="https://github.com/Soham-Banerjee-web/efm-academy">GitHub ↗</a></div><nav class="tabs"><a href="#home">Home</a><a href="#module-0">Study modules</a><a href="#laboratory">Interactive laboratory</a><a href="https://soham-banerjee-web.github.io/fluidmec/">Fluidmec ↗</a></nav></header><div class="layout"><aside id="sidebar"><strong>EFM Academy</strong><nav id="nav"></nav></aside><main id="main"><div id="page"></div><div id="lab" hidden><h1>Interactive laboratory</h1><section><h3>Linear wave dispersion</h3><label>Period (s) <input id="period" type="number" min="1" max="60" value="8"></label><label>Depth (m) <input id="depth" type="number" min="0.1" value="40"></label><label>Amplitude (m) <input id="amp" type="number" min="0" value="1" step="0.1"></label><canvas id="wave" width="900" height="240"></canvas><p id="result"></p><small>Linear theory, no current; vertical scale exaggerated.</small></section></div><footer>Independent student resource · Not an official university publication.</footer></main><aside class="toc"><strong>On this page</strong><nav id="toc"></nav></aside></div><script src="content.js"></script><script src="site.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- ==================================================
+         DOCUMENT CONFIGURATION
+    =================================================== -->
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="EFM Academy: Engineering Fluid Mechanics,
+        mathematical foundations, computational fluid dynamics,
+        coastal and offshore engineering."
+    >
+
+    <meta
+        name="keywords"
+        content="Fluid Mechanics, CFD, Wave Mechanics,
+        Hydrodynamics, Buoyancy Driven Flows,
+        Sediment Transport, Engineering Mathematics"
+    >
+
+    <meta name="theme-color" content="#4051b5">
+
+    <title>EFM Academy | Engineering Fluid Mechanics</title>
+
+
+    <!-- ==================================================
+         STYLESHEETS
+    =================================================== -->
+
+    <link rel="stylesheet" href="./style.css">
+
+
+    <!-- ==================================================
+         MATHJAX CONFIGURATION
+    =================================================== -->
+
+    <script>
+        window.MathJax = {
+
+            tex: {
+
+                inlineMath: [
+                    ['\\(', '\\)']
+                ],
+
+                displayMath: [
+                    ['\\[', '\\]']
+                ],
+
+                processEscapes: true,
+
+                packages: {
+                    '[+]': ['ams']
+                }
+
+            },
+
+            svg: {
+                fontCache: 'global'
+            },
+
+            options: {
+
+                skipHtmlTags: [
+                    'script',
+                    'noscript',
+                    'style',
+                    'textarea',
+                    'pre',
+                    'code'
+                ]
+
+            }
+
+        };
+    </script>
+
+    <script
+        id="MathJax-script"
+        defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+    </script>
+
+</head>
+
+
+<body>
+
+    <!-- ==================================================
+         HEADER
+    =================================================== -->
+
+    <header class="header" id="header">
+
+        <div class="header-inner">
+
+            <button
+                id="menu"
+                class="menu-button"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-controls="sidebar"
+            >
+                &#9776;
+            </button>
+
+
+            <a class="brand" href="#home">
+
+                <span class="logo" aria-hidden="true">
+                    EFM
+                </span>
+
+                <span class="brand-text">
+                    EFM Academy
+                </span>
+
+            </a>
+
+
+            <div class="search-container">
+
+                <input
+                    type="search"
+                    id="search"
+                    placeholder="Search documentation..."
+                    aria-label="Search academic content"
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <div class="header-actions">
+
+                <button
+                    id="theme"
+                    class="theme-button"
+                    type="button"
+                    aria-label="Toggle light and dark theme"
+                    title="Toggle theme"
+                >
+                    &#9680;
+                </button>
+
+                <a
+                    class="github-link"
+                    href="https://github.com/Soham-Banerjee-web/efm-academy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    GitHub
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================================================
+         DOCUMENTATION LAYOUT
+    =================================================== -->
+
+    <div class="layout" id="layout">
+
+
+        <!-- ==============================================
+             LEFT SIDEBAR
+        =============================================== -->
+
+        <aside
+            id="sidebar"
+            class="sidebar"
+            aria-label="Study module navigation"
+        >
+
+            <div class="sidebar-heading">
+
+                <strong>EFM Academy</strong>
+
+                <p>Engineering Fluid Mechanics</p>
+
+            </div>
+
+            <nav
+                id="nav"
+                aria-label="Academic modules"
+            >
+                <!-- Generated by site.js -->
+            </nav>
+
+        </aside>
+
+
+        <!-- ==============================================
+             MAIN CONTENT AREA
+        =============================================== -->
+
+        <main
+            id="main"
+            class="main"
+        >
+
+
+            <!-- ==========================================
+                 ACADEMIC LESSONS
+            =========================================== -->
+
+            <article
+                id="page"
+                class="page"
+            >
+
+                <h1>Engineering Fluid Mechanics</h1>
+
+                <p>Loading academic content...</p>
+
+            </article>
+
+
+            <!-- ==========================================
+                 INTERACTIVE LABORATORY
+            =========================================== -->
+
+            <section
+                id="lab"
+                class="lab"
+                hidden
+            >
+
+                <h1>Interactive Laboratory</h1>
+
+                <p class="intro">
+                    Explore engineering fluid mechanics through
+                    numerical calculations and interactive
+                    visualisations.
+                </p>
+
+
+                <h2>Linear Wave Dispersion</h2>
+
+                <p>
+                    The dispersion relation describes the
+                    relationship between wave frequency,
+                    wave number and water depth.
+                </p>
+
+                <div class="equation">
+
+                    \[
+                        \omega^2 = gk\tanh(kd)
+                    \]
+
+                </div>
+
+                <p>Where:</p>
+
+                <ul>
+
+                    <li>
+                        \( \omega \) is the angular frequency
+                        in radians per second.
+                    </li>
+
+                    <li>
+                        \( g \) is gravitational acceleration.
+                    </li>
+
+                    <li>
+                        \( k \) is the wave number.
+                    </li>
+
+                    <li>
+                        \( d \) is the water depth.
+                    </li>
+
+                </ul>
+
+
+                <!-- Wave calculator inputs -->
+
+                <div class="controls">
+
+                    <div class="control-group">
+
+                        <label for="period">
+                            Wave period (s)
+                        </label>
+
+                        <input
+                            id="period"
+                            type="number"
+                            min="0.1"
+                            max="100"
+                            step="0.1"
+                            value="10"
+                        >
+
+                    </div>
+
+
+                    <div class="control-group">
+
+                        <label for="depth">
+                            Water depth (m)
+                        </label>
+
+                        <input
+                            id="depth"
+                            type="number"
+                            min="0.1"
+                            max="10000"
+                            step="0.1"
+                            value="40"
+                        >
+
+                    </div>
+
+
+                    <div class="control-group">
+
+                        <label for="amp">
+                            Wave amplitude (m)
+                        </label>
+
+                        <input
+                            id="amp"
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            value="1"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- Numerical results -->
+
+                <div
+                    id="result"
+                    class="result"
+                    aria-live="polite"
+                >
+                    Calculating wave parameters...
+                </div>
+
+
+                <!-- Wave visualisation -->
+
+                <figure class="wave-figure">
+
+                    <canvas
+                        id="wave"
+                        width="900"
+                        height="240"
+                        style="width: 100%; height: auto;"
+                        aria-label="Sinusoidal wave profile"
+                    >
+                        Your browser does not support canvas.
+                    </canvas>
+
+                    <figcaption>
+                        Illustrative linear wave surface profile
+                        over a horizontal distance of 240 m.
+                    </figcaption>
+
+                </figure>
+
+
+                <h2>Calculated quantities</h2>
+
+                <h3>Wavelength</h3>
+
+                \[
+                    \lambda = \frac{2\pi}{k}
+                \]
+
+                <h3>Phase velocity</h3>
+
+                \[
+                    c = \frac{\omega}{k}
+                \]
+
+                <h3>Group velocity</h3>
+
+                \[
+                    c_g =
+                    \frac{c}{2}
+                    \left(
+                        1+
+                        \frac{2kd}{\sinh(2kd)}
+                    \right)
+                \]
+
+                <h3>Wave steepness parameter</h3>
+
+                \[
+                    \varepsilon = ka
+                \]
+
+                <div class="warning">
+
+                    <strong>Model limitations</strong>
+
+                    <p>
+                        This calculator assumes linear,
+                        small-amplitude gravity waves,
+                        constant water depth, negligible
+                        viscosity and no background current.
+                    </p>
+
+                    <p>
+                        Large wave steepness or large amplitude
+                        relative to water depth may invalidate
+                        the linear approximation.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- ==============================================
+             RIGHT SIDEBAR
+        =============================================== -->
+
+        <aside
+            id="right-sidebar"
+            class="right-sidebar"
+            aria-label="Table of contents"
+        >
+
+            <div class="toc-heading">
+
+                <strong>Table of contents</strong>
+
+            </div>
+
+            <nav id="toc">
+
+                <!-- Generated by site.js -->
+
+            </nav>
+
+        </aside>
+
+    </div>
+
+
+    <!-- ==================================================
+         FOOTER
+    =================================================== -->
+
+    <footer class="footer">
+
+        <div class="footer-inner">
+
+            <p>
+                EFM Academy |
+                Engineering Fluid Mechanics
+            </p>
+
+            <p>
+                Independent educational resource.
+            </p>
+
+            <a
+                href="https://github.com/Soham-Banerjee-web/efm-academy"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Source code
+            </a>
+
+            <span> | </span>
+
+            <a
+                href="https://soham-banerjee-web.github.io/fluidmec/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Fluidmec Documentation
+            </a>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ==================================================
+         JAVASCRIPT DISABLED FALLBACK
+    =================================================== -->
+
+    <noscript>
+
+        <p>
+            EFM Academy requires JavaScript to display
+            academic lessons and interactive calculations.
+            Please enable JavaScript in your browser.
+        </p>
+
+    </noscript>
+
+
+    <!-- ==================================================
+         CENTRAL CONTENT REGISTRY
+
+         This must load before the eight content modules.
+    =================================================== -->
+
+    <script src="./content.js"></script>
+
+
+    <!-- ==================================================
+         PART 1: MATHEMATICAL FOUNDATIONS
+    =================================================== -->
+
+    <script src="./content/01-mathematics.js"></script>
+
+
+    <!-- ==================================================
+         PART 2: FLUID MECHANICS FUNDAMENTALS
+    =================================================== -->
+
+    <script src="./content/02-fluid-fundamentals.js"></script>
+
+
+    <!-- ==================================================
+         PART 3: COMPUTATIONAL FLUID DYNAMICS
+    =================================================== -->
+
+    <script src="./content/03-cfd.js"></script>
+
+
+    <!-- ==================================================
+         PART 4: WAVE MECHANICS
+    =================================================== -->
+
+    <script src="./content/04-wave-mechanics.js"></script>
+
+
+    <!-- ==================================================
+         PART 5: BUOYANCY-DRIVEN FLOWS
+    =================================================== -->
+
+    <script src="./content/05-buoyancy-flows.js"></script>
+
+
+    <!-- ==================================================
+         PART 6: HYDRODYNAMIC LOADING
+    =================================================== -->
+
+    <script src="./content/06-hydrodynamic-loading.js"></script>
+
+
+    <!-- ==================================================
+         PART 7: SEDIMENT TRANSPORT
+    =================================================== -->
+
+    <script src="./content/07-sediment-transport.js"></script>
+
+
+    <!-- ==================================================
+         PART 8: EXAMINATIONS AND REVISION
+    =================================================== -->
+
+    <script src="./content/08-exam-revision.js"></script>
+
+
+    <!-- ==================================================
+         WEBSITE RENDERER
+
+         Must load after all academic content modules.
+    =================================================== -->
+
+    <script src="./site.js"></script>
+
+</body>
+
+</html>
