@@ -5652,3 +5652,5571 @@ w_{s,\mathrm{Stokes}}=
 </div>
 
 `);
+registerLesson(
+"Sediment Transport · CIVE70075",
+"Settling velocity",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Derive terminal settling velocity from Newton's second law.</li>
+<li>Distinguish viscous, transitional and inertial settling.</li>
+<li>Calculate dimensionless particle diameter.</li>
+<li>Apply empirical settling velocity correlations.</li>
+<li>Solve implicit drag equations numerically.</li>
+<li>Understand hindered settling and droplet deformation.</li>
+<li>Assess the Valencia mercury contamination problem.</li>
+</ul>
+</div>
+
+<h2>5.1 Physical meaning of settling velocity</h2>
+
+<p>Settling velocity is the steady downward velocity
+of a dense particle relative to its surrounding fluid.</p>
+
+<p>A particle released from rest initially accelerates
+under its submerged weight. As its velocity increases,
+hydrodynamic drag increases until the net force vanishes.</p>
+
+\[
+\frac{dw}{dt}=0
+\]
+
+<p>Zero acceleration does not mean zero velocity.
+It means the particle continues moving at constant velocity.</p>
+
+<svg viewBox="0 0 700 300" width="100%">
+<rect x="10" y="10" width="680" height="280"
+rx="8" fill="#2563eb" fill-opacity=".06"/>
+
+<g fill="#94a3b8" stroke="#64748b">
+<circle cx="110" cy="65" r="20"/>
+<circle cx="270" cy="105" r="20"/>
+<circle cx="430" cy="155" r="20"/>
+<circle cx="590" cy="200" r="20"/>
+</g>
+
+<g stroke="#dc2626" stroke-width="3" fill="none">
+<path d="M110 85V120L104 112M110 120L116 112"/>
+<path d="M270 125V160L264 152M270 160L276 152"/>
+<path d="M430 175V210L424 202M430 210L436 202"/>
+<path d="M590 220V255L584 247M590 255L596 247"/>
+</g>
+
+<g stroke="#0d9488" stroke-width="3" fill="none">
+<path d="M270 85V72L264 80M270 72L276 80"/>
+<path d="M430 135V108L424 116M430 108L436 116"/>
+<path d="M590 180V145L584 153M590 145L596 153"/>
+</g>
+
+<g fill="currentColor" font-size="14" text-anchor="middle">
+<text x="110" y="35">Released</text>
+<text x="270" y="35">Accelerating</text>
+<text x="430" y="35">Approaching equilibrium</text>
+<text x="590" y="35">Terminal velocity</text>
+<text x="350" y="280">Red: submerged weight; green: drag</text>
+</g>
+</svg>
+
+<h2>5.2 Governing force balance</h2>
+
+<p>Consider an isolated spherical particle
+with diameter d and density rho-p.</p>
+
+<p>Its volume and projected area are:</p>
+
+\[
+V_p=\frac{\pi d^3}{6},
+\qquad
+A_p=\frac{\pi d^2}{4}.
+\]
+
+<p>The submerged weight is:</p>
+
+\[
+W'=(\rho_p-\rho_w)V_pg.
+\]
+
+<p>The drag force at terminal velocity is:</p>
+
+\[
+F_D=\frac12\rho_w C_D A_p w_s^2.
+\]
+
+<p>At equilibrium:</p>
+
+\[
+W'=F_D.
+\]
+
+<p>Substituting the geometric expressions:</p>
+
+\[
+(\rho_p-\rho_w)\frac{\pi d^3}{6}g
+=
+\frac12\rho_w C_D
+\frac{\pi d^2}{4}w_s^2.
+\]
+
+<p>Cancel pi and the common diameter terms:</p>
+
+\[
+\frac{(\rho_p-\rho_w)gd}{6}
+=
+\frac{\rho_w C_Dw_s^2}{8}.
+\]
+
+<p>Define:</p>
+
+\[
+s=\frac{\rho_p}{\rho_w},
+\qquad R=s-1.
+\]
+
+<p>The terminal settling velocity becomes:</p>
+
+\[
+\boxed{
+w_s=\sqrt{\frac{4Rgd}{3C_D}}
+}
+\]
+
+<h2>5.3 Why the equation is implicit</h2>
+
+<p>The drag coefficient depends on the
+particle Reynolds number:</p>
+
+\[
+Re_p=\frac{w_sd}{\nu}.
+\]
+
+<p>Therefore:</p>
+
+\[
+C_D=C_D(Re_p).
+\]
+
+<p>But Reynolds number itself depends on
+the unknown settling velocity.</p>
+
+\[
+w_s
+\longrightarrow Re_p
+\longrightarrow C_D
+\longrightarrow w_s.
+\]
+
+<p>A general settling calculation requires
+either an explicit empirical correlation
+or a numerical root-finding method.</p>
+
+<h2>5.4 Viscous settling: Stokes regime</h2>
+
+<p>For creeping flow around a rigid sphere:</p>
+
+\[
+C_D=\frac{24}{Re_p}.
+\]
+
+<p>Substitute into the general equation:</p>
+
+\[
+w_s^2=
+\frac{4Rgd}{3(24/Re_p)}.
+\]
+
+\[
+w_s^2=\frac{RgdRe_p}{18}.
+\]
+
+<p>Replace Reynolds number:</p>
+
+\[
+w_s^2=
+\frac{Rgd}{18}\frac{w_sd}{\nu}.
+\]
+
+<p>Cancel the nonzero settling velocity:</p>
+
+\[
+\boxed{
+w_s=\frac{Rgd^2}{18\nu}
+}
+\]
+
+<p>Equivalently:</p>
+
+\[
+\boxed{
+w_s=\frac{(\rho_p-\rho_w)gd^2}{18\mu}
+}
+\]
+
+<p>This is the Stokes settling velocity.</p>
+
+<h2>5.5 Validity of Stokes settling</h2>
+
+<p>The Stokes solution assumes:</p>
+
+<ul>
+<li>A rigid spherical particle.</li>
+<li>An unbounded Newtonian fluid.</li>
+<li>Negligible fluid inertia.</li>
+<li>No particle-particle interactions.</li>
+<li>Particle Reynolds number much smaller than one.</li>
+</ul>
+
+<p>It is not sufficient to select Stokes law
+simply because the particle diameter appears small.</p>
+
+<p>Calculate the predicted velocity and then check:</p>
+
+\[
+Re_p=\frac{w_sd}{\nu}.
+\]
+
+<h2>5.6 Worked example: fine quartz particle</h2>
+
+<div class="worked-example">
+
+\[
+d=20\ \mu\mathrm m=2\times10^{-5}\ \mathrm m
+\]
+
+\[
+\rho_p=2650\ \mathrm{kg/m^3},
+\quad \rho_w=1000\ \mathrm{kg/m^3}
+\]
+
+\[
+\nu=10^{-6}\ \mathrm{m^2/s}.
+\]
+
+<p>Submerged relative density:</p>
+
+\[
+R=2.65-1=1.65.
+\]
+
+<p>Settling velocity:</p>
+
+\[
+w_s=
+\frac{1.65(9.81)(2\times10^{-5})^2}
+{18\times10^{-6}}.
+\]
+
+\[
+\boxed{
+w_s=3.597\times10^{-4}\ \mathrm{m/s}
+}
+\]
+
+<p>Particle Reynolds number:</p>
+
+\[
+Re_p=
+\frac{(3.597\times10^{-4})(2\times10^{-5})}
+{10^{-6}}.
+\]
+
+\[
+\boxed{Re_p=0.00719}
+\]
+
+<p>The creeping-flow assumption is reasonable.</p>
+
+<p>Time required to settle through 2 m,
+assuming terminal velocity is established:</p>
+
+\[
+t_s=\frac{2}{3.597\times10^{-4}}.
+\]
+
+\[
+\boxed{t_s\approx5560\ \mathrm s=92.7\ \mathrm{min}}
+\]
+
+</div>
+
+<h2>5.7 Inertial settling regime</h2>
+
+<p>When pressure drag dominates and the
+drag coefficient is approximately constant:</p>
+
+\[
+w_s=\sqrt{\frac{4Rgd}{3C_D}}.
+\]
+
+<p>Consequently:</p>
+
+\[
+\boxed{w_s\propto d^{1/2}}
+\]
+
+<p>Compare this with Stokes settling:</p>
+
+\[
+w_s\propto d^2.
+\]
+
+<p>Doubling particle diameter increases Stokes
+settling velocity by a factor of four,
+but constant-CD inertial settling velocity
+by only a factor of square root of two.</p>
+
+<h2>5.8 Dimensionless particle diameter</h2>
+
+<p>Define the dimensionless grain size:</p>
+
+\[
+\boxed{
+D_*=d\left(\frac{Rg}{\nu^2}\right)^{1/3}
+}
+\]
+
+<p>To verify dimensional consistency:</p>
+
+\[
+\left[\frac{Rg}{\nu^2}\right]
+=
+\frac{L/T^2}{L^4/T^2}
+=L^{-3}.
+\]
+
+<p>Taking the cube root produces inverse length.
+Multiplying by d makes the result dimensionless.</p>
+
+<p>Unlike particle Reynolds number, D-star
+can be calculated before the settling
+velocity is known.</p>
+
+<h2>5.9 Galileo and Archimedes numbers</h2>
+
+<p>Define the Galileo number using the
+submerged relative density:</p>
+
+\[
+\boxed{
+Ga=\frac{\sqrt{Rgd^3}}{\nu}
+}
+\]
+
+<p>The Archimedes number is:</p>
+
+\[
+\boxed{
+Ar=\frac{Rgd^3}{\nu^2}
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+Ar=Ga^2=D_*^3
+}
+\]
+
+<p>These dimensionless quantities express
+the relative importance of gravity and viscosity.</p>
+
+<h2>5.10 Dimensionless terminal force balance</h2>
+
+<p>Start with:</p>
+
+\[
+w_s^2=\frac{4Rgd}{3C_D}.
+\]
+
+<p>Multiply by diameter squared divided
+by kinematic viscosity squared:</p>
+
+\[
+\frac{w_s^2d^2}{\nu^2}
+=
+\frac{4Rgd^3}{3C_D\nu^2}.
+\]
+
+<p>Recognise the dimensionless groups:</p>
+
+\[
+Re_p^2=\frac{4Ar}{3C_D}.
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+C_DRe_p^2=\frac43D_*^3
+}
+\]
+
+<p>This form is particularly useful for
+numerical settling velocity calculations.</p>
+
+<h2>5.11 Schiller-Naumann drag model</h2>
+
+<p>An engineering approximation for isolated
+rigid spheres is:</p>
+
+\[
+C_D=
+\frac{24}{Re_p}
+(1+0.15Re_p^{0.687})
+\]
+
+<p>for Reynolds numbers below approximately 1000.</p>
+
+<p>For an illustrative subcritical inertial
+regime, use:</p>
+
+\[
+C_D\approx0.44.
+\]
+
+<p>Substitute the transitional drag expression
+into the dimensionless force balance:</p>
+
+\[
+24Re_p(1+0.15Re_p^{0.687})
+=\frac43D_*^3.
+\]
+
+<p>Define the residual:</p>
+
+\[
+f(Re_p)=
+24Re_p(1+0.15Re_p^{0.687})
+-\frac43D_*^3.
+\]
+
+<p>The terminal Reynolds number is the
+positive root satisfying:</p>
+
+\[
+f(Re_p)=0.
+\]
+
+<h2>5.12 Numerical solution using bisection</h2>
+
+<p>Alternatively, solve directly for velocity.</p>
+
+\[
+f(w)=
+\frac12\rho_wC_D(w)A_pw^2-W'.
+\]
+
+<p>The procedure is:</p>
+
+<ol>
+<li>Calculate particle volume and submerged weight.</li>
+<li>Select an appropriate drag correlation.</li>
+<li>Choose a lower velocity bound of zero.</li>
+<li>Increase the upper bound until drag exceeds weight.</li>
+<li>Calculate the midpoint velocity.</li>
+<li>Evaluate the force residual.</li>
+<li>Update the appropriate bracket boundary.</li>
+<li>Repeat until the velocity converges.</li>
+<li>Check the final Reynolds number and model validity.</li>
+</ol>
+
+<h2>5.13 Ferguson-Church settling correlation</h2>
+
+<p>An alternative explicit engineering
+correlation is:</p>
+
+\[
+\boxed{
+w_s=
+\frac{Rgd^2}
+{C_1\nu+\sqrt{0.75C_2Rgd^3}}
+}
+\]
+
+<p>Common illustrative coefficients for
+natural sediment are:</p>
+
+\[
+C_1=18,\qquad C_2=1.
+\]
+
+<p>The coefficients depend on the particle
+shape and chosen calibration.</p>
+
+<h3>Small-particle limit</h3>
+
+<p>When the viscous denominator term dominates:</p>
+
+\[
+w_s\approx\frac{Rgd^2}{C_1\nu}.
+\]
+
+<p>With C1 equal to 18, this recovers
+the Stokes expression.</p>
+
+<h3>Large-particle limit</h3>
+
+<p>When the inertial denominator term dominates:</p>
+
+\[
+w_s\approx
+\frac{Rgd^2}{\sqrt{0.75C_2Rgd^3}}.
+\]
+
+\[
+\boxed{
+w_s\approx\sqrt{\frac{4Rgd}{3C_2}}
+}
+\]
+
+<p>The correlation therefore connects
+viscous and inertial settling regimes.</p>
+
+<h2>5.14 Soulsby settling correlation</h2>
+
+<p>Another commonly used empirical expression
+for noncohesive sediment is:</p>
+
+\[
+\boxed{
+w_s=\frac{\nu}{d}
+\left[
+\sqrt{10.36^2+1.049D_*^3}-10.36
+\right]
+}
+\]
+
+<p>This correlation is intended for sediment.
+It should not automatically be treated as
+a validated model for deformable liquid droplets.</p>
+
+<h2>5.15 Settling time and horizontal transport</h2>
+
+<p>Consider a particle settling through water
+depth h with constant downward velocity ws.</p>
+
+\[
+\boxed{t_s=\frac h{w_s}}
+\]
+
+<p>If the horizontal fluid velocity is uniform
+and the particle follows it horizontally:</p>
+
+\[
+x_s=Ut_s.
+\]
+
+\[
+\boxed{x_s=\frac{Uh}{w_s}}
+\]
+
+<p>These expressions neglect turbulent
+resuspension, vertical currents and the
+initial acceleration period.</p>
+
+<h2>5.16 Valencia mercury contamination problem</h2>
+
+<div class="worked-example">
+
+<h3>Problem definition</h3>
+
+<p>Mercury droplets are released into water.
+The specified droplet diameter range is
+0.5 mm to 20 mm.</p>
+
+\[
+\rho_p=13534\ \mathrm{kg/m^3}.
+\]
+
+<p>For an initial engineering estimate,
+assume freshwater properties:</p>
+
+\[
+\rho_w=1000\ \mathrm{kg/m^3},
+\qquad
+\mu=10^{-3}\ \mathrm{Pa\,s}.
+\]
+
+\[
+\nu=10^{-6}\ \mathrm{m^2/s}.
+\]
+
+<p>Use an isolated rigid-sphere drag model
+as a first approximation.</p>
+
+<h3>Step 1: Calculate submerged relative density</h3>
+
+\[
+R=\frac{13534-1000}{1000}.
+\]
+
+\[
+\boxed{R=12.534}
+\]
+
+<h3>Step 2: Identify the smallest droplet</h3>
+
+\[
+d_{\min}=0.5\ \mathrm{mm}
+=5\times10^{-4}\ \mathrm m.
+\]
+
+<p>Under the selected rigid-sphere model,
+settling velocity increases with diameter
+over the specified range.</p>
+
+<p>The minimum predicted settling velocity
+therefore corresponds to the smallest droplet.</p>
+
+<h3>Step 3: Test the Stokes approximation</h3>
+
+\[
+w_{s,\mathrm{Stokes}}
+=
+\frac{12.534(9.81)(5\times10^{-4})^2}
+{18\times10^{-6}}.
+\]
+
+\[
+w_{s,\mathrm{Stokes}}\approx1.708\ \mathrm{m/s}.
+\]
+
+<p>Check the Reynolds number:</p>
+
+\[
+Re_p=\frac{1.708(0.0005)}{10^{-6}}.
+\]
+
+\[
+\boxed{Re_p\approx854}
+\]
+
+<p>This is far outside the creeping-flow regime.</p>
+
+<div class="warning">
+<p>The Stokes prediction must be rejected.
+Using Stokes law solely because the droplet
+diameter is below one millimetre would produce
+a substantial modelling error.</p>
+</div>
+
+<h3>Step 4: Apply the transitional drag correlation</h3>
+
+\[
+w_s=
+\sqrt{
+\frac{4(12.534)(9.81)(0.0005)}
+{3C_D}
+}.
+\]
+
+\[
+w_s^2=\frac{0.08197236}{C_D}.
+\]
+
+<p>With:</p>
+
+\[
+Re_p=500w_s,
+\]
+
+\[
+C_D=
+\frac{24}{500w_s}
+\left[1+0.15(500w_s)^{0.687}\right].
+\]
+
+<p>Solving the resulting nonlinear equation
+numerically gives approximately:</p>
+
+\[
+\boxed{w_s\approx0.271\ \mathrm{m/s}}
+\]
+
+<p>The corresponding Reynolds number is
+approximately 136, within the transitional
+range of the chosen correlation.</p>
+
+<h3>Step 5: Estimate the largest droplet velocity</h3>
+
+\[
+d_{\max}=0.02\ \mathrm m.
+\]
+
+<p>For illustration, use the constant
+subcritical sphere drag coefficient:</p>
+
+\[
+C_D=0.44.
+\]
+
+\[
+w_s=
+\sqrt{
+\frac{4(12.534)(9.81)(0.02)}
+{3(0.44)}
+}.
+\]
+
+\[
+\boxed{w_s\approx2.73\ \mathrm{m/s}}
+\]
+
+<p>The corresponding Reynolds number is
+approximately 54600.</p>
+
+<h3>Step 6: Interpret the result</h3>
+
+<p>The estimated minimum terminal settling
+velocity is approximately 0.27 m/s under
+the selected isolated rigid-sphere model.</p>
+
+<p>This is not a guaranteed lower bound for
+actual mercury droplets in a river.</p>
+
+<p>Interfacial tension, deformation, breakup,
+turbulence, sediment interactions and
+water chemistry may affect their behaviour.</p>
+
+<p>A real environmental remediation assessment
+requires a validated multiphase model and
+site-specific measurements.</p>
+
+</div>
+
+<h2>5.17 Droplet deformation</h2>
+
+<p>Mercury is a liquid rather than a rigid solid.</p>
+
+<p>Two important dimensionless parameters are
+the Weber number and Bond number:</p>
+
+\[
+We=\frac{\rho_ww_s^2d}{\gamma},
+\]
+
+\[
+Bo=\frac{|\rho_p-\rho_w|gd^2}{\gamma}.
+\]
+
+<p>Here gamma is the mercury-water
+interfacial tension.</p>
+
+<p>Large values indicate that fluid inertia
+or gravitational effects can become
+important relative to interfacial tension.</p>
+
+<p>Actual deformation and breakup thresholds
+depend on additional properties and
+the surrounding flow conditions.</p>
+
+<h2>5.18 Hindered settling</h2>
+
+<p>At high particle concentrations,
+particles interact with one another and
+modify the surrounding fluid motion.</p>
+
+<p>The settling velocity can become smaller
+than the isolated particle value.</p>
+
+<p>A Richardson-Zaki type correlation is:</p>
+
+\[
+\boxed{
+w_h=w_s(1-C_v)^n
+}
+\]
+
+<p>where:</p>
+
+<ul>
+<li>Cv is the particle volume fraction.</li>
+<li>n is an empirical exponent.</li>
+<li>ws is the isolated settling velocity.</li>
+<li>wh is the hindered settling velocity.</li>
+</ul>
+
+<p>The exponent depends on Reynolds number
+and the selected experimental correlation.</p>
+
+<div class="worked-example">
+
+<p>Suppose:</p>
+
+\[
+w_s=0.05\ \mathrm{m/s},
+\quad C_v=0.2,
+\quad n=4.65.
+\]
+
+\[
+w_h=0.05(0.8)^{4.65}.
+\]
+
+\[
+\boxed{w_h\approx0.0177\ \mathrm{m/s}}
+\]
+
+<p>The example illustrates how particle
+concentration can substantially reduce
+settling velocity.</p>
+
+</div>
+
+<h2>5.19 Interactive settling velocity laboratory</h2>
+
+<div class="worked-example">
+
+<label>Particle diameter (mm)</label>
+<input id="svD" type="number" value="0.5" step="0.1">
+
+<label>Particle density (kg/m³)</label>
+<input id="svRP" type="number" value="13534">
+
+<label>Water density (kg/m³)</label>
+<input id="svRW" type="number" value="1000">
+
+<label>Kinematic viscosity (m²/s)</label>
+<input id="svNu" type="number" value="0.000001" step="0.0000001">
+
+<label>Water depth (m)</label>
+<input id="svH" type="number" value="3">
+
+<label>Horizontal velocity (m/s)</label>
+<input id="svU" type="number" value="1">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const d=get('svD')/1000;
+const rp=get('svRP');
+const rw=get('svRW');
+const nu=get('svNu');
+const h=get('svH');
+const U=get('svU');
+const out=document.getElementById('svResult');
+
+if(!(d&gt;0 &amp;&amp; rp&gt;rw &amp;&amp; rw&gt;0
+&amp;&amp; nu&gt;0 &amp;&amp; h&gt;0 &amp;&amp; U&gt;=0)){
+out.textContent='Enter valid dense-particle parameters.';
+return;
+}
+
+const R=rp/rw-1;
+const g=9.81;
+
+const cd=re=>re&lt;1000
+?24/re*(1+0.15*re**0.687)
+:0.44;
+
+const residual=w=>{
+if(w===0)return -4*R*g*d/3;
+return cd(w*d/nu)*w*w-4*R*g*d/3;
+};
+
+let lo=0;
+let hi=1;
+
+for(let i=0;i&lt;100 &amp;&amp; residual(hi)&lt;0;i++){
+hi*=2;
+}
+
+for(let i=0;i&lt;100;i++){
+const mid=(lo+hi)/2;
+if(residual(mid)&gt;0)hi=mid;
+else lo=mid;
+}
+
+const ws=(lo+hi)/2;
+const re=ws*d/nu;
+const ds=d*Math.cbrt(R*g/(nu*nu));
+const stokes=R*g*d*d/(18*nu);
+const fc=R*g*d*d/(18*nu+Math.sqrt(0.75*R*g*d**3));
+const soulsby=nu/d*(Math.sqrt(10.36**2+1.049*ds**3)-10.36);
+
+out.textContent=[
+'Submerged relative density: '+R.toFixed(5),
+'Dimensionless grain size: '+ds.toFixed(4),
+'Rigid-sphere settling velocity: '+ws.toFixed(6)+' m/s',
+'Terminal Reynolds number: '+re.toFixed(4),
+'Drag coefficient: '+cd(re).toFixed(5),
+'Stokes prediction: '+stokes.toFixed(6)+' m/s',
+'Stokes Reynolds number: '+(stokes*d/nu).toFixed(4),
+'Ferguson-Church estimate: '+fc.toFixed(6)+' m/s',
+'Soulsby sediment estimate: '+soulsby.toFixed(6)+' m/s',
+'Idealised settling time: '+(h/ws).toFixed(3)+' s',
+'Idealised downstream travel: '+(U*h/ws).toFixed(3)+' m'
+].join('\n');
+">Calculate settling velocity</button>
+
+<pre id="svResult">Results appear here.</pre>
+
+<p>The calculator compares different models.
+Agreement between models does not establish
+their validity for deformable droplets.</p>
+
+</div>
+
+<h2>5.20 Python: reusable settling velocity solver</h2>
+
+<pre><code class="language-python">
+import numpy as np
+from scipy.optimize import brentq
+
+
+def sphere_drag_coefficient(Re):
+
+    if Re &lt;= 0:
+        raise ValueError("Re must be positive")
+
+    if Re &lt; 1000:
+        return 24/Re*(1+0.15*Re**0.687)
+
+    return 0.44
+
+
+def settling_velocity(
+    diameter,
+    rho_p=2650,
+    rho_w=1000,
+    nu=1e-6,
+    g=9.81
+):
+
+    if min(diameter, rho_w, nu, g) &lt;= 0:
+        raise ValueError("Invalid physical properties")
+
+    if rho_p &lt;= rho_w:
+        raise ValueError("Dense particles only")
+
+    R = rho_p/rho_w-1
+
+    target = 4*R*g*diameter/3
+
+    def residual(w):
+
+        if w == 0:
+            return -target
+
+        Re = w*diameter/nu
+
+        return (
+            sphere_drag_coefficient(Re)*w*w
+            -target
+        )
+
+    upper = 1.0
+
+    for _ in range(100):
+
+        if residual(upper) &gt;= 0:
+            break
+
+        upper *= 2
+
+    else:
+        raise RuntimeError("Could not bracket root")
+
+    ws = brentq(
+        residual,
+        0,
+        upper,
+        xtol=1e-12
+    )
+
+    Re = ws*diameter/nu
+
+    return {
+        "velocity": ws,
+        "Reynolds": Re,
+        "drag_coefficient":
+            sphere_drag_coefficient(Re),
+        "dimensionless_diameter":
+            diameter*(R*g/nu**2)**(1/3)
+    }
+
+
+result = settling_velocity(
+    diameter=0.0005,
+    rho_p=13534
+)
+
+for name, value in result.items():
+
+    print(name, value)
+</code></pre>
+
+<h2>5.21 Python: mercury diameter sensitivity</h2>
+
+<p>Append this code below the previous solver
+to compare droplet sizes.</p>
+
+<pre><code class="language-python">
+import matplotlib.pyplot as plt
+
+diameters = np.geomspace(
+    0.0005,
+    0.02,
+    300
+)
+
+velocities = np.array([
+    settling_velocity(
+        d,
+        rho_p=13534
+    )["velocity"]
+    for d in diameters
+])
+
+reynolds = velocities*diameters/1e-6
+
+print("Minimum:", velocities.min())
+print("Maximum:", velocities.max())
+
+plt.loglog(
+    diameters*1000,
+    velocities
+)
+
+plt.xlabel("Mercury droplet diameter (mm)")
+plt.ylabel("Terminal velocity (m/s)")
+plt.title("Rigid-sphere mercury settling estimate")
+plt.grid(True, which="both", alpha=0.3)
+plt.show()
+
+plt.loglog(
+    diameters*1000,
+    reynolds
+)
+
+plt.axhline(1, linestyle="--")
+plt.axhline(1000, linestyle="--")
+
+plt.xlabel("Droplet diameter (mm)")
+plt.ylabel("Particle Reynolds number")
+plt.grid(True, which="both", alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>5.22 Examination practice</h2>
+
+<details>
+<summary>Question 1: Derive Stokes settling velocity.</summary>
+
+\[
+(\rho_p-\rho_w)\frac{\pi d^3}{6}g
+=3\pi\mu dw_s.
+\]
+
+\[
+\boxed{
+w_s=\frac{(\rho_p-\rho_w)gd^2}{18\mu}
+}
+\]
+
+</details>
+
+<details>
+<summary>Question 2: Why is Stokes law invalid
+for the smallest mercury droplet?</summary>
+
+<p>The predicted particle Reynolds number
+is approximately 854, which violates
+the creeping-flow assumption.</p>
+
+</details>
+
+<details>
+<summary>Question 3: A particle settles at
+0.02 m/s in a 4 m deep river moving at
+0.5 m/s. Estimate its downstream travel.</summary>
+
+\[
+t_s=\frac4{0.02}=200\ \mathrm s.
+\]
+
+\[
+\boxed{x_s=0.5(200)=100\ \mathrm m}
+\]
+
+</details>
+
+<details>
+<summary>Question 4: Explain why terminal
+velocity calculations are generally implicit.</summary>
+
+<p>The drag coefficient depends on Reynolds
+number, which itself depends on the unknown
+terminal velocity.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+w_s=\sqrt{\frac{4Rgd}{3C_D}}
+\]
+
+\[
+w_{s,\mathrm{Stokes}}=\frac{Rgd^2}{18\nu}
+\]
+
+\[
+D_*=d(Rg/\nu^2)^{1/3}
+\]
+
+\[
+C_DRe_p^2=\frac43D_*^3
+\]
+
+\[
+t_s=\frac h{w_s},
+\qquad x_s=\frac{Uh}{w_s}
+\]
+
+\[
+w_h=w_s(1-C_v)^n
+\]
+
+</div>
+
+`);
+registerLesson(
+"Sediment Transport · CIVE70075",
+"River hydrodynamics",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the hydraulics of open-channel flow.</li>
+<li>Calculate hydraulic radius and discharge.</li>
+<li>Derive bed shear stress from momentum conservation.</li>
+<li>Distinguish mean velocity from shear velocity.</li>
+<li>Understand smooth, transitional and rough flow.</li>
+<li>Derive the depth-averaged logarithmic resistance law.</li>
+<li>Apply Keulegan, Cheng and Manning resistance equations.</li>
+<li>Determine normal depth using numerical methods.</li>
+</ul>
+</div>
+
+<h2>6.1 Open-channel flow</h2>
+
+<p>Open-channel flow is fluid motion with
+a free surface exposed to atmospheric pressure.</p>
+
+<p>Examples include rivers, canals, estuaries
+and drainage channels.</p>
+
+<p>Gravity provides the driving force,
+while bed and sidewall resistance oppose motion.</p>
+
+<svg viewBox="0 0 700 310" width="100%">
+<path d="M80 55L620 110V240L80 185Z"
+fill="#3b82f6" fill-opacity=".16"/>
+
+<path d="M40 181L660 244"
+stroke="#92734f" stroke-width="12"/>
+
+<path d="M80 55L620 110"
+stroke="#2563eb" stroke-width="3"/>
+
+<path d="M40 55H180"
+stroke="currentColor" stroke-dasharray="5 5"/>
+
+<path d="M100 70L230 83L219 75M230 83L218 89"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<path d="M350 83V214"
+stroke="currentColor" stroke-width="2"/>
+
+<path d="M343 91L350 83L357 91
+M343 206L350 214L357 206"
+stroke="currentColor" fill="none"/>
+
+<g fill="currentColor" font-size="15">
+<text x="365" y="150">Flow depth h</text>
+<text x="150" y="60">Mean velocity U</text>
+<text x="450" y="75">Free surface</text>
+<text x="420" y="265">River bed</text>
+<text x="40" y="40">Bed slope S</text>
+<text x="350" y="300" text-anchor="middle">
+Steady uniform open-channel flow
+</text>
+</g>
+</svg>
+
+<h2>6.2 Classification of open-channel flow</h2>
+
+<table>
+<tr><th>Classification</th><th>Meaning</th></tr>
+<tr><td>Steady</td><td>Flow properties do not change with time.</td></tr>
+<tr><td>Unsteady</td><td>Flow properties change with time.</td></tr>
+<tr><td>Uniform</td><td>Depth and mean velocity remain constant along the channel.</td></tr>
+<tr><td>Nonuniform</td><td>Depth or velocity changes along the channel.</td></tr>
+<tr><td>Gradually varied</td><td>Flow depth changes slowly along the channel.</td></tr>
+<tr><td>Rapidly varied</td><td>Flow properties change over a short distance.</td></tr>
+</table>
+
+<p>The following resistance equations primarily
+describe steady uniform flow.</p>
+
+<h2>6.3 Channel geometry</h2>
+
+<p>Define:</p>
+
+\[
+A=\text{flow cross-sectional area},
+\]
+
+\[
+P_w=\text{wetted perimeter},
+\]
+
+\[
+T=\text{free-surface width}.
+\]
+
+<p>The hydraulic radius is:</p>
+
+\[
+\boxed{R_h=\frac{A}{P_w}}
+\]
+
+<p>The hydraulic depth is:</p>
+
+\[
+\boxed{D_h=\frac{A}{T}}
+\]
+
+<p>These two quantities are generally different.</p>
+
+<h3>Rectangular channel</h3>
+
+<p>For channel width b and water depth h:</p>
+
+\[
+A=bh,
+\]
+
+\[
+P_w=b+2h,
+\]
+
+\[
+T=b.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{R_h=\frac{bh}{b+2h}}
+\]
+
+\[
+\boxed{D_h=h}
+\]
+
+<svg viewBox="0 0 700 280" width="100%">
+<rect x="130" y="60" width="440" height="160"
+fill="#3b82f6" fill-opacity=".15"/>
+
+<path d="M130 30V220H570V30"
+stroke="#92734f" stroke-width="9" fill="none"/>
+
+<path d="M130 60H570"
+stroke="#2563eb" stroke-width="3"/>
+
+<path d="M130 250H570M130 243V257M570 243V257"
+stroke="currentColor" stroke-width="2"/>
+
+<path d="M600 60V220M593 60H607M593 220H607"
+stroke="currentColor" stroke-width="2"/>
+
+<g fill="currentColor" font-size="16">
+<text x="350" y="270" text-anchor="middle">Width b</text>
+<text x="615" y="145">h</text>
+<text x="350" y="145" text-anchor="middle">A = bh</text>
+<text x="350" y="45" text-anchor="middle">Free surface</text>
+</g>
+</svg>
+
+<h3>Wide-channel approximation</h3>
+
+<p>When channel width is much greater than depth:</p>
+
+\[
+b\gg h.
+\]
+
+<p>Then:</p>
+
+\[
+R_h=\frac{h}{1+2h/b}.
+\]
+
+<p>Since 2h/b becomes small:</p>
+
+\[
+\boxed{R_h\approx h}
+\]
+
+<p>This approximation is widely used in
+sediment transport calculations.</p>
+
+<h2>6.4 Continuity equation</h2>
+
+<p>For steady incompressible flow:</p>
+
+\[
+\boxed{Q=UA}
+\]
+
+<p>For a rectangular channel:</p>
+
+\[
+Q=Ubh.
+\]
+
+<p>Discharge per unit channel width is:</p>
+
+\[
+q=\frac Qb.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{q=Uh}
+\]
+
+<p>Total discharge has units of cubic metres
+per second. Unit-width discharge has units
+of square metres per second.</p>
+
+<h2>6.5 Derivation of boundary shear stress</h2>
+
+<p>Consider a steady uniform channel reach
+of length L.</p>
+
+<p>The water volume is:</p>
+
+\[
+V=AL.
+\]
+
+<p>The component of fluid weight parallel
+to the bed is:</p>
+
+\[
+F_g=\rho_wgAL\sin\alpha.
+\]
+
+<p>For a small channel slope:</p>
+
+\[
+S\approx\sin\alpha.
+\]
+
+<p>Therefore:</p>
+
+\[
+F_g\approx\rho_wgALS.
+\]
+
+<p>The total resisting boundary force is:</p>
+
+\[
+F_r=\tau_0P_wL.
+\]
+
+<p>For steady uniform flow, the streamwise
+momentum flux and hydrostatic pressure forces
+at the two ends balance.</p>
+
+<p>Consequently:</p>
+
+\[
+\rho_wgALS=\tau_0P_wL.
+\]
+
+<p>Cancel the reach length:</p>
+
+\[
+\tau_0=\rho_wg\frac{A}{P_w}S.
+\]
+
+<p>Recognising the hydraulic radius:</p>
+
+\[
+\boxed{\tau_0=\rho_wgR_hS}
+\]
+
+<p>This represents the mean boundary shear
+stress for the assumed uniform channel.</p>
+
+<p>For a sufficiently wide channel,
+sidewall resistance becomes relatively small:</p>
+
+\[
+\boxed{\tau_0\approx\rho_wghS}
+\]
+
+<h2>6.6 Shear velocity</h2>
+
+<p>Define shear velocity, also called friction
+velocity, through the bed shear stress:</p>
+
+\[
+\boxed{
+u_*=\sqrt{\frac{\tau_0}{\rho_w}}
+}
+\]
+
+<p>Substituting the uniform-flow shear stress:</p>
+
+\[
+u_*=
+\sqrt{\frac{\rho_wgR_hS}{\rho_w}}.
+\]
+
+\[
+\boxed{u_*=\sqrt{gR_hS}}
+\]
+
+<p>For a wide channel:</p>
+
+\[
+\boxed{u_*=\sqrt{ghS}}
+\]
+
+<div class="warning">
+<p>Shear velocity is not the actual velocity
+of a water particle at the bed.</p>
+
+<p>It is a velocity scale representing the
+magnitude of momentum transfer and boundary
+shear stress.</p>
+</div>
+
+<h2>6.7 Worked example: river shear stress</h2>
+
+<div class="worked-example">
+
+\[
+h=3\ \mathrm m,
+\qquad S=10^{-4},
+\qquad \rho_w=1000\ \mathrm{kg/m^3}.
+\]
+
+<p>Assume a wide channel.</p>
+
+\[
+\tau_0=1000(9.81)(3)(10^{-4}).
+\]
+
+\[
+\boxed{\tau_0=2.943\ \mathrm{Pa}}
+\]
+
+<p>Shear velocity:</p>
+
+\[
+u_*=\sqrt{9.81(3)(10^{-4})}.
+\]
+
+\[
+\boxed{u_*=0.05425\ \mathrm{m/s}}
+\]
+
+<p>This value will be used again in the
+Shields and bedload chapters.</p>
+
+</div>
+
+<h2>6.8 Vertical shear stress distribution</h2>
+
+<p>Let z be the elevation above the river bed.</p>
+
+\[
+z=0\quad\text{at the bed},
+\]
+
+\[
+z=h\quad\text{at the free surface}.
+\]
+
+<p>Consider the water layer between elevation z
+and the free surface.</p>
+
+<p>For steady uniform wide-channel flow,
+with negligible wind stress:</p>
+
+\[
+\tau(z)=\rho_wgS(h-z).
+\]
+
+<p>Since:</p>
+
+\[
+\tau_0=\rho_wghS,
+\]
+
+<p>we obtain:</p>
+
+\[
+\boxed{
+\tau(z)=\tau_0\left(1-\frac zh\right)
+}
+\]
+
+<p>Shear stress is greatest at the bed
+and decreases towards the free surface.</p>
+
+<svg viewBox="0 0 700 300" width="100%">
+<rect x="70" y="30" width="550" height="230"
+fill="#3b82f6" fill-opacity=".06"/>
+
+<path d="M70 30H620"
+stroke="#2563eb" stroke-width="2"/>
+
+<path d="M70 260H620"
+stroke="#92734f" stroke-width="8"/>
+
+<path d="M120 30V260H580"
+stroke="currentColor" stroke-width="1.5" fill="none"/>
+
+<path d="M120 30L550 260H120Z"
+fill="#0d9488" fill-opacity=".15"
+stroke="#0d9488" stroke-width="2"/>
+
+<g fill="currentColor" font-size="15">
+<text x="85" y="35">h</text>
+<text x="85" y="260">0</text>
+<text x="100" y="280">0</text>
+<text x="540" y="280">τ₀</text>
+<text x="350" y="295" text-anchor="middle">Shear stress</text>
+<text x="400" y="60">τ(z) = τ₀(1 − z/h)</text>
+</g>
+</svg>
+
+<h2>6.9 Turbulent momentum transfer</h2>
+
+<p>For turbulent open-channel flow, total
+shear stress contains viscous and turbulent
+contributions:</p>
+
+\[
+\boxed{
+\tau=
+\mu\frac{d\overline u}{dz}
+-\rho_w\overline{u'w'}
+}
+\]
+
+<p>The Reynolds shear stress is:</p>
+
+\[
+\tau_t=-\rho_w\overline{u'w'}.
+\]
+
+<p>Using an eddy-viscosity approximation:</p>
+
+\[
+-\overline{u'w'}
+=
+\nu_t\frac{d\overline u}{dz}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\tau=
+\rho_w(\nu+\nu_t)
+\frac{d\overline u}{dz}.
+\]
+
+<p>In the turbulent logarithmic region,
+eddy viscosity dominates molecular viscosity.</p>
+
+<h2>6.10 Derivation of the logarithmic velocity law</h2>
+
+<p>Within an idealised near-bed logarithmic
+region, assume:</p>
+
+\[
+\tau\approx\tau_0=\rho_wu_*^2.
+\]
+
+<p>Use the mixing-length approximation:</p>
+
+\[
+\ell_m=\kappa z.
+\]
+
+<p>The turbulent shear stress is:</p>
+
+\[
+\tau_t=
+\rho_w\ell_m^2
+\left(\frac{d\overline u}{dz}\right)^2.
+\]
+
+<p>Substituting:</p>
+
+\[
+\rho_wu_*^2
+=
+\rho_w\kappa^2z^2
+\left(\frac{d\overline u}{dz}\right)^2.
+\]
+
+<p>Cancel density and take the positive square root:</p>
+
+\[
+u_*=\kappa z\frac{d\overline u}{dz}.
+\]
+
+<p>Rearranging:</p>
+
+\[
+d\overline u=
+\frac{u_*}{\kappa}\frac{dz}{z}.
+\]
+
+<p>Integrating:</p>
+
+\[
+\overline u=
+\frac{u_*}{\kappa}\ln z+C.
+\]
+
+<p>Introducing an appropriate roughness length:</p>
+
+\[
+\boxed{
+\frac{\overline u(z)}{u_*}
+=
+\frac1\kappa\ln\left(\frac z{z_0}\right)
+}
+\]
+
+<p>The von Kármán constant is approximately:</p>
+
+\[
+\boxed{\kappa=0.41}
+\]
+
+<h2>6.11 Equivalent sand roughness</h2>
+
+<p>The equivalent sand roughness ks is a
+hydraulic parameter representing the
+resistance associated with a rough boundary.</p>
+
+<p>For the sediment examples in this course,
+an approximate grain roughness is:</p>
+
+\[
+\boxed{k_s=2.5d_{50}}
+\]
+
+<p>Here d50 is the median grain diameter.</p>
+
+<p>This is a modelling approximation rather
+than a universal relationship.</p>
+
+<p>Bedforms, vegetation and sediment mixtures
+can produce additional hydraulic resistance.</p>
+
+<h2>6.12 Roughness Reynolds number</h2>
+
+\[
+\boxed{
+Re_k=\frac{u_*k_s}{\nu}
+}
+\]
+
+<table>
+<tr><th>Approximate regime</th><th>Physical interpretation</th></tr>
+<tr><td>\(Re_k\lesssim5\)</td>
+<td>Hydraulically smooth.</td></tr>
+<tr><td>\(5\lesssim Re_k\lesssim70\)</td>
+<td>Transitionally rough.</td></tr>
+<tr><td>\(Re_k\gtrsim70\)</td>
+<td>Hydraulically rough.</td></tr>
+</table>
+
+<p>These boundaries are approximate.</p>
+
+<p>In hydraulically smooth flow, roughness
+elements remain largely within the viscous
+near-wall region.</p>
+
+<p>In fully rough flow, resistance becomes
+strongly dependent on roughness geometry.</p>
+
+<h2>6.13 Fully rough logarithmic velocity law</h2>
+
+<p>For fully rough conditions, the logarithmic
+velocity profile can be written as:</p>
+
+\[
+\boxed{
+\frac{\overline u(z)}{u_*}
+=
+\frac1\kappa\ln\left(\frac z{k_s}\right)+B
+}
+\]
+
+<p>Use the approximate fully rough constant:</p>
+
+\[
+B=8.5.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\overline u(z)=u_*
+\left[
+\frac1{0.41}\ln\left(\frac z{k_s}\right)+8.5
+\right]
+}
+\]
+
+<p>This equation is not valid arbitrarily
+close to the bed or throughout every
+region of the water column.</p>
+
+<h2>6.14 Worked example: river velocity profile</h2>
+
+<div class="worked-example">
+
+\[
+h=0.75\ \mathrm m,
+\]
+
+\[
+S=2\times10^{-5},
+\]
+
+\[
+d_{50}=5\ \mathrm{mm}.
+\]
+
+<p>Calculate shear velocity:</p>
+
+\[
+u_*=\sqrt{9.81(0.75)(2\times10^{-5})}.
+\]
+
+\[
+u_*=0.01213\ \mathrm{m/s}.
+\]
+
+<p>Equivalent roughness:</p>
+
+\[
+k_s=2.5(0.005)=0.0125\ \mathrm m.
+\]
+
+<p>Assume:</p>
+
+\[
+\nu=10^{-6}\ \mathrm{m^2/s}.
+\]
+
+\[
+Re_k=\frac{0.01213(0.0125)}{10^{-6}}
+\approx152.
+\]
+
+<p>The fully rough approximation is reasonable.</p>
+
+<p>At elevation z = 0.20 m:</p>
+
+\[
+\overline u=
+0.01213
+\left[
+\frac1{0.41}\ln\left(\frac{0.20}{0.0125}\right)
++8.5
+\right].
+\]
+
+\[
+\boxed{\overline u\approx0.185\ \mathrm{m/s}}
+\]
+
+</div>
+
+<h2>6.15 Obtaining shear velocity from measurements</h2>
+
+<p>Suppose two mean velocities are measured
+at elevations z1 and z2 within the same
+logarithmic region.</p>
+
+\[
+\overline u_1=
+u_*\left[
+\frac1\kappa\ln(z_1/k_s)+B
+\right].
+\]
+
+\[
+\overline u_2=
+u_*\left[
+\frac1\kappa\ln(z_2/k_s)+B
+\right].
+\]
+
+<p>Subtract the first equation from the second:</p>
+
+\[
+\overline u_2-\overline u_1
+=
+\frac{u_*}{\kappa}
+\left[
+\ln(z_2/k_s)-\ln(z_1/k_s)
+\right].
+\]
+
+<p>Use the logarithmic identity:</p>
+
+\[
+\ln a-\ln b=\ln(a/b).
+\]
+
+<p>Then:</p>
+
+\[
+\overline u_2-\overline u_1
+=
+\frac{u_*}{\kappa}
+\ln\left(\frac{z_2}{z_1}\right).
+\]
+
+<p>Solving for shear velocity:</p>
+
+\[
+\boxed{
+u_*=
+\frac{\kappa(\overline u_2-\overline u_1)}
+{\ln(z_2/z_1)}
+}
+\]
+
+<h3>Course-style numerical example</h3>
+
+\[
+z_1=0.15\ \mathrm m,
+\qquad z_2=0.25\ \mathrm m.
+\]
+
+\[
+\overline u_1=0.49\ \mathrm{m/s},
+\qquad
+\overline u_2=0.53\ \mathrm{m/s}.
+\]
+
+\[
+u_*=
+\frac{0.41(0.53-0.49)}
+{\ln(0.25/0.15)}.
+\]
+
+\[
+\boxed{u_*\approx0.0321\ \mathrm{m/s}}
+\]
+
+<p>Bed shear stress for freshwater:</p>
+
+\[
+\tau_0=1000(0.0321)^2.
+\]
+
+\[
+\boxed{\tau_0\approx1.03\ \mathrm{Pa}}
+\]
+
+<h2>6.16 Keulegan resistance law</h2>
+
+<p>The depth-averaged velocity is defined by:</p>
+
+\[
+U=\frac1h\int_0^h\overline u(z)\,dz.
+\]
+
+<p>Using the idealised fully rough logarithmic
+profile:</p>
+
+\[
+\frac U{u_*}
+=
+\frac1h
+\int_0^h
+\left[
+\frac1\kappa\ln(z/k_s)+B
+\right]dz.
+\]
+
+<p>The logarithmic integral is:</p>
+
+\[
+\int\ln(z/k_s)\,dz
+=
+z\ln(z/k_s)-z.
+\]
+
+<p>Since:</p>
+
+\[
+\lim_{z\to0^+}z\ln z=0,
+\]
+
+<p>the formal integral becomes:</p>
+
+\[
+\int_0^h\ln(z/k_s)\,dz
+=
+h\ln(h/k_s)-h.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac U{u_*}
+\approx
+\frac1\kappa\ln\left(\frac h{k_s}\right)
++B-\frac1\kappa
+}
+\]
+
+<p>This is the depth-integrated logarithmic
+resistance approximation used in the
+stable-channel example.</p>
+
+<p>The integration formally extrapolates the
+logarithmic profile into regions where it is
+not locally valid. It is used here as an
+engineering resistance approximation.</p>
+
+<h2>6.17 Darcy friction factor</h2>
+
+<p>Define the Darcy friction factor f through:</p>
+
+\[
+\boxed{\tau_0=\frac18\rho_wfU^2}
+\]
+
+<p>Since:</p>
+
+\[
+\tau_0=\rho_wu_*^2,
+\]
+
+<p>we obtain:</p>
+
+\[
+u_*^2=\frac f8U^2.
+\]
+
+\[
+\boxed{\frac U{u_*}=\sqrt{\frac8f}}
+\]
+
+<p>For uniform wide-channel flow:</p>
+
+\[
+\boxed{
+ghS=\frac f8U^2
+}
+\]
+
+<p>Do not confuse the Darcy friction factor
+with the Fanning friction factor.</p>
+
+<h2>6.18 Cheng resistance formulation</h2>
+
+<p>The resistance formulation included in the
+stable-channel tutorial is:</p>
+
+\[
+\beta=\frac{k_s}{h}.
+\]
+
+\[
+\boxed{
+f=
+0.115\beta^{1/3}
+(1+0.75\beta)^5
+(1+0.375\beta)^{-16/3}
+}
+\]
+
+<p>Combine this with the momentum equation:</p>
+
+\[
+U=\sqrt{\frac{8ghS}{f}}.
+\]
+
+<p>And continuity:</p>
+
+\[
+q=Uh.
+\]
+
+<p>For specified discharge, slope and roughness,
+the unknown normal depth can be obtained
+by numerical iteration.</p>
+
+<div class="exam-tip">
+<p>Keulegan and Cheng provide alternative
+resistance closures. Select one resistance
+law when solving the hydraulic equations.
+Do not impose both as independent exact
+equations simultaneously.</p>
+</div>
+
+<h2>6.19 Manning equation</h2>
+
+<p>Another widely used engineering resistance
+equation is:</p>
+
+\[
+\boxed{
+U=\frac1nR_h^{2/3}S^{1/2}
+}
+\]
+
+<p>where n is Manning's roughness coefficient.</p>
+
+<p>In SI units:</p>
+
+\[
+[n]=\mathrm{s/m^{1/3}}.
+\]
+
+<p>Multiplying by flow area:</p>
+
+\[
+\boxed{
+Q=\frac AnR_h^{2/3}S^{1/2}
+}
+\]
+
+<p>For a wide rectangular channel:</p>
+
+\[
+Q\approx\frac bn h^{5/3}S^{1/2}.
+\]
+
+<p>Solving for normal depth:</p>
+
+\[
+\boxed{
+h_n=
+\left(
+\frac{nQ}{b\sqrt S}
+\right)^{3/5}
+}
+\]
+
+<p>This explicit depth expression relies on
+the wide-channel approximation.</p>
+
+<h2>6.20 Chezy equation</h2>
+
+<p>The Chezy resistance equation is:</p>
+
+\[
+\boxed{U=C\sqrt{R_hS}}
+\]
+
+<p>Combining with:</p>
+
+\[
+u_*=\sqrt{gR_hS},
+\]
+
+<p>gives:</p>
+
+\[
+\frac U{u_*}=\frac C{\sqrt g}.
+\]
+
+<p>Comparing with the Darcy friction factor:</p>
+
+\[
+\boxed{C=\sqrt{\frac{8g}{f}}}
+\]
+
+<p>Comparing with Manning's equation:</p>
+
+\[
+\boxed{C=\frac{R_h^{1/6}}n}
+\]
+
+<h2>6.21 Froude number and flow regime</h2>
+
+<p>The Froude number compares mean flow
+velocity with the shallow-water gravity-wave
+speed.</p>
+
+\[
+\boxed{
+Fr=\frac U{\sqrt{gD_h}}
+}
+\]
+
+<p>For rectangular channels:</p>
+
+\[
+Fr=\frac U{\sqrt{gh}}.
+\]
+
+<table>
+<tr><th>Regime</th><th>Interpretation</th></tr>
+<tr><td>\(Fr&lt;1\)</td><td>Subcritical flow.</td></tr>
+<tr><td>\(Fr=1\)</td><td>Critical flow.</td></tr>
+<tr><td>\(Fr&gt;1\)</td><td>Supercritical flow.</td></tr>
+</table>
+
+<p>For a rectangular channel:</p>
+
+\[
+U=\frac qh.
+\]
+
+<p>At critical flow:</p>
+
+\[
+\frac{q}{h_c\sqrt{gh_c}}=1.
+\]
+
+<p>Squaring and rearranging:</p>
+
+\[
+\boxed{
+h_c=\left(\frac{q^2}{g}\right)^{1/3}
+}
+\]
+
+<h2>6.22 Specific energy</h2>
+
+<p>For a rectangular channel with approximately
+uniform velocity:</p>
+
+\[
+E=h+\frac{U^2}{2g}.
+\]
+
+<p>Substituting continuity:</p>
+
+\[
+\boxed{
+E=h+\frac{q^2}{2gh^2}
+}
+\]
+
+<p>Differentiate at fixed unit discharge:</p>
+
+\[
+\frac{dE}{dh}
+=
+1-\frac{q^2}{gh^3}.
+\]
+
+<p>At minimum specific energy:</p>
+
+\[
+\frac{dE}{dh}=0.
+\]
+
+\[
+h_c^3=\frac{q^2}{g}.
+\]
+
+<p>Therefore the minimum specific energy
+occurs at critical flow.</p>
+
+\[
+\boxed{E_c=\frac32h_c}
+\]
+
+<h2>6.23 Grain resistance and form resistance</h2>
+
+<p>The total resistance of a natural river
+may contain contributions from:</p>
+
+<ul>
+<li>Individual sediment grains.</li>
+<li>Ripples and dunes.</li>
+<li>Large-scale bed geometry.</li>
+<li>Vegetation and obstacles.</li>
+<li>Channel banks.</li>
+</ul>
+
+<p>A simplified stress partition is:</p>
+
+\[
+\tau_{\mathrm{total}}
+=
+\tau_{\mathrm{grain}}
++
+\tau_{\mathrm{form}}.
+\]
+
+<p>Many sediment transport correlations are
+intended to use grain-related skin friction.</p>
+
+<p>Applying total boundary stress directly
+can overestimate sediment transport when
+form resistance is substantial.</p>
+
+<h2>6.24 Interactive river hydraulics calculator</h2>
+
+<div class="worked-example">
+
+<label>Channel width (m)</label>
+<input id="rhB" type="number" value="57">
+
+<label>Flow depth (m)</label>
+<input id="rhH" type="number" value="3" step="0.1">
+
+<label>Channel slope</label>
+<input id="rhS" type="number" value="0.0001" step="0.00001">
+
+<label>Manning coefficient</label>
+<input id="rhN" type="number" value="0.025" step="0.001">
+
+<label>Median grain diameter (mm)</label>
+<input id="rhD" type="number" value="8">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const b=get('rhB');
+const h=get('rhH');
+const S=get('rhS');
+const n=get('rhN');
+const d=get('rhD')/1000;
+const out=document.getElementById('rhResult');
+
+if(!(b&gt;0 &amp;&amp; h&gt;0 &amp;&amp; S&gt;0
+&amp;&amp; n&gt;0 &amp;&amp; d&gt;0)){
+out.textContent='Enter positive physical parameters.';
+return;
+}
+
+const A=b*h;
+const P=b+2*h;
+const R=A/P;
+const g=9.81;
+const rho=1000;
+const nu=1e-6;
+const ks=2.5*d;
+const tau=rho*g*R*S;
+const us=Math.sqrt(g*R*S);
+const Rek=us*ks/nu;
+const U=R**(2/3)*Math.sqrt(S)/n;
+const Q=U*A;
+const Fr=U/Math.sqrt(g*h);
+const f=8*us*us/(U*U);
+
+out.textContent=[
+'Cross-sectional area: '+A.toFixed(4)+' m²',
+'Wetted perimeter: '+P.toFixed(4)+' m',
+'Hydraulic radius: '+R.toFixed(4)+' m',
+'Mean boundary shear stress: '+tau.toFixed(5)+' Pa',
+'Shear velocity: '+us.toFixed(6)+' m/s',
+'Mean velocity: '+U.toFixed(5)+' m/s',
+'Discharge: '+Q.toFixed(4)+' m³/s',
+'Froude number: '+Fr.toFixed(5),
+'Darcy friction factor: '+f.toFixed(5),
+'Roughness Reynolds number: '+Rek.toFixed(3)
+].join('\n');
+">Calculate river hydraulics</button>
+
+<pre id="rhResult">Results appear here.</pre>
+
+<p>The calculator uses Manning resistance
+and the exact rectangular hydraulic radius.</p>
+
+</div>
+
+<h2>6.25 Python: normal-depth solver</h2>
+
+<pre><code class="language-python">
+import numpy as np
+from scipy.optimize import brentq
+
+
+def normal_depth_manning(Q, b, S, n):
+
+    if min(Q, b, S, n) &lt;= 0:
+        raise ValueError("Positive parameters required")
+
+    def discharge(h):
+
+        A = b*h
+        P = b+2*h
+        Rh = A/P
+
+        return A*Rh**(2/3)*np.sqrt(S)/n
+
+    upper = 1.0
+
+    while discharge(upper) &lt; Q:
+        upper *= 2
+
+    return brentq(
+        lambda h: discharge(h)-Q,
+        1e-10,
+        upper
+    )
+
+
+Q = 223.0
+b = 57.0
+S = 1e-4
+n = 0.025
+
+h = normal_depth_manning(Q, b, S, n)
+
+A = b*h
+Rh = A/(b+2*h)
+
+U = Q/A
+us = np.sqrt(9.81*Rh*S)
+tau = 1000*us**2
+
+print("Normal depth:", h)
+print("Mean velocity:", U)
+print("Shear velocity:", us)
+print("Boundary shear stress:", tau)
+print("Froude number:", U/np.sqrt(9.81*h))
+</code></pre>
+
+<h2>6.26 Python: Keulegan and Cheng comparison</h2>
+
+<pre><code class="language-python">
+import numpy as np
+from scipy.optimize import brentq
+
+g = 9.81
+kappa = 0.41
+B = 8.5
+
+Q = 223.0
+b = 57.0
+S = 1e-4
+d50 = 0.008
+
+ks = 2.5*d50
+
+q = Q/b
+
+
+def keulegan_velocity(h):
+
+    us = np.sqrt(g*h*S)
+
+    return us*(
+        np.log(h/ks)/kappa
+        +B-1/kappa
+    )
+
+
+def cheng_friction(h):
+
+    beta = ks/h
+
+    return (
+        0.115*beta**(1/3)
+        *(1+0.75*beta)**5
+        *(1+0.375*beta)**(-16/3)
+    )
+
+
+def cheng_velocity(h):
+
+    f = cheng_friction(h)
+
+    return np.sqrt(8*g*h*S/f)
+
+
+for name, velocity in [
+    ("Keulegan", keulegan_velocity),
+    ("Cheng", cheng_velocity)
+]:
+
+    h = brentq(
+        lambda h: h*velocity(h)-q,
+        0.1,
+        30
+    )
+
+    U = velocity(h)
+    us = np.sqrt(g*h*S)
+
+    print(name)
+    print("Depth:", h)
+    print("Velocity:", U)
+    print("Shear velocity:", us)
+    print("Shear stress:", 1000*us**2)
+
+    assert np.isclose(
+        U*h,
+        q,
+        rtol=1e-8
+    )
+</code></pre>
+
+<p>Both resistance models here use the
+wide-channel approximation and grain-based
+equivalent roughness.</p>
+
+<h2>6.27 Python: logarithmic velocity profile</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+h = 3.0
+S = 1e-4
+ks = 0.02
+
+us = np.sqrt(9.81*h*S)
+
+# Restrict the illustrative profile to
+# elevations away from the roughness elements.
+
+z = np.linspace(3*ks, 0.3*h, 300)
+
+u = us*(
+    np.log(z/ks)/0.41+8.5
+)
+
+plt.plot(u, z, linewidth=2)
+
+plt.xlabel("Mean velocity (m/s)")
+plt.ylabel("Elevation above bed (m)")
+plt.title("Near-bed logarithmic velocity profile")
+plt.grid(alpha=0.3)
+plt.show()
+
+z = np.linspace(0, h, 300)
+
+tau = 1000*9.81*S*(h-z)
+
+plt.plot(tau, z, linewidth=2)
+
+plt.xlabel("Total shear stress (Pa)")
+plt.ylabel("Elevation above bed (m)")
+plt.title("Vertical shear stress distribution")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>6.28 Examination practice</h2>
+
+<details>
+<summary>Question 1: Derive the uniform-flow
+boundary shear stress.</summary>
+
+\[
+\rho_wgALS=\tau_0P_wL.
+\]
+
+\[
+\boxed{\tau_0=\rho_wgR_hS}
+\]
+
+</details>
+
+<details>
+<summary>Question 2: Calculate shear velocity
+for a wide channel with h = 2 m and S = 0.001.</summary>
+
+\[
+u_*=\sqrt{9.81(2)(0.001)}.
+\]
+
+\[
+\boxed{u_*=0.1401\ \mathrm{m/s}}
+\]
+
+</details>
+
+<details>
+<summary>Question 3: Why is shear velocity
+different from mean flow velocity?</summary>
+
+<p>Shear velocity is defined from boundary
+stress. Mean velocity represents the
+cross-sectional average of the actual
+fluid velocity field.</p>
+
+</details>
+
+<details>
+<summary>Question 4: What happens to bed shear
+stress if flow depth doubles at fixed slope
+in a wide uniform channel?</summary>
+
+\[
+\tau_0=\rho_wghS.
+\]
+
+<p>Bed shear stress doubles, while shear
+velocity increases by a factor of square
+root of two.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+Q=UA,\qquad q=Uh
+\]
+
+\[
+R_h=\frac A{P_w}
+\]
+
+\[
+\tau_0=\rho_wgR_hS
+\]
+
+\[
+u_*=\sqrt{gR_hS}
+\]
+
+\[
+Re_k=\frac{u_*k_s}{\nu}
+\]
+
+\[
+\frac{\overline u}{u_*}
+=\frac1\kappa\ln(z/k_s)+B
+\]
+
+\[
+\frac U{u_*}
+\approx\frac1\kappa\ln(h/k_s)+B-\frac1\kappa
+\]
+
+\[
+U=\frac1nR_h^{2/3}\sqrt S
+\]
+
+\[
+Fr=\frac U{\sqrt{gD_h}}
+\]
+
+</div>
+
+`);
+registerLesson(
+"Sediment Transport · CIVE70075",
+"Shields parameter",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand inception of sediment movement.</li>
+<li>Identify the forces acting on bed particles.</li>
+<li>Derive the dimensionless Shields parameter.</li>
+<li>Distinguish actual and critical Shields parameters.</li>
+<li>Interpret the Shields diagram.</li>
+<li>Calculate critical shear stress and shear velocity.</li>
+<li>Assess sediment stability in rivers.</li>
+<li>Solve the course stable-channel design problem.</li>
+</ul>
+</div>
+
+<h2>7.1 Inception of sediment movement</h2>
+
+<p>Sediment particles resting on a river bed
+experience hydrodynamic forces from the
+surrounding flow.</p>
+
+<p>At sufficiently low flow intensity,
+particles remain approximately stationary.</p>
+
+<p>As flow intensity increases, drag,
+lift and turbulent fluctuations can
+overcome resisting forces.</p>
+
+<p>The transition to sediment movement is
+called inception of movement or incipient motion.</p>
+
+<h2>7.2 Forces acting on a bed particle</h2>
+
+<table>
+<tr><th>Force</th><th>Role</th></tr>
+<tr><td>Submerged weight</td>
+<td>Resists lifting and contributes to grain stability.</td></tr>
+<tr><td>Hydrodynamic drag</td>
+<td>Promotes downstream movement.</td></tr>
+<tr><td>Hydrodynamic lift</td>
+<td>Reduces effective contact loading and may lift particles.</td></tr>
+<tr><td>Contact resistance</td>
+<td>Resists sliding or rolling through grain contacts.</td></tr>
+</table>
+
+<p>Particle exposure, packing and the geometry
+of neighbouring grains affect the balance.</p>
+
+<h2>7.3 Simplified sliding criterion</h2>
+
+<p>Consider an idealised particle resting
+on a horizontal bed.</p>
+
+<p>The submerged weight is:</p>
+
+\[
+W'=(\rho_p-\rho_w)V_pg.
+\]
+
+<p>If upward lift is FL, the normal
+contact force is approximately:</p>
+
+\[
+N=W'-F_L.
+\]
+
+<p>The maximum static friction force is:</p>
+
+\[
+F_R=\mu_sN.
+\]
+
+<p>Sliding becomes possible when:</p>
+
+\[
+F_D\ge\mu_s(W'-F_L).
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+F_D+\mu_sF_L\ge\mu_sW'
+}
+\]
+
+<p>This simplified model illustrates how
+drag and lift can promote entrainment.</p>
+
+<p>Actual sediment grains may roll around
+contact points rather than slide directly.</p>
+
+<h2>7.4 Rolling criterion</h2>
+
+<p>Consider a particle pivoting about a
+downstream contact point.</p>
+
+<p>Define moment arms:</p>
+
+\[
+l_D=\text{drag moment arm},
+\]
+
+\[
+l_L=\text{lift moment arm},
+\]
+
+\[
+l_W=\text{submerged weight moment arm}.
+\]
+
+<p>Rolling becomes possible when the
+destabilising moment exceeds the
+resisting moment:</p>
+
+\[
+\boxed{
+F_Dl_D+F_Ll_L\ge W'l_W
+}
+\]
+
+<p>This explains why particle arrangement
+and exposure influence the threshold
+for sediment motion.</p>
+
+<h2>7.5 Derivation of the Shields parameter</h2>
+
+<p>Estimate the hydrodynamic force associated
+with bed shear stress:</p>
+
+\[
+F_{\mathrm{hyd}}\sim\tau_0d^2.
+\]
+
+<p>The submerged particle weight scales as:</p>
+
+\[
+W'\sim(\rho_p-\rho_w)gd^3.
+\]
+
+<p>Form the ratio:</p>
+
+\[
+\frac{F_{\mathrm{hyd}}}{W'}
+\sim
+\frac{\tau_0d^2}
+{(\rho_p-\rho_w)gd^3}.
+\]
+
+<p>Cancel the common diameter terms:</p>
+
+\[
+\boxed{
+\theta=
+\frac{\tau_0}
+{(\rho_p-\rho_w)gd}
+}
+\]
+
+<p>This dimensionless stress is called
+the Shields parameter.</p>
+
+<p>Using:</p>
+
+\[
+s=\frac{\rho_p}{\rho_w},
+\]
+
+<p>we obtain the course notation:</p>
+
+\[
+\boxed{
+\theta=
+\frac{\tau_0}
+{\rho_w(s-1)gd_{50}}
+}
+\]
+
+<h2>7.6 Shields parameter using shear velocity</h2>
+
+<p>Since:</p>
+
+\[
+\tau_0=\rho_wu_*^2,
+\]
+
+<p>substitute into the Shields definition:</p>
+
+\[
+\theta=
+\frac{\rho_wu_*^2}
+{\rho_w(s-1)gd_{50}}.
+\]
+
+<p>Cancel water density:</p>
+
+\[
+\boxed{
+\theta=
+\frac{u_*^2}{(s-1)gd_{50}}
+}
+\]
+
+<p>For uniform wide-channel flow:</p>
+
+\[
+u_*^2=ghS.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\theta=
+\frac{hS}{(s-1)d_{50}}
+}
+\]
+
+<p>This last expression is particularly
+convenient for river sediment calculations.</p>
+
+<h2>7.7 Dimensional verification</h2>
+
+<p>Bed shear stress has units:</p>
+
+\[
+[\tau_0]=ML^{-1}T^{-2}.
+\]
+
+<p>The denominator has units:</p>
+
+\[
+[(\rho_p-\rho_w)gd]
+=
+(ML^{-3})(LT^{-2})(L).
+\]
+
+\[
+=ML^{-1}T^{-2}.
+\]
+
+<p>Consequently:</p>
+
+\[
+[\theta]=1.
+\]
+
+<p>The Shields parameter is dimensionless.</p>
+
+<h2>7.8 Critical Shields parameter</h2>
+
+<p>The critical Shields parameter is the
+empirical threshold associated with
+the initiation of sediment transport.</p>
+
+\[
+\theta_{\mathrm{crit}}.
+\]
+
+<table>
+<tr><th>Condition</th><th>Interpretation</th></tr>
+<tr><td>\(\theta&lt;\theta_{\mathrm{crit}}\)</td>
+<td>Bed approximately stable under the selected criterion.</td></tr>
+<tr><td>\(\theta\approx\theta_{\mathrm{crit}}\)</td>
+<td>Near the threshold of sediment movement.</td></tr>
+<tr><td>\(\theta&gt;\theta_{\mathrm{crit}}\)</td>
+<td>Sediment transport is expected.</td></tr>
+</table>
+
+<p>The actual Shields parameter describes
+the current hydraulic condition.</p>
+
+<p>The critical Shields parameter describes
+the estimated threshold for movement.</p>
+
+<p>They must not be treated as identical.</p>
+
+<h2>7.9 Shear Reynolds number</h2>
+
+<p>The grain shear Reynolds number is:</p>
+
+\[
+\boxed{
+Re_*=\frac{u_*d_{50}}{\nu}
+}
+\]
+
+<p>It characterises the grain size relative
+to the viscous length scale.</p>
+
+<p>Define the viscous length:</p>
+
+\[
+\ell_\nu=\frac{\nu}{u_*}.
+\]
+
+<p>Then:</p>
+
+\[
+Re_*=\frac{d_{50}}{\ell_\nu}.
+\]
+
+<p>This differs from the settling particle
+Reynolds number:</p>
+
+\[
+Re_p=\frac{w_sd}{\nu}.
+\]
+
+<p>It also differs from the roughness
+Reynolds number:</p>
+
+\[
+Re_k=\frac{u_*k_s}{\nu}.
+\]
+
+<p>When ks = 2.5d50:</p>
+
+\[
+Re_k=2.5Re_*.
+\]
+
+<h2>7.10 The Shields diagram</h2>
+
+<p>The traditional Shields diagram relates
+critical dimensionless shear stress to
+the grain shear Reynolds number.</p>
+
+<p>It is obtained from experimental evidence
+rather than an exact universal theoretical
+force balance.</p>
+
+<svg viewBox="0 0 700 380" width="100%">
+
+<g stroke="currentColor" opacity=".12">
+<path d="M80 40H660 M80 140H660 M80 240H660 M80 320H660"/>
+<path d="M80 40V320 M196 40V320 M312 40V320
+M428 40V320 M544 40V320 M660 40V320"/>
+</g>
+
+<path d="M80 40V320H660"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+<path d="M80 65
+C130 115 180 190 235 245
+C270 275 310 280 350 268
+C420 240 490 225 660 225
+L660 40H80Z"
+fill="#dc2626" fill-opacity=".08"/>
+
+<path d="M80 65
+C130 115 180 190 235 245
+C270 275 310 280 350 268
+C420 240 490 225 660 225
+L660 320H80Z"
+fill="#0d9488" fill-opacity=".08"/>
+
+<path d="M80 65
+C130 115 180 190 235 245
+C270 275 310 280 350 268
+C420 240 490 225 660 225"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="13">
+<text x="35" y="45">1</text>
+<text x="35" y="145">0.2</text>
+<text x="35" y="245">0.04</text>
+<text x="35" y="325">0.01</text>
+
+<text x="65" y="340">0.1</text>
+<text x="190" y="340">1</text>
+<text x="300" y="340">10</text>
+<text x="415" y="340">100</text>
+<text x="525" y="340">1000</text>
+<text x="635" y="340">10000</text>
+
+<text x="360" y="365" text-anchor="middle">
+Grain shear Reynolds number
+</text>
+
+<text x="10" y="22">θcrit</text>
+<text x="385" y="115" fill="#dc2626">
+Sediment movement
+</text>
+<text x="390" y="305" fill="#0d9488">
+Approximately stable
+</text>
+<text x="360" y="20" text-anchor="middle">
+Schematic Shields diagram
+</text>
+</g>
+
+</svg>
+
+<p>The curve is schematic and is intended
+to explain the physical trend.</p>
+
+<p>Use the supplied course Shields diagram
+or an appropriate calibrated correlation
+for numerical threshold calculations.</p>
+
+<h2>7.11 Physical interpretation of the diagram</h2>
+
+<h3>Low grain shear Reynolds number</h3>
+
+<p>Viscous effects are important near
+the sediment grains.</p>
+
+<p>The critical dimensionless shear stress
+can be relatively large.</p>
+
+<h3>Transitional region</h3>
+
+<p>Both viscosity and inertia influence
+the forces around sediment grains.</p>
+
+<p>The critical Shields curve reaches
+a relatively low region.</p>
+
+<h3>High grain shear Reynolds number</h3>
+
+<p>Grain-scale inertial effects dominate
+and the threshold becomes less sensitive
+to viscosity.</p>
+
+<p>A critical Shields parameter of order
+0.04 to 0.06 is commonly encountered
+for coarse noncohesive sediment, although
+the precise value depends on the chosen
+diagram and experimental conditions.</p>
+
+<h2>7.12 Dimensionless grain size representation</h2>
+
+<p>An alternative representation uses:</p>
+
+\[
+D_*=d_{50}
+\left[
+\frac{(s-1)g}{\nu^2}
+\right]^{1/3}.
+\]
+
+<p>Unlike Re-star, D-star does not require
+prior knowledge of shear velocity.</p>
+
+<p>The two dimensionless quantities are
+related through the Shields parameter.</p>
+
+<p>Start with:</p>
+
+\[
+Re_*^2=\frac{u_*^2d_{50}^2}{\nu^2}.
+\]
+
+<p>Substitute:</p>
+
+\[
+u_*^2=\theta(s-1)gd_{50}.
+\]
+
+\[
+Re_*^2=
+\theta\frac{(s-1)gd_{50}^3}{\nu^2}.
+\]
+
+<p>Recognising D-star cubed:</p>
+
+\[
+\boxed{Re_*^2=\theta D_*^3}
+\]
+
+<h2>7.13 Soulsby-Whitehouse threshold correlation</h2>
+
+<p>For noncohesive sediment, an explicit
+engineering approximation to the critical
+Shields parameter is:</p>
+
+\[
+\boxed{
+\theta_{\mathrm{crit}}
+=
+\frac{0.30}{1+1.2D_*}
++
+0.055
+\left[
+1-\exp(-0.020D_*)
+\right]
+}
+\]
+
+<p>This provides a convenient numerical
+alternative to reading a graphical
+Shields curve.</p>
+
+<p>It is supplementary to the course diagram
+and may produce slightly different
+threshold estimates.</p>
+
+<h2>7.14 Critical shear stress</h2>
+
+<p>At the threshold of movement:</p>
+
+\[
+\theta_{\mathrm{crit}}
+=
+\frac{\tau_{\mathrm{crit}}}
+{(\rho_p-\rho_w)gd_{50}}.
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+\tau_{\mathrm{crit}}
+=
+\theta_{\mathrm{crit}}
+(\rho_p-\rho_w)gd_{50}
+}
+\]
+
+<p>The corresponding critical shear velocity is:</p>
+
+\[
+\boxed{
+u_{*,\mathrm{crit}}
+=
+\sqrt{
+\theta_{\mathrm{crit}}
+(s-1)gd_{50}
+}
+}
+\]
+
+<h2>7.15 Mobility ratio</h2>
+
+<p>A useful indicator of sediment mobility is:</p>
+
+\[
+\boxed{
+M=\frac{\theta}{\theta_{\mathrm{crit}}}
+}
+\]
+
+<p>Equivalently:</p>
+
+\[
+M=\frac{\tau_0}{\tau_{\mathrm{crit}}}.
+\]
+
+<p>When M exceeds one, the selected
+threshold model predicts sediment mobility.</p>
+
+<p>The mobility ratio is not itself a
+sediment transport rate.</p>
+
+<h2>7.16 Course example: 1 mm sand</h2>
+
+<div class="worked-example">
+
+<p>Consider quartz sand:</p>
+
+\[
+d_{50}=0.001\ \mathrm m,
+\]
+
+\[
+s=2.65,
+\qquad
+\nu=10^{-6}\ \mathrm{m^2/s}.
+\]
+
+<p>Assess the particle mobility for shear
+velocities from 0.01 to 0.05 m/s.</p>
+
+<p>First calculate the common denominator:</p>
+
+\[
+(s-1)gd_{50}
+=
+1.65(9.81)(0.001).
+\]
+
+\[
+=0.0161865\ \mathrm{m^2/s^2}.
+\]
+
+<p>Then:</p>
+
+\[
+\theta=\frac{u_*^2}{0.0161865}.
+\]
+
+<table>
+<tr><th>u* (m/s)</th><th>Re*</th><th>Shields parameter</th></tr>
+<tr><td>0.01</td><td>10</td><td>0.00618</td></tr>
+<tr><td>0.02</td><td>20</td><td>0.02471</td></tr>
+<tr><td>0.03</td><td>30</td><td>0.05560</td></tr>
+<tr><td>0.04</td><td>40</td><td>0.09885</td></tr>
+<tr><td>0.05</td><td>50</td><td>0.15445</td></tr>
+</table>
+
+<p>The dimensionless grain diameter is:</p>
+
+\[
+D_*\approx25.3.
+\]
+
+<p>The Soulsby-Whitehouse approximation gives:</p>
+
+\[
+\theta_{\mathrm{crit}}\approx0.0314.
+\]
+
+<p>Under this particular threshold correlation,
+the first two conditions are below the
+threshold and the final three exceed it.</p>
+
+<p>The estimated critical shear velocity is:</p>
+
+\[
+u_{*,\mathrm{crit}}
+=
+\sqrt{0.0314(0.0161865)}.
+\]
+
+\[
+\boxed{
+u_{*,\mathrm{crit}}\approx0.0225\ \mathrm{m/s}
+}
+\]
+
+<p>For an examination requiring the original
+Shields diagram, read the threshold from
+that diagram instead.</p>
+
+</div>
+
+<h2>7.17 Course example: design of a stable channel</h2>
+
+<div class="worked-example">
+
+<h3>Problem definition</h3>
+
+<p>An engineering firm proposes using gravel
+with median diameter 8 mm to stabilise
+a river channel.</p>
+
+\[
+d_{50}=0.008\ \mathrm m.
+\]
+
+\[
+Q=223000\ \mathrm{L/s}
+=223\ \mathrm{m^3/s}.
+\]
+
+\[
+b=57\ \mathrm m,
+\qquad S=10^{-4}.
+\]
+
+<p>Assume quartz-density gravel and freshwater:</p>
+
+\[
+s=2.65,
+\qquad \nu=10^{-6}\ \mathrm{m^2/s}.
+\]
+
+<h3>Step 1: Unit-width discharge</h3>
+
+\[
+q=\frac{223}{57}.
+\]
+
+\[
+\boxed{q=3.9123\ \mathrm{m^2/s}}
+\]
+
+<h3>Step 2: Equivalent roughness</h3>
+
+\[
+k_s=2.5d_{50}.
+\]
+
+\[
+\boxed{k_s=0.02\ \mathrm m}
+\]
+
+<h3>Step 3: Hydraulic equations</h3>
+
+<p>Use the wide-channel momentum equation:</p>
+
+\[
+u_*=\sqrt{ghS}.
+\]
+
+<p>Continuity gives:</p>
+
+\[
+U=\frac qh.
+\]
+
+<p>Keulegan's resistance approximation gives:</p>
+
+\[
+U=
+\sqrt{ghS}
+\left[
+\frac1\kappa\ln(h/k_s)
++B-\frac1\kappa
+\right].
+\]
+
+<p>Combining continuity and resistance:</p>
+
+\[
+\boxed{
+q=
+h\sqrt{ghS}
+\left[
+\frac1\kappa\ln(h/k_s)
++B-\frac1\kappa
+\right]
+}
+\]
+
+<p>The unknown flow depth occurs in both
+the square root and logarithmic term.</p>
+
+<h3>Step 4: Numerical solution</h3>
+
+<p>Define the discharge residual:</p>
+
+\[
+F(h)=
+h\sqrt{ghS}
+\left[
+\frac1\kappa\ln(h/k_s)
++B-\frac1\kappa
+\right]-q.
+\]
+
+<p>Use bisection or another root-finding method
+to solve F(h) = 0.</p>
+
+<p>The Keulegan solution gives approximately:</p>
+
+\[
+h\approx3.56\ \mathrm m.
+\]
+
+\[
+U\approx1.10\ \mathrm{m/s}.
+\]
+
+\[
+u_*\approx0.0591\ \mathrm{m/s}.
+\]
+
+<h3>Step 5: Bed shear stress</h3>
+
+\[
+\tau_0=\rho_wghS.
+\]
+
+\[
+\boxed{\tau_0\approx3.49\ \mathrm{Pa}}
+\]
+
+<h3>Step 6: Actual Shields parameter</h3>
+
+\[
+\theta=
+\frac{hS}{(s-1)d_{50}}.
+\]
+
+\[
+\theta\approx
+\frac{3.56(10^{-4})}
+{1.65(0.008)}.
+\]
+
+\[
+\boxed{\theta\approx0.0270}
+\]
+
+<h3>Step 7: Grain shear Reynolds number</h3>
+
+\[
+Re_*=
+\frac{0.0591(0.008)}{10^{-6}}.
+\]
+
+\[
+\boxed{Re_*\approx473}
+\]
+
+<h3>Step 8: Stability assessment</h3>
+
+<p>The dimensionless grain diameter is
+approximately 202.</p>
+
+<p>The Soulsby-Whitehouse correlation gives:</p>
+
+\[
+\theta_{\mathrm{crit}}\approx0.0553.
+\]
+
+<p>Therefore:</p>
+
+\[
+M=\frac{0.0270}{0.0553}\approx0.49.
+\]
+
+\[
+\boxed{\theta&lt;\theta_{\mathrm{crit}}}
+\]
+
+<p>The proposed gravel is predicted to be
+stable under the assumed steady uniform
+flow and selected threshold model.</p>
+
+<p>Real channel design must also consider
+flood flows, local scour, bedforms,
+sediment grading, bank effects and
+uncertainty in hydraulic resistance.</p>
+
+</div>
+
+<h2>7.18 Critical grain size</h2>
+
+<p>For a prescribed bed shear stress and
+an assumed constant critical Shields
+parameter:</p>
+
+\[
+\theta_{\mathrm{crit}}
+=
+\frac{\tau_0}
+{(\rho_p-\rho_w)gd_{\mathrm{crit}}}.
+\]
+
+<p>Solving for the critical diameter:</p>
+
+\[
+\boxed{
+d_{\mathrm{crit}}
+=
+\frac{\tau_0}
+{\theta_{\mathrm{crit}}(\rho_p-\rho_w)g}
+}
+\]
+
+<p>For wide uniform flow:</p>
+
+\[
+\boxed{
+d_{\mathrm{crit}}
+=
+\frac{hS}{\theta_{\mathrm{crit}}(s-1)}
+}
+\]
+
+<p>However, the critical Shields parameter
+generally depends on grain diameter.</p>
+
+<p>In addition, changing the grain diameter
+can change the channel roughness and
+therefore the flow depth.</p>
+
+<p>A fully coupled stable-channel design
+requires iteration between the hydraulic
+and sediment stability calculations.</p>
+
+<h2>7.19 Critical channel slope</h2>
+
+<p>For a specified flow depth and grain size:</p>
+
+\[
+\theta=\frac{hS}{(s-1)d_{50}}.
+\]
+
+<p>At the threshold of movement:</p>
+
+\[
+\boxed{
+S_{\mathrm{crit}}
+=
+\frac{
+\theta_{\mathrm{crit}}(s-1)d_{50}
+}{h}
+}
+\]
+
+<p>This expression assumes the flow depth
+remains fixed when slope changes.</p>
+
+<h2>7.20 Effect of a sloping sediment bed</h2>
+
+<p>Gravity can promote sediment movement
+along a downward-sloping bed.</p>
+
+<p>For an idealised sliding model without lift,
+the resisting force on a slope angle alpha is:</p>
+
+\[
+F_R=
+W'(\mu_s\cos\alpha-\sin\alpha).
+\]
+
+<p>Using the angle of repose phi:</p>
+
+\[
+\mu_s=\tan\phi.
+\]
+
+<p>An approximate downslope threshold
+correction is:</p>
+
+\[
+\boxed{
+\theta_{\mathrm{crit},\alpha}
+\approx
+\theta_{\mathrm{crit},0}
+\left(
+\cos\alpha-\frac{\sin\alpha}{\tan\phi}
+\right)
+}
+\]
+
+<p>This simplified correction assumes
+downslope transport and a particular
+idealised resistance mechanism.</p>
+
+<h2>7.21 Cohesive sediment</h2>
+
+<p>The conventional Shields framework is
+primarily intended for noncohesive grains.</p>
+
+<p>For clay, cohesive mud and consolidated
+sediment, additional resistance may arise
+from interparticle bonding.</p>
+
+<p>Critical erosion stress can depend on:</p>
+
+<ul>
+<li>Water content.</li>
+<li>Consolidation history.</li>
+<li>Clay mineralogy.</li>
+<li>Organic material.</li>
+<li>Salinity and biological activity.</li>
+</ul>
+
+<p>Consequently, a noncohesive grain-size
+correlation cannot reliably represent
+every cohesive sediment bed.</p>
+
+<h2>7.22 Interactive Shields calculator</h2>
+
+<div class="worked-example">
+
+<label>Median grain diameter (mm)</label>
+<input id="shD" type="number" value="1" step="0.1">
+
+<label>Particle density (kg/m³)</label>
+<input id="shRP" type="number" value="2650">
+
+<label>Water density (kg/m³)</label>
+<input id="shRW" type="number" value="1000">
+
+<label>Shear velocity (m/s)</label>
+<input id="shU" type="number" value="0.03" step="0.005">
+
+<label>Kinematic viscosity (m²/s)</label>
+<input id="shNu" type="number" value="0.000001" step="0.0000001">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const d=get('shD')/1000;
+const rp=get('shRP');
+const rw=get('shRW');
+const us=get('shU');
+const nu=get('shNu');
+const out=document.getElementById('shResult');
+
+if(!(d&gt;0 &amp;&amp; rp&gt;rw &amp;&amp; rw&gt;0
+&amp;&amp; us&gt;=0 &amp;&amp; nu&gt;0)){
+out.textContent='Invalid physical parameters.';
+return;
+}
+
+const g=9.81;
+const R=rp/rw-1;
+const ds=d*Math.cbrt(R*g/(nu*nu));
+const tc=0.30/(1+1.2*ds)
++0.055*(1-Math.exp(-0.020*ds));
+
+const theta=us*us/(R*g*d);
+const tau=rw*us*us;
+const tauc=tc*rw*R*g*d;
+const uc=Math.sqrt(tc*R*g*d);
+const re=us*d/nu;
+const mobility=theta/tc;
+
+out.textContent=[
+'Dimensionless grain size: '+ds.toFixed(5),
+'Shear Reynolds number: '+re.toFixed(5),
+'Bed shear stress: '+tau.toFixed(5)+' Pa',
+'Actual Shields parameter: '+theta.toFixed(6),
+'Critical Shields parameter: '+tc.toFixed(6),
+'Critical shear stress: '+tauc.toFixed(5)+' Pa',
+'Critical shear velocity: '+uc.toFixed(6)+' m/s',
+'Mobility ratio: '+mobility.toFixed(5),
+'Prediction: '+(theta&gt;tc?'Sediment movement':'Below threshold')
+].join('\n');
+
+const bar=document.getElementById('shBar');
+bar.setAttribute('width',Math.min(580,290*mobility));
+bar.setAttribute('fill',mobility&gt;1?'#dc2626':'#0d9488');
+">Assess sediment stability</button>
+
+<pre id="shResult">Results appear here.</pre>
+
+<svg viewBox="0 0 700 130" width="100%">
+<rect x="60" y="40" width="580" height="30"
+rx="5" fill="currentColor" opacity=".1"/>
+
+<rect id="shBar" x="60" y="40" width="0"
+height="30" rx="5" fill="#0d9488"/>
+
+<path d="M350 25V85"
+stroke="currentColor" stroke-width="2"
+stroke-dasharray="5 4"/>
+
+<g fill="currentColor" font-size="13" text-anchor="middle">
+<text x="60" y="100">0</text>
+<text x="350" y="100">1</text>
+<text x="640" y="100">2+</text>
+<text x="350" y="15">Critical threshold</text>
+<text x="350" y="125">Mobility ratio</text>
+</g>
+</svg>
+
+<p>The threshold is calculated using the
+Soulsby-Whitehouse correlation.</p>
+
+</div>
+
+<h2>7.23 Python: Shields parameter functions</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+
+def dimensionless_diameter(
+    d,
+    rho_p=2650,
+    rho_w=1000,
+    nu=1e-6,
+    g=9.81
+):
+
+    if min(d, rho_w, nu, g) &lt;= 0:
+        raise ValueError("Invalid properties")
+
+    if rho_p &lt;= rho_w:
+        raise ValueError("Dense sediment required")
+
+    R = rho_p/rho_w-1
+
+    return d*(R*g/nu**2)**(1/3)
+
+
+def critical_shields(Dstar):
+
+    return (
+        0.30/(1+1.2*Dstar)
+        +0.055*(1-np.exp(-0.020*Dstar))
+    )
+
+
+def shields_parameter(
+    us,
+    d,
+    rho_p=2650,
+    rho_w=1000,
+    g=9.81
+):
+
+    if us &lt; 0 or min(d, rho_w, g) &lt;= 0:
+        raise ValueError("Invalid parameters")
+
+    if rho_p &lt;= rho_w:
+        raise ValueError("Dense sediment required")
+
+    R = rho_p/rho_w-1
+
+    return us**2/(R*g*d)
+
+
+d = 0.001
+
+Dstar = dimensionless_diameter(d)
+theta_c = critical_shields(Dstar)
+
+for us in np.linspace(0.01, 0.05, 5):
+
+    theta = shields_parameter(us, d)
+
+    print(
+        "u*:", round(us, 3),
+        "theta:", round(theta, 5),
+        "critical:", round(theta_c, 5),
+        "mobile:", theta &gt; theta_c
+    )
+</code></pre>
+
+<h2>7.24 Python: critical Shields curve</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+Dstar = np.logspace(-1, 4, 1000)
+
+theta_c = (
+    0.30/(1+1.2*Dstar)
+    +0.055*(1-np.exp(-0.020*Dstar))
+)
+
+Re_critical = np.sqrt(
+    theta_c*Dstar**3
+)
+
+plt.loglog(
+    Re_critical,
+    theta_c,
+    linewidth=2,
+    label="Soulsby-Whitehouse threshold"
+)
+
+plt.fill_between(
+    Re_critical,
+    theta_c,
+    1,
+    alpha=0.12,
+    label="Above threshold"
+)
+
+plt.fill_between(
+    Re_critical,
+    0.005,
+    theta_c,
+    alpha=0.12,
+    label="Below threshold"
+)
+
+plt.xlabel("Critical grain shear Reynolds number")
+plt.ylabel("Critical Shields parameter")
+plt.ylim(0.005, 1)
+plt.grid(True, which="both", alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>7.25 Python: stable-channel design</h2>
+
+<pre><code class="language-python">
+import numpy as np
+from scipy.optimize import brentq
+
+g = 9.81
+nu = 1e-6
+rho_w = 1000
+rho_p = 2650
+
+R = rho_p/rho_w-1
+
+Q = 223
+b = 57
+S = 1e-4
+
+q = Q/b
+
+
+def evaluate_gravel(d):
+
+    ks = 2.5*d
+
+    def velocity(h):
+
+        us = np.sqrt(g*h*S)
+
+        return us*(
+            np.log(h/ks)/0.41
+            +8.5-1/0.41
+        )
+
+    h = brentq(
+        lambda h: h*velocity(h)-q,
+        max(0.01, ks),
+        100
+    )
+
+    us = np.sqrt(g*h*S)
+
+    theta = us**2/(R*g*d)
+
+    Dstar = d*(R*g/nu**2)**(1/3)
+
+    theta_c = (
+        0.30/(1+1.2*Dstar)
+        +0.055*(1-np.exp(-0.020*Dstar))
+    )
+
+    return {
+        "depth": h,
+        "velocity": q/h,
+        "shear_velocity": us,
+        "theta": theta,
+        "theta_critical": theta_c,
+        "mobility": theta/theta_c
+    }
+
+
+result = evaluate_gravel(0.008)
+
+for key, value in result.items():
+    print(key, value)
+
+
+diameters = np.geomspace(
+    0.001,
+    0.05,
+    200
+)
+
+import matplotlib.pyplot as plt
+
+mobility = [
+    evaluate_gravel(d)["mobility"]
+    for d in diameters
+]
+
+plt.semilogx(
+    diameters*1000,
+    mobility
+)
+
+plt.axhline(
+    1,
+    linestyle="--",
+    label="Movement threshold"
+)
+
+plt.xlabel("Grain diameter (mm)")
+plt.ylabel("Mobility ratio")
+plt.grid(True, which="both", alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<p>The grain-size sweep includes hydraulic
+feedback through the roughness-dependent
+normal depth.</p>
+
+<p>The fully rough resistance approximation
+should be checked for each grain size.</p>
+
+<h2>7.26 Examination practice</h2>
+
+<details>
+<summary>Question 1: Derive the Shields
+parameter using force scaling.</summary>
+
+\[
+F_{\mathrm{hyd}}\sim\tau_0d^2
+\]
+
+\[
+W'\sim(\rho_p-\rho_w)gd^3
+\]
+
+\[
+\boxed{
+\theta=
+\frac{\tau_0}{(\rho_p-\rho_w)gd}
+}
+\]
+
+</details>
+
+<details>
+<summary>Question 2: Determine the critical
+shear stress for 2 mm quartz sediment
+if the critical Shields parameter is 0.045.</summary>
+
+\[
+\tau_c=
+0.045(2650-1000)(9.81)(0.002).
+\]
+
+\[
+\boxed{\tau_c=1.457\ \mathrm{Pa}}
+\]
+
+</details>
+
+<details>
+<summary>Question 3: What is the difference
+between actual and critical Shields parameters?</summary>
+
+<p>The actual Shields parameter represents
+the applied dimensionless bed stress.</p>
+
+<p>The critical Shields parameter represents
+the empirical threshold for appreciable
+sediment movement.</p>
+
+</details>
+
+<details>
+<summary>Question 4: Why is the Shields
+threshold not an exact universal constant?</summary>
+
+<p>Particle shape, packing, exposure,
+turbulence, viscosity, bed slope and
+the definition of incipient motion
+influence the measured threshold.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+\theta=
+\frac{\tau_0}{\rho_w(s-1)gd_{50}}
+\]
+
+\[
+\theta=\frac{u_*^2}{(s-1)gd_{50}}
+\]
+
+\[
+\theta=\frac{hS}{(s-1)d_{50}}
+\quad\text{(wide uniform channel)}
+\]
+
+\[
+Re_*=\frac{u_*d_{50}}{\nu}
+\]
+
+\[
+Re_*^2=\theta D_*^3
+\]
+
+\[
+\tau_{\mathrm{crit}}
+=
+\theta_{\mathrm{crit}}(\rho_p-\rho_w)gd_{50}
+\]
+
+\[
+M=\frac{\theta}{\theta_{\mathrm{crit}}}
+\]
+
+</div>
+
+`);
+registerLesson(
+"Sediment Transport · CIVE70075",
+"Bedload",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Distinguish bedload from suspended load.</li>
+<li>Understand rolling, sliding and saltation.</li>
+<li>Define volumetric sediment transport rate.</li>
+<li>Derive dimensionless bedload transport rate.</li>
+<li>Apply Meyer-Peter-Müller and Ribberink correlations.</li>
+<li>Calculate total volumetric and mass transport.</li>
+<li>Understand transport under oscillatory flow.</li>
+<li>Assess sensitivity to hydraulic conditions.</li>
+</ul>
+</div>
+
+<h2>8.1 Modes of sediment transport</h2>
+
+<p>Once the hydrodynamic forces become
+sufficient to mobilise sediment particles,
+the particles may move in different ways.</p>
+
+<h3>Rolling</h3>
+
+<p>Particles rotate along the bed while
+maintaining contact with neighbouring grains.</p>
+
+<h3>Sliding</h3>
+
+<p>Particles translate along the bed
+without necessarily rotating significantly.</p>
+
+<h3>Saltation</h3>
+
+<p>Particles perform short jumps above
+the bed before returning to it.</p>
+
+<h3>Suspension</h3>
+
+<p>Turbulent fluctuations maintain particles
+within the water column for relatively
+long periods.</p>
+
+<svg viewBox="0 0 700 320" width="100%">
+
+<rect x="15" y="20" width="670" height="260"
+fill="#3b82f6" fill-opacity=".06"/>
+
+<rect x="15" y="250" width="670" height="30"
+fill="#a68b6a" fill-opacity=".4"/>
+
+<g fill="#a68b6a" stroke="#806b50">
+<circle cx="40" cy="255" r="15"/>
+<circle cx="75" cy="255" r="15"/>
+<circle cx="110" cy="255" r="15"/>
+<circle cx="145" cy="255" r="15"/>
+<circle cx="180" cy="255" r="15"/>
+<circle cx="215" cy="255" r="15"/>
+<circle cx="250" cy="255" r="15"/>
+<circle cx="285" cy="255" r="15"/>
+<circle cx="320" cy="255" r="15"/>
+<circle cx="355" cy="255" r="15"/>
+<circle cx="390" cy="255" r="15"/>
+<circle cx="425" cy="255" r="15"/>
+<circle cx="460" cy="255" r="15"/>
+<circle cx="495" cy="255" r="15"/>
+<circle cx="530" cy="255" r="15"/>
+<circle cx="565" cy="255" r="15"/>
+<circle cx="600" cy="255" r="15"/>
+<circle cx="635" cy="255" r="15"/>
+<circle cx="670" cy="255" r="15"/>
+</g>
+
+<circle cx="100" cy="225" r="12" fill="#64748b"/>
+
+<path d="M87 210Q100 195 115 210L106 207"
+stroke="#2563eb" stroke-width="2" fill="none"/>
+
+<path d="M200 225H265L255 219M265 225L255 231"
+stroke="#0d9488" stroke-width="2.5" fill="none"/>
+
+<circle cx="205" cy="225" r="11" fill="#64748b"/>
+
+<path d="M300 230Q350 130 400 230
+Q450 140 500 230"
+stroke="#dc2626" stroke-width="2.5"
+stroke-dasharray="6 4" fill="none"/>
+
+<circle cx="350" cy="180" r="9" fill="#dc2626"/>
+<circle cx="450" cy="185" r="9" fill="#dc2626"/>
+
+<path d="M480 125Q530 30 570 100
+T665 65"
+stroke="#7c3aed" stroke-width="2.5"
+stroke-dasharray="6 4" fill="none"/>
+
+<g fill="#7c3aed">
+<circle cx="490" cy="110" r="5"/>
+<circle cx="540" cy="60" r="5"/>
+<circle cx="590" cy="100" r="5"/>
+<circle cx="650" cy="72" r="5"/>
+</g>
+
+<g fill="currentColor" font-size="14">
+<text x="70" y="175">Rolling</text>
+<text x="190" y="195">Sliding</text>
+<text x="365" y="125">Saltation</text>
+<text x="530" y="35">Suspension</text>
+<text x="350" y="310" text-anchor="middle">
+Different sediment transport mechanisms
+</text>
+</g>
+</svg>
+
+<p>Bedload consists primarily of particles
+moving close to the bed through rolling,
+sliding and saltation.</p>
+
+<h2>8.2 Bedload layer</h2>
+
+<p>Consider an idealised moving sediment
+layer immediately above the stationary bed.</p>
+
+<p>Define:</p>
+
+\[
+\delta_b=\text{bedload layer thickness},
+\]
+
+\[
+\alpha_b=\text{solid volume fraction},
+\]
+
+\[
+u_b=\text{mean bedload particle velocity}.
+\]
+
+<p>The volumetric transport rate per unit
+channel width is:</p>
+
+\[
+\boxed{
+q_b=u_b\alpha_b\delta_b
+}
+\]
+
+<p>This expression follows from volume
+flux through a cross-sectional area.</p>
+
+<p>More generally:</p>
+
+\[
+\boxed{
+q_b=\int_{\mathrm{bedload\ layer}}
+C_v(z)u_p(z)\,dz
+}
+\]
+
+<p>The simplified product assumes suitable
+layer-averaged concentration and velocity.</p>
+
+<h2>8.3 Units of sediment transport rate</h2>
+
+<p>Since:</p>
+
+\[
+[u_b]=\mathrm{m/s},
+\]
+
+\[
+[\alpha_b]=1,
+\]
+
+\[
+[\delta_b]=\mathrm m,
+\]
+
+<p>the units are:</p>
+
+\[
+\boxed{
+[q_b]=\mathrm{m^2/s}
+}
+\]
+
+<p>This is the solid sediment volume
+transported per unit width per unit time.</p>
+
+<p>It is not a fluid velocity.</p>
+
+<h2>8.4 Total bedload discharge</h2>
+
+<p>For a channel of width b with approximately
+uniform unit-width transport:</p>
+
+\[
+\boxed{Q_b=bq_b}
+\]
+
+<p>Units:</p>
+
+\[
+[Q_b]=\mathrm{m^3/s}.
+\]
+
+<p>The dry sediment mass transport rate is:</p>
+
+\[
+\boxed{
+\dot M_b=\rho_pQ_b
+}
+\]
+
+<p>For nonuniform transport across the width:</p>
+
+\[
+\boxed{
+Q_b=\int_0^bq_b(y)\,dy
+}
+\]
+
+<h2>8.5 Solid volume and bulk sediment volume</h2>
+
+<p>Bedload correlations generally describe
+the volume of sediment solids.</p>
+
+<p>A deposited sediment bed also contains
+void space between particles.</p>
+
+<p>Define bed porosity:</p>
+
+\[
+p=\frac{V_{\mathrm{void}}}{V_{\mathrm{bulk}}}.
+\]
+
+<p>The solid volume is:</p>
+
+\[
+V_s=(1-p)V_{\mathrm{bulk}}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+V_{\mathrm{bulk}}=\frac{V_s}{1-p}
+}
+\]
+
+<p>Porosity becomes important when converting
+sediment transport into bed-level change.</p>
+
+<h2>8.6 Characteristic sediment velocity scale</h2>
+
+<p>For dense noncohesive sediment,
+define the gravity-related velocity scale:</p>
+
+\[
+\boxed{
+U_g=\sqrt{(s-1)gd_{50}}
+}
+\]
+
+<p>This scale is based on submerged gravity
+and particle diameter.</p>
+
+<p>Multiplying by particle diameter gives
+a characteristic transport rate:</p>
+
+\[
+q_{\mathrm{scale}}=
+d_{50}\sqrt{(s-1)gd_{50}}.
+\]
+
+<p>Equivalently:</p>
+
+\[
+q_{\mathrm{scale}}=
+\sqrt{(s-1)gd_{50}^3}.
+\]
+
+<h2>8.7 Dimensionless bedload transport rate</h2>
+
+<p>Define the dimensionless bedload transport
+parameter:</p>
+
+\[
+\boxed{
+\phi_b=
+\frac{q_b}
+{d_{50}\sqrt{(s-1)gd_{50}}}
+}
+\]
+
+<p>Equivalently:</p>
+
+\[
+\boxed{
+\phi_b=
+\frac{q_b}{\sqrt{(s-1)gd_{50}^3}}
+}
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+q_b=
+\phi_b\sqrt{(s-1)gd_{50}^3}
+}
+\]
+
+<p>The denominator has units of square metres
+per second, so phi-b is dimensionless.</p>
+
+<h2>8.8 Excess Shields parameter</h2>
+
+<p>The actual Shields parameter is:</p>
+
+\[
+\theta=
+\frac{\tau_0}
+{\rho_w(s-1)gd_{50}}.
+\]
+
+<p>The critical Shields parameter is:</p>
+
+\[
+\theta_{\mathrm{crit}}=
+\frac{\tau_{\mathrm{crit}}}
+{\rho_w(s-1)gd_{50}}.
+\]
+
+<p>Subtracting:</p>
+
+\[
+\boxed{
+\theta-\theta_{\mathrm{crit}}
+=
+\frac{\tau_0-\tau_{\mathrm{crit}}}
+{\rho_w(s-1)gd_{50}}
+}
+\]
+
+<p>This is the excess dimensionless stress
+available to mobilise sediment.</p>
+
+<p>Define its nonnegative part:</p>
+
+\[
+\boxed{
+\theta_e=
+\max(\theta-\theta_{\mathrm{crit}},0)
+}
+\]
+
+<p>This avoids nonphysical negative transport
+predictions in simple threshold models.</p>
+
+<h2>8.9 General empirical bedload correlation</h2>
+
+<p>Many engineering bedload formulas
+have the structure:</p>
+
+\[
+\boxed{
+\phi_b=A_b\theta_e^{m_b}
+}
+\]
+
+<p>Here Ab and mb are empirically determined
+coefficients.</p>
+
+<p>These are not universal constants
+derived exactly from first principles.</p>
+
+<p>Different experimental datasets and
+transport conditions produce different
+calibrated relationships.</p>
+
+<h2>8.10 Meyer-Peter-Müller equation</h2>
+
+<p>The classical Meyer-Peter-Müller
+bedload relationship is:</p>
+
+\[
+\boxed{
+\phi_b=
+8(\theta-\theta_{\mathrm{crit}})^{3/2}
+}
+\]
+
+<p>For numerical implementation:</p>
+
+\[
+\boxed{
+\phi_b=8\theta_e^{3/2}
+}
+\]
+
+<p>The dimensional transport rate is:</p>
+
+\[
+\boxed{
+q_b=
+8\sqrt{(s-1)gd_{50}^3}
+\theta_e^{3/2}
+}
+\]
+
+<p>The classical formula is often associated
+with a critical Shields parameter near
+0.047, but the threshold and stress
+definition must follow the selected
+formulation or examination instructions.</p>
+
+<h2>8.11 Dimensional stress form of MPM</h2>
+
+<p>Substitute:</p>
+
+\[
+\theta_e=
+\frac{\tau_0-\tau_{\mathrm{crit}}}
+{\rho_w(s-1)gd_{50}}
+\]
+
+<p>for conditions above the threshold.</p>
+
+\[
+q_b=
+8\sqrt{(s-1)gd_{50}^3}
+\left[
+\frac{\tau_0-\tau_{\mathrm{crit}}}
+{\rho_w(s-1)gd_{50}}
+\right]^{3/2}.
+\]
+
+<p>Collect the diameter terms:</p>
+
+\[
+d_{50}^{3/2}/d_{50}^{3/2}=1.
+\]
+
+<p>Collect the submerged gravity terms:</p>
+
+\[
+[(s-1)g]^{1/2-3/2}
+=
+\frac1{(s-1)g}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+q_b=
+\frac{
+8(\tau_0-\tau_{\mathrm{crit}})^{3/2}
+}{
+\rho_w^{3/2}(s-1)g
+}
+}
+\]
+
+<p>Particle diameter still affects the
+critical shear stress and may influence
+the applied grain-related shear stress.</p>
+
+<h2>8.12 Ribberink equation</h2>
+
+<p>The Ribberink bedload formulation included
+in the course material is:</p>
+
+\[
+\boxed{
+\phi_b=
+10.4(\theta-\theta_{\mathrm{crit}})^{1.67}
+}
+\]
+
+<p>for conditions above the threshold.</p>
+
+<p>Using nonnegative excess stress:</p>
+
+\[
+\boxed{
+\phi_b=10.4\theta_e^{1.67}
+}
+\]
+
+<p>The dimensional transport rate is:</p>
+
+\[
+\boxed{
+q_b=
+10.4\sqrt{(s-1)gd_{50}^3}
+\theta_e^{1.67}
+}
+\]
+
+<p>This formulation is also relevant to
+coastal sediment transport under
+unsteady and oscillatory flows.</p>
+
+<h2>8.13 Comparison of empirical correlations</h2>
+
+<table>
+<tr><th>Model</th><th>Dimensionless transport rate</th></tr>
+<tr><td>Meyer-Peter-Müller</td><td>\(8\theta_e^{1.5}\)</td></tr>
+<tr><td>Ribberink</td><td>\(10.4\theta_e^{1.67}\)</td></tr>
+</table>
+
+<p>Their ratio, for the same positive
+excess Shields parameter, is:</p>
+
+\[
+\frac{\phi_{\mathrm{Rib}}}
+{\phi_{\mathrm{MPM}}}
+=
+\frac{10.4}{8}
+\theta_e^{1.67-1.5}.
+\]
+
+\[
+\boxed{
+\frac{\phi_{\mathrm{Rib}}}
+{\phi_{\mathrm{MPM}}}
+=
+1.3\theta_e^{0.17}
+}
+\]
+
+<p>Neither model necessarily predicts
+a larger transport rate under every
+flow condition.</p>
+
+<h2>8.14 Course example: bedload transport</h2>
+
+<div class="worked-example">
+
+<h3>Given conditions</h3>
+
+\[
+S=10^{-4},
+\]
+
+\[
+d_{50}=0.65\ \mathrm{mm}
+=6.5\times10^{-4}\ \mathrm m,
+\]
+
+\[
+h=3\ \mathrm m.
+\]
+
+<p>Assume quartz sediment and freshwater:</p>
+
+\[
+s=2.65,
+\quad \rho_w=1000\ \mathrm{kg/m^3},
+\quad \nu=10^{-6}\ \mathrm{m^2/s}.
+\]
+
+<h3>Step 1: Bed shear stress</h3>
+
+<p>For a wide uniform channel:</p>
+
+\[
+\tau_0=\rho_wghS.
+\]
+
+\[
+=1000(9.81)(3)(10^{-4}).
+\]
+
+\[
+\boxed{\tau_0=2.943\ \mathrm{Pa}}
+\]
+
+<h3>Step 2: Shear velocity</h3>
+
+\[
+u_*=\sqrt{ghS}.
+\]
+
+\[
+\boxed{u_*=0.05425\ \mathrm{m/s}}
+\]
+
+<h3>Step 3: Shields parameter</h3>
+
+\[
+\theta=
+\frac{2.943}
+{1000(1.65)(9.81)(0.00065)}.
+\]
+
+\[
+\boxed{\theta\approx0.2797}
+\]
+
+<h3>Step 4: Grain shear Reynolds number</h3>
+
+\[
+Re_*=
+\frac{0.05425(0.00065)}
+{10^{-6}}.
+\]
+
+\[
+\boxed{Re_*\approx35.26}
+\]
+
+<h3>Step 5: Critical Shields parameter</h3>
+
+<p>The course example reads approximately
+0.035 from the Shields diagram.</p>
+
+\[
+\theta_{\mathrm{crit}}\approx0.035.
+\]
+
+<p>Therefore:</p>
+
+\[
+\theta_e=0.2797-0.035.
+\]
+
+\[
+\theta_e\approx0.2447.
+\]
+
+<p>The applied stress substantially exceeds
+the threshold of movement.</p>
+
+<h3>Step 6: Ribberink dimensionless transport</h3>
+
+\[
+\phi_b=
+10.4(0.2447)^{1.67}.
+\]
+
+\[
+\boxed{\phi_b\approx0.99}
+\]
+
+<h3>Step 7: Dimensional transport rate</h3>
+
+\[
+q_b=
+\phi_b
+\sqrt{(s-1)gd_{50}^3}.
+\]
+
+\[
+q_b=
+0.99
+\sqrt{
+1.65(9.81)(0.00065)^3
+}.
+\]
+
+\[
+\boxed{
+q_b\approx6.6\times10^{-5}\ \mathrm{m^2/s}
+}
+\]
+
+<h3>Step 8: MPM comparison</h3>
+
+<p>For comparison, retain the same threshold
+value in both formulas.</p>
+
+\[
+\phi_{\mathrm{MPM}}
+=
+8(0.2447)^{1.5}.
+\]
+
+\[
+\phi_{\mathrm{MPM}}\approx0.968.
+\]
+
+\[
+\boxed{
+q_{\mathrm{MPM}}
+\approx6.45\times10^{-5}\ \mathrm{m^2/s}
+}
+\]
+
+<p>The two models produce similar estimates
+for this particular hydraulic condition.</p>
+
+</div>
+
+<h2>8.15 Conversion to daily sediment transport</h2>
+
+<div class="worked-example">
+
+<p>Suppose the preceding bedload rate applies
+uniformly across a channel width of 20 m.</p>
+
+\[
+q_b=6.6\times10^{-5}\ \mathrm{m^2/s}.
+\]
+
+<p>Total solid-volume transport rate:</p>
+
+\[
+Q_b=bq_b.
+\]
+
+\[
+Q_b=20(6.6\times10^{-5}).
+\]
+
+\[
+\boxed{
+Q_b=1.32\times10^{-3}\ \mathrm{m^3/s}
+}
+\]
+
+<p>For constant conditions over one day:</p>
+
+\[
+V_s=Q_b(86400).
+\]
+
+\[
+\boxed{V_s=114.048\ \mathrm{m^3/day}}
+\]
+
+<p>Dry sediment mass transport:</p>
+
+\[
+M_s=\rho_pV_s.
+\]
+
+\[
+M_s=2650(114.048).
+\]
+
+\[
+\boxed{
+M_s\approx302.2\ \mathrm{tonnes/day}
+}
+\]
+
+<p>If this entire solid volume were deposited
+with bed porosity 0.4:</p>
+
+\[
+V_{\mathrm{bulk}}=
+\frac{114.048}{1-0.4}.
+\]
+
+\[
+\boxed{
+V_{\mathrm{bulk}}=190.08\ \mathrm{m^3}
+}
+\]
+
+<p>This deposition calculation is hypothetical.
+Actual deposition depends on the divergence
+of sediment transport and local sediment
+exchange processes.</p>
+
+</div>
+
+<h2>8.16 Sensitivity to bed shear stress</h2>
+
+<p>Consider the general transport model:</p>
+
+\[
+\phi_b=A_b(\theta-\theta_c)^m.
+\]
+
+<p>For conditions above the threshold,
+differentiate with respect to theta:</p>
+
+\[
+\boxed{
+\frac{d\phi_b}{d\theta}
+=
+A_bm(\theta-\theta_c)^{m-1}
+}
+\]
+
+<p>The relative sensitivity is:</p>
+
+\[
+\frac1{\phi_b}\frac{d\phi_b}{d\theta}
+=
+\frac{m}{\theta-\theta_c}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{d\phi_b}{\phi_b}
+\approx
+\frac{m\,d\theta}{\theta-\theta_c}
+}
+\]
+
+<p>Near the threshold, small uncertainties
+in applied stress can produce large
+relative uncertainties in predicted
+sediment transport.</p>
+
+<h2>8.17 Effect of doubling shear velocity</h2>
+
+<p>Because:</p>
+
+\[
+\theta=\frac{u_*^2}{(s-1)gd},
+\]
+
+<p>doubling shear velocity increases the
+Shields parameter by a factor of four.</p>
+
+\[
+u_{*,2}=2u_{*,1}
+\]
+
+\[
+\boxed{\theta_2=4\theta_1}
+\]
+
+<p>When the applied Shields parameter is
+much greater than its critical value:</p>
+
+\[
+q_b\propto\theta^m.
+\]
+
+<p>Therefore:</p>
+
+\[
+q_b\propto u_*^{2m}.
+\]
+
+<p>For MPM:</p>
+
+\[
+q_b\propto u_*^3.
+\]
+
+<p>For Ribberink:</p>
+
+\[
+q_b\propto u_*^{3.34}.
+\]
+
+<p>This explains why sediment transport
+can increase very rapidly during floods.</p>
+
+<h2>8.18 Sediment transport under oscillatory flow</h2>
+
+<p>In coastal environments, wave-induced
+bed shear stress can change direction
+during each wave cycle.</p>
+
+<p>Represent the signed Shields parameter
+as:</p>
+
+\[
+\theta(t)=
+\frac{\tau_b(t)}
+{\rho_w(s-1)gd_{50}}.
+\]
+
+<p>For a quasi-steady signed extension
+of the Ribberink relationship:</p>
+
+\[
+\boxed{
+\phi_b(t)=
+10.4
+\left[
+\max(|\theta(t)|-\theta_c,0)
+\right]^{1.67}
+\operatorname{sgn}(\theta(t))
+}
+\]
+
+<p>The sign indicates the instantaneous
+transport direction.</p>
+
+<p>The instantaneous dimensional rate is:</p>
+
+\[
+q_b(t)=
+\phi_b(t)
+\sqrt{(s-1)gd_{50}^3}.
+\]
+
+<h2>8.19 Wave-cycle-averaged bedload</h2>
+
+<p>For a periodic wave of period T:</p>
+
+\[
+\boxed{
+\overline q_b=
+\frac1T\int_0^Tq_b(t)\,dt
+}
+\]
+
+<p>Suppose the signed Shields parameter is
+perfectly sinusoidal:</p>
+
+\[
+\theta(t)=\theta_a\sin(\omega t).
+\]
+
+<p>For a symmetric quasi-steady transport
+relationship:</p>
+
+\[
+q_b(t+T/2)=-q_b(t).
+\]
+
+<p>Consequently:</p>
+
+\[
+\boxed{\overline q_b=0}
+\]
+
+<p>This does not mean no sediment moves.</p>
+
+<p>It means the idealised forward and backward
+transport volumes cancel over a complete cycle.</p>
+
+<p>Nonzero net transport may arise from:</p>
+
+<ul>
+<li>Mean currents.</li>
+<li>Wave velocity asymmetry.</li>
+<li>Wave acceleration asymmetry.</li>
+<li>Transport phase lag.</li>
+<li>Bed slope.</li>
+<li>Spatial variations in sediment transport.</li>
+</ul>
+
+<h2>8.20 Wave-current bed shear approximation</h2>
+
+<p>A simplified instantaneous signed
+quadratic stress model is:</p>
+
+\[
+\tau_b(t)=
+\frac12\rho_wf_w
+u_b(t)|u_b(t)|.
+\]
+
+<p>For an illustrative combined velocity:</p>
+
+\[
+u_b(t)=U_c+U_w\cos(\omega t).
+\]
+
+<p>Here Uc is the mean current velocity
+and Uw is the wave velocity amplitude.</p>
+
+<p>Even if the oscillatory velocity is
+symmetric, a nonzero mean current
+introduces asymmetry into the stress
+and transport calculations.</p>
+
+<p>This simplified model does not replace
+a calibrated wave-current boundary-layer
+model, which may account for separate
+current and wave friction and phase lag.</p>
+
+<h2>8.21 Transport capacity and sediment supply</h2>
+
+<p>Empirical bedload equations generally
+estimate the transport capacity of the
+flow under the specified bed conditions.</p>
+
+<p>The actual sediment transport rate can
+be limited by available sediment supply.</p>
+
+<p>For example, a river flowing over exposed
+bedrock may have a large theoretical
+transport capacity but little available
+mobile sediment.</p>
+
+<p>Therefore:</p>
+
+\[
+\text{Transport capacity}
+\neq
+\text{Actual sediment supply}
+\]
+
+<p>in general.</p>
+
+<h2>8.22 Graded sediment and hiding-exposure effects</h2>
+
+<p>Natural sediment beds contain particles
+with a range of diameters.</p>
+
+<p>Small particles can be sheltered
+between larger particles.</p>
+
+<p>Large particles can protrude into the
+flow and experience greater hydrodynamic
+forces.</p>
+
+<p>These mechanisms are called hiding
+and exposure effects.</p>
+
+<p>A single d50 value may be insufficient
+to predict transport of a broadly
+graded sediment mixture.</p>
+
+<h2>8.23 Bedforms and stress partitioning</h2>
+
+<p>Mobile sediment beds can develop:</p>
+
+<ul>
+<li>Ripples.</li>
+<li>Dunes.</li>
+<li>Plane beds.</li>
+<li>Antidunes.</li>
+</ul>
+
+<p>These bedforms modify the flow and
+hydraulic resistance.</p>
+
+<p>Total bed stress can be separated
+conceptually into:</p>
+
+\[
+\tau_0=
+\tau_{\mathrm{grain}}
++
+\tau_{\mathrm{form}}.
+\]
+
+<p>When a bedload formula is calibrated
+using grain stress, using the total
+stress instead can overestimate transport.</p>
+
+<h2>8.24 Interactive bedload transport calculator</h2>
+
+<div class="worked-example">
+
+<label>Water depth (m)</label>
+<input id="blH" type="number" value="3" step="0.1">
+
+<label>Channel slope</label>
+<input id="blS" type="number" value="0.0001" step="0.00001">
+
+<label>Median grain diameter (mm)</label>
+<input id="blD" type="number" value="0.65" step="0.05">
+
+<label>Particle density (kg/m³)</label>
+<input id="blRP" type="number" value="2650">
+
+<label>Critical Shields parameter</label>
+<input id="blTC" type="number" value="0.035" step="0.001">
+
+<label>Channel width (m)</label>
+<input id="blB" type="number" value="20">
+
+<label>Transport duration (hours)</label>
+<input id="blT" type="number" value="24">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const h=get('blH');
+const S=get('blS');
+const d=get('blD')/1000;
+const rp=get('blRP');
+const tc=get('blTC');
+const b=get('blB');
+const t=get('blT')*3600;
+const out=document.getElementById('blResult');
+
+if(!(h&gt;0 &amp;&amp; S&gt;=0 &amp;&amp; d&gt;0
+&amp;&amp; rp&gt;1000 &amp;&amp; tc&gt;=0
+&amp;&amp; b&gt;0 &amp;&amp; t&gt;=0)){
+out.textContent='Invalid physical parameters.';
+return;
+}
+
+const g=9.81;
+const rw=1000;
+const R=rp/rw-1;
+const tau=rw*g*h*S;
+const us=Math.sqrt(g*h*S);
+const theta=us*us/(R*g*d);
+const excess=Math.max(theta-tc,0);
+const scale=Math.sqrt(R*g*d**3);
+
+const phiMPM=8*excess**1.5;
+const phiRib=10.4*excess**1.67;
+
+const qMPM=phiMPM*scale;
+const qRib=phiRib*scale;
+
+out.textContent=[
+'Bed shear stress: '+tau.toFixed(6)+' Pa',
+'Shear velocity: '+us.toFixed(6)+' m/s',
+'Shields parameter: '+theta.toFixed(6),
+'Excess Shields parameter: '+excess.toFixed(6),
+'MPM dimensionless rate: '+phiMPM.toFixed(6),
+'Ribberink dimensionless rate: '+phiRib.toFixed(6),
+'MPM unit-width transport: '+qMPM.toExponential(6)+' m²/s',
+'Ribberink unit-width transport: '+qRib.toExponential(6)+' m²/s',
+'MPM total solid volume: '+(qMPM*b*t).toFixed(4)+' m³',
+'Ribberink total solid volume: '+(qRib*b*t).toFixed(4)+' m³',
+'MPM dry sediment mass: '+(qMPM*b*t*rp/1000).toFixed(4)+' tonnes',
+'Ribberink dry sediment mass: '+(qRib*b*t*rp/1000).toFixed(4)+' tonnes'
+].join('\n');
+
+const max=Math.max(qMPM,qRib,1e-30);
+
+document.getElementById('blMPM')
+.setAttribute('width',500*qMPM/max);
+
+document.getElementById('blRib')
+.setAttribute('width',500*qRib/max);
+">Calculate bedload transport</button>
+
+<pre id="blResult">Results appear here.</pre>
+
+<svg viewBox="0 0 700 180" width="100%">
+<g fill="currentColor" font-size="14">
+<text x="10" y="48">MPM</text>
+<text x="10" y="108">Ribberink</text>
+</g>
+
+<rect x="120" y="25" width="500" height="35"
+rx="5" fill="currentColor" opacity=".08"/>
+
+<rect x="120" y="85" width="500" height="35"
+rx="5" fill="currentColor" opacity=".08"/>
+
+<rect id="blMPM" x="120" y="25" width="0"
+height="35" rx="5" fill="#2563eb"/>
+
+<rect id="blRib" x="120" y="85" width="0"
+height="35" rx="5" fill="#0d9488"/>
+
+<text x="350" y="155" fill="currentColor"
+font-size="14" text-anchor="middle">
+Relative predicted transport rates
+</text>
+</svg>
+
+<p>Both formulas use the same user-selected
+critical Shields parameter. The hydraulic
+calculation assumes a wide uniform channel.</p>
+
+</div>
+
+<h2>8.25 Python: reusable bedload functions</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+
+def bedload_transport(
+    theta,
+    theta_critical,
+    diameter,
+    rho_p=2650,
+    rho_w=1000,
+    g=9.81,
+    model="ribberink"
+):
+
+    if min(diameter, rho_w, g) &lt;= 0:
+        raise ValueError("Invalid physical properties")
+
+    if rho_p &lt;= rho_w:
+        raise ValueError("Dense sediment required")
+
+    if theta_critical &lt; 0:
+        raise ValueError("Invalid threshold")
+
+    theta = np.asarray(theta, dtype=float)
+
+    if np.any(theta &lt; 0):
+        raise ValueError("Use nonnegative Shields stress")
+
+    excess = np.maximum(
+        theta-theta_critical,
+        0
+    )
+
+    if model == "mpm":
+
+        phi = 8*excess**1.5
+
+    elif model == "ribberink":
+
+        phi = 10.4*excess**1.67
+
+    else:
+
+        raise ValueError("Unknown bedload model")
+
+    R = rho_p/rho_w-1
+
+    scale = np.sqrt(
+        R*g*diameter**3
+    )
+
+    return phi*scale
+
+
+d = 0.00065
+h = 3.0
+S = 1e-4
+
+theta = h*S/(1.65*d)
+
+theta_c = 0.035
+
+for model in ["mpm", "ribberink"]:
+
+    qb = bedload_transport(
+        theta,
+        theta_c,
+        d,
+        model=model
+    )
+
+    print(model, qb, "m²/s")
+
+
+assert bedload_transport(
+    0.01,
+    0.035,
+    d
+) == 0
+
+assert bedload_transport(
+    0.035,
+    0.035,
+    d
+) == 0
+</code></pre>
+
+<h2>8.26 Python: bedload correlation comparison</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+theta = np.linspace(0, 0.6, 1000)
+
+theta_c = 0.035
+
+excess = np.maximum(
+    theta-theta_c,
+    0
+)
+
+phi_mpm = 8*excess**1.5
+phi_rib = 10.4*excess**1.67
+
+plt.plot(
+    theta,
+    phi_mpm,
+    label="Meyer-Peter-Müller"
+)
+
+plt.plot(
+    theta,
+    phi_rib,
+    label="Ribberink"
+)
+
+plt.axvline(
+    theta_c,
+    linestyle="--",
+    label="Critical Shields parameter"
+)
+
+plt.xlabel("Shields parameter")
+plt.ylabel("Dimensionless bedload transport")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>8.27 Python: oscillatory bedload transport</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+T = 8.0
+omega = 2*np.pi/T
+
+t = np.linspace(0, T, 2001)
+
+d = 0.00065
+
+rho_w = 1000
+rho_p = 2650
+
+g = 9.81
+R = rho_p/rho_w-1
+
+theta_c = 0.035
+
+scale = np.sqrt(R*g*d**3)
+
+
+def signed_ribberink(theta):
+
+    excess = np.maximum(
+        np.abs(theta)-theta_c,
+        0
+    )
+
+    return (
+        10.4*excess**1.67
+        *np.sign(theta)
+        *scale
+    )
+
+
+theta_wave = 0.20*np.cos(omega*t)
+
+theta_combined = (
+    0.04+0.20*np.cos(omega*t)
+)
+
+qb_wave = signed_ribberink(theta_wave)
+
+qb_combined = signed_ribberink(
+    theta_combined
+)
+
+mean_wave = np.trapezoid(
+    qb_wave, t
+)/T
+
+mean_combined = np.trapezoid(
+    qb_combined, t
+)/T
+
+print("Symmetric mean:", mean_wave)
+print("Biased mean:", mean_combined)
+
+assert abs(mean_wave) &lt; 1e-12
+
+plt.plot(
+    t,
+    qb_wave,
+    label="Symmetric oscillatory stress"
+)
+
+plt.plot(
+    t,
+    qb_combined,
+    label="Biased oscillatory stress"
+)
+
+plt.axhline(0, linestyle=":")
+
+plt.xlabel("Time (s)")
+plt.ylabel("Signed bedload rate (m²/s)")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<p>The imposed stress signals are illustrative.
+The model assumes instantaneous quasi-steady
+transport without phase lag.</p>
+
+<h2>8.28 Python: sediment transport during a flood</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+hours = np.linspace(0, 48, 2000)
+
+t = hours*3600
+
+h = (
+    1.0
+    +3.0*np.exp(
+        -(hours-24)**2/(2*5**2)
+    )
+)
+
+S = 1e-4
+d = 0.001
+R = 1.65
+
+g = 9.81
+
+theta = h*S/(R*d)
+
+theta_c = 0.035
+
+excess = np.maximum(
+    theta-theta_c,
+    0
+)
+
+qb = (
+    10.4*excess**1.67
+    *np.sqrt(R*g*d**3)
+)
+
+width = 30
+
+solid_volume = width*np.trapezoid(
+    qb, t
+)
+
+dry_mass = 2650*solid_volume
+
+print(
+    "Total transported solid volume:",
+    solid_volume,
+    "m³"
+)
+
+print(
+    "Total dry sediment mass:",
+    dry_mass/1000,
+    "tonnes"
+)
+
+plt.plot(hours, h)
+
+plt.xlabel("Time (hours)")
+plt.ylabel("Flow depth (m)")
+plt.title("Illustrative flood hydrograph")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(hours, qb)
+
+plt.xlabel("Time (hours)")
+plt.ylabel("Bedload transport (m²/s)")
+plt.title("Sediment transport during flood")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>The example assumes quasi-steady uniform
+hydraulics and constant channel slope.</p>
+
+<p>Real flood events can involve unsteady
+momentum effects, changing bed geometry
+and sediment supply limitations.</p>
+
+<h2>8.29 Verification and validation</h2>
+
+<p>When implementing sediment transport
+models in Python or CFD, verify that:</p>
+
+<ul>
+<li>Transport is zero below the selected threshold.</li>
+<li>Transport is nonnegative for positive steady stress.</li>
+<li>Signed transport reverses with stress direction.</li>
+<li>All dimensional quantities use consistent SI units.</li>
+<li>Predictions reproduce known worked examples.</li>
+<li>Numerical integration converges with time resolution.</li>
+</ul>
+
+<p>Validation requires comparison with
+experimental or field measurements.</p>
+
+<p>Agreement between two empirical formulas
+does not establish physical accuracy.</p>
+
+<h2>8.30 Engineering applications</h2>
+
+<p>Bedload calculations are used in:</p>
+
+<ul>
+<li>River channel stabilisation.</li>
+<li>Bridge foundation scour assessment.</li>
+<li>Reservoir sedimentation studies.</li>
+<li>Navigation channel maintenance.</li>
+<li>Coastal erosion assessment.</li>
+<li>Offshore pipeline exposure studies.</li>
+<li>Seabed evolution modelling.</li>
+</ul>
+
+<p>Bedload transport formulas alone cannot
+predict scour depth without additional
+hydraulic and morphological modelling.</p>
+
+<h2>8.31 Examination practice</h2>
+
+<details>
+<summary>Question 1: Derive the units of
+unit-width bedload transport rate.</summary>
+
+\[
+q_b=u_b\alpha_b\delta_b.
+\]
+
+\[
+[q_b]=(L/T)(1)(L).
+\]
+
+\[
+\boxed{[q_b]=L^2/T}
+\]
+
+</details>
+
+<details>
+<summary>Question 2: Calculate dimensionless
+MPM bedload transport for theta = 0.15
+and critical theta = 0.05.</summary>
+
+\[
+\theta_e=0.15-0.05=0.10.
+\]
+
+\[
+\phi_b=8(0.10)^{1.5}.
+\]
+
+\[
+\boxed{\phi_b=0.2530}
+\]
+
+</details>
+
+<details>
+<summary>Question 3: What happens when
+theta is below the critical Shields parameter?</summary>
+
+<p>The simple threshold-based bedload
+correlations predict zero transport.</p>
+
+<p>Real beds may still experience occasional
+particle motion due to turbulent fluctuations.</p>
+
+</details>
+
+<details>
+<summary>Question 4: Why can symmetric
+waves produce zero net bedload transport?</summary>
+
+<p>For a symmetric instantaneous transport
+model, the positive and negative half-cycle
+transport rates cancel when integrated
+over a complete wave period.</p>
+
+</details>
+
+<details>
+<summary>Question 5: Explain why bedload
+transport does not necessarily increase
+linearly with flow intensity.</summary>
+
+<p>Bedload correlations involve nonlinear
+powers of excess Shields stress.</p>
+
+<p>Furthermore, Shields stress depends
+quadratically on shear velocity.</p>
+
+</details>
+
+<details>
+<summary>Question 6: Why is porosity required
+when predicting bed elevation change?</summary>
+
+<p>Transport rates describe sediment solid
+volume, whereas bed elevation changes
+involve the total bulk volume containing
+both solids and voids.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+q_b=u_b\alpha_b\delta_b
+\]
+
+\[
+Q_b=bq_b
+\]
+
+\[
+\dot M_b=\rho_pQ_b
+\]
+
+\[
+\phi_b=
+\frac{q_b}{\sqrt{(s-1)gd_{50}^3}}
+\]
+
+\[
+\theta_e=\max(\theta-\theta_c,0)
+\]
+
+\[
+\phi_{\mathrm{MPM}}=8\theta_e^{1.5}
+\]
+
+\[
+\phi_{\mathrm{Rib}}=10.4\theta_e^{1.67}
+\]
+
+\[
+\overline q_b=
+\frac1T\int_0^Tq_b(t)\,dt
+\]
+
+</div>
+
+`);
