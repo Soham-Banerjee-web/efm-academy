@@ -5088,3 +5088,5732 @@ W=\frac{W_0R_0}{R_0+2\alpha z}
 </div>
 
 `);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Plumes",
+String.raw`
+
+<h2>Chapter 5 — Turbulent Buoyant Plumes</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Distinguish momentum-driven jets from buoyancy-driven plumes.</li>
+<li>Derive the Morton–Taylor–Turner integral equations.</li>
+<li>Obtain analytical pure-plume similarity solutions.</li>
+<li>Understand forced plumes and source conditions.</li>
+<li>Calculate plume dilution, velocity and temperature.</li>
+<li>Extend the equations to stratified environments.</li>
+<li>Implement a numerical plume solver.</li>
+</ul>
+</div>
+
+<h2>5.1 Physical origin of a plume</h2>
+
+<p>A plume is a continuous fluid discharge whose motion is influenced by buoyancy.</p>
+
+<p>A positively buoyant plume rises because its density is smaller than the surrounding fluid density. A negatively buoyant plume sinks.</p>
+
+<p>Unlike a pure jet, a buoyant plume continuously gains momentum through the action of gravity.</p>
+
+<svg viewBox="0 0 740 420" width="100%">
+<path d="M350 370
+Q340 270 260 160
+L170 25 H570
+L480 160
+Q400 270 390 370 Z"
+fill="#ea580c" fill-opacity=".15"
+stroke="#ea580c" stroke-width="2"/>
+<path d="M365 370 Q350 220 290 25
+H450 Q390 220 375 370 Z"
+fill="#ea580c" fill-opacity=".2"/>
+<rect x="320" y="370" width="100" height="20"
+fill="#64748b"/>
+<path d="M370 340 V55 M358 70 L370 55 L382 70"
+stroke="#ea580c" stroke-width="4" fill="none"/>
+<g stroke="#2563eb" stroke-width="3" fill="none">
+<path d="M130 100 L220 115 L205 102 M220 115 L202 124"/>
+<path d="M610 100 L520 115 L535 102 M520 115 L538 124"/>
+<path d="M210 245 L315 260 L300 247 M315 260 L297 270"/>
+<path d="M530 245 L425 260 L440 247 M425 260 L443 270"/>
+</g>
+<g fill="currentColor" font-size="15">
+<text x="300" y="405">Buoyancy source F₀</text>
+<text x="25" y="85">Ambient entrainment</text>
+<text x="485" y="50">Increasing volume flux</text>
+<text x="390" y="210">Rising flow</text>
+</g>
+</svg>
+
+<h2>5.2 Types of buoyant discharge</h2>
+
+<table>
+<tr><th>Type</th><th>Source characteristics</th></tr>
+<tr><td>Pure jet</td><td>Momentum flux without buoyancy flux.</td></tr>
+<tr><td>Pure plume</td><td>Ideal point source of buoyancy.</td></tr>
+<tr><td>Forced plume</td><td>Finite source momentum and aiding buoyancy.</td></tr>
+<tr><td>Lazy plume</td><td>Source momentum is small relative to its buoyancy and volume flux.</td></tr>
+<tr><td>Fountain</td><td>Initial momentum acts against buoyancy.</td></tr>
+</table>
+
+<h2>5.3 Modelling assumptions</h2>
+
+<ul>
+<li>Steady axisymmetric turbulent flow.</li>
+<li>Stationary unbounded ambient fluid.</li>
+<li>Small relative density differences.</li>
+<li>Top-hat mean velocity and buoyancy profiles.</li>
+<li>Constant entrainment coefficient.</li>
+<li>Negligible molecular diffusion at the integral scale.</li>
+<li>Negligible nonhydrostatic pressure and Reynolds stress corrections to the integral momentum flux.</li>
+</ul>
+
+<p>These assumptions produce a simplified bulk model rather than a complete solution of the Navier–Stokes equations.</p>
+
+<h2>5.4 Integral flux definitions</h2>
+
+<p>Let z be the vertical distance from the source, R the effective plume radius, W the characteristic vertical velocity and b the plume buoyancy relative to the local ambient fluid.</p>
+
+\[
+\boxed{Q=\pi R^2W}
+\]
+
+\[
+\boxed{M=\pi R^2W^2}
+\]
+
+\[
+\boxed{F=\pi R^2Wb=bQ}
+\]
+
+<table>
+<tr><th>Quantity</th><th>Meaning</th><th>SI unit</th></tr>
+<tr><td>Q</td><td>Volume flux</td><td>m³/s</td></tr>
+<tr><td>M</td><td>Kinematic momentum flux</td><td>m⁴/s²</td></tr>
+<tr><td>F</td><td>Buoyancy flux</td><td>m⁴/s³</td></tr>
+</table>
+
+<p>The primitive variables can be recovered from the fluxes:</p>
+
+\[
+\boxed{W=\frac MQ}
+\]
+
+\[
+\boxed{R=\frac Q{\sqrt{\pi M}}}
+\]
+
+\[
+\boxed{b=\frac FQ}
+\]
+
+<h2>5.5 Conservation of volume</h2>
+
+<div class="derivation">
+
+<p>The entrainment hypothesis is:</p>
+
+\[
+u_e=\alpha W
+\]
+
+<p>Consider a plume section of thickness dz.</p>
+
+<p>Ambient fluid enters through its lateral surface:</p>
+
+\[
+dQ=2\pi R\,dz\,u_e
+\]
+
+<p>Divide by dz:</p>
+
+\[
+\frac{dQ}{dz}=2\pi R\alpha W
+\]
+
+<p>From the momentum flux definition:</p>
+
+\[
+RW=\sqrt{\frac M\pi}
+\]
+
+<p>Substitute:</p>
+
+\[
+\boxed{
+\frac{dQ}{dz}=2\alpha\sqrt{\pi M}
+}
+\]
+
+</div>
+
+<h2>5.6 Conservation of momentum</h2>
+
+<div class="derivation">
+
+<p>The net upward buoyancy force acting on a plume section of thickness dz is:</p>
+
+\[
+dF_{\mathrm{force}}
+=\rho_0b\pi R^2dz
+\]
+
+<p>The rate of change of axial momentum flux is:</p>
+
+\[
+\rho_0dM
+=\rho_0b\pi R^2dz
+\]
+
+<p>Cancel reference density and divide by dz:</p>
+
+\[
+\frac{dM}{dz}=b\pi R^2
+\]
+
+<p>Using:</p>
+
+\[
+b=\frac FQ
+\]
+
+\[
+\pi R^2=\frac{Q^2}{M}
+\]
+
+<p>Substitute:</p>
+
+\[
+\frac{dM}{dz}
+=
+\frac FQ\frac{Q^2}{M}
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+\frac{dM}{dz}=\frac{FQ}{M}
+}
+\]
+
+</div>
+
+<p>Positive buoyancy increases upward momentum flux. This distinguishes the plume from a pure jet.</p>
+
+<h2>5.7 Conservation of buoyancy</h2>
+
+<p>In a uniform ambient fluid, entrained fluid has zero buoyancy relative to the ambient reference state.</p>
+
+<p>Entrainment increases the volume flux but does not introduce additional buoyancy.</p>
+
+<p>Without additional buoyancy sources or losses:</p>
+
+\[
+\boxed{\frac{dF}{dz}=0}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{F(z)=F_0}
+\]
+
+<p>The buoyancy flux remains constant even though the local plume buoyancy decreases through dilution.</p>
+
+<h2>5.8 Morton–Taylor–Turner equations</h2>
+
+<div class="theorem">
+
+\[
+\boxed{
+\frac{dQ}{dz}
+=2\alpha\sqrt{\pi M}
+}
+\]
+
+\[
+\boxed{
+\frac{dM}{dz}
+=\frac{FQ}{M}
+}
+\]
+
+\[
+\boxed{
+\frac{dF}{dz}=0
+}
+\]
+
+</div>
+
+<p>These three equations form the classical simplified integral model for a turbulent axisymmetric plume in a uniform ambient fluid.</p>
+
+<p>They require source conditions and an entrainment coefficient.</p>
+
+<div class="exam-tip">
+<p>Some conventions absorb pi into the flux definitions. This chapter retains the full circular cross-sectional area pi R squared, consistently with Chapter 4.</p>
+</div>
+
+<h2>5.9 Dimensional analysis of a pure plume</h2>
+
+<p>Consider an ideal point source supplying a constant buoyancy flux F0.</p>
+
+<p>Far from the source, assume the plume depends only on F0, z and the dimensionless entrainment coefficient.</p>
+
+<p>Suppose:</p>
+
+\[
+Q\propto F_0^az^b
+\]
+
+<p>Using dimensions:</p>
+
+\[
+L^3T^{-1}
+=
+(L^4T^{-3})^aL^b
+\]
+
+<p>Equating time exponents:</p>
+
+\[
+-1=-3a
+\]
+
+\[
+a=\frac13
+\]
+
+<p>Equating length exponents:</p>
+
+\[
+3=4a+b
+\]
+
+\[
+b=3-\frac43=\frac53
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{Q\propto F_0^{1/3}z^{5/3}}
+\]
+
+<p>Similarly:</p>
+
+\[
+M\propto F_0^az^b
+\]
+
+\[
+L^4T^{-2}
+=
+L^{4a+b}T^{-3a}
+\]
+
+<p>Thus:</p>
+
+\[
+a=\frac23,\qquad b=\frac43
+\]
+
+\[
+\boxed{M\propto F_0^{2/3}z^{4/3}}
+\]
+
+<h2>5.10 Exact pure-plume similarity coefficients</h2>
+
+<div class="derivation">
+
+<p>Introduce the similarity forms:</p>
+
+\[
+Q=C_QF_0^{1/3}z^{5/3}
+\]
+
+\[
+M=C_MF_0^{2/3}z^{4/3}
+\]
+
+<p>Differentiate the volume flux:</p>
+
+\[
+\frac{dQ}{dz}
+=
+\frac53C_QF_0^{1/3}z^{2/3}
+\]
+
+<p>The entrainment equation gives:</p>
+
+\[
+\frac53C_QF_0^{1/3}z^{2/3}
+=
+2\alpha\sqrt{\pi C_M}
+F_0^{1/3}z^{2/3}
+\]
+
+<p>Cancel common factors:</p>
+
+\[
+\frac53C_Q
+=
+2\alpha\sqrt{\pi C_M}
+\]
+
+<p>Therefore:</p>
+
+\[
+C_Q=\frac65\alpha\sqrt{\pi C_M}
+\]
+
+<p>Differentiate the momentum flux:</p>
+
+\[
+\frac{dM}{dz}
+=
+\frac43C_MF_0^{2/3}z^{1/3}
+\]
+
+<p>The momentum equation requires:</p>
+
+\[
+\frac43C_MF_0^{2/3}z^{1/3}
+=
+\frac{C_Q}{C_M}
+F_0^{2/3}z^{1/3}
+\]
+
+<p>Cancel common factors:</p>
+
+\[
+\frac43C_M=\frac{C_Q}{C_M}
+\]
+
+<p>Hence:</p>
+
+\[
+C_Q=\frac43C_M^2
+\]
+
+<p>Equate the two expressions for C_Q:</p>
+
+\[
+\frac43C_M^2
+=
+\frac65\alpha\sqrt{\pi C_M}
+\]
+
+<p>Divide by the square root of C_M:</p>
+
+\[
+C_M^{3/2}
+=
+\frac9{10}\alpha\sqrt\pi
+\]
+
+<p>Finally:</p>
+
+\[
+\boxed{
+C_M=
+\left(
+\frac9{10}\alpha\sqrt\pi
+\right)^{2/3}
+}
+\]
+
+\[
+\boxed{
+C_Q=\frac43C_M^2
+}
+\]
+
+<p>An equivalent expression is:</p>
+
+\[
+\boxed{
+C_Q=
+\frac65\alpha\sqrt\pi
+\left(
+\frac9{10}\alpha\sqrt\pi
+\right)^{1/3}
+}
+\]
+
+</div>
+
+<h2>5.11 Plume radius</h2>
+
+<p>Using the flux definitions:</p>
+
+\[
+R=\frac Q{\sqrt{\pi M}}
+\]
+
+<p>Substitute the similarity solutions:</p>
+
+\[
+R=
+\frac{
+C_QF_0^{1/3}z^{5/3}
+}{
+\sqrt{\pi C_M}
+F_0^{1/3}z^{2/3}
+}
+\]
+
+<p>Simplify:</p>
+
+\[
+R=\frac{C_Q}{\sqrt{\pi C_M}}z
+\]
+
+<p>Using the coefficient relationship:</p>
+
+\[
+C_Q=\frac65\alpha\sqrt{\pi C_M}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{R=\frac65\alpha z}
+\]
+
+<p>The ideal pure plume spreads linearly with distance.</p>
+
+<h2>5.12 Characteristic plume velocity</h2>
+
+\[
+W=\frac MQ
+\]
+
+<p>Substitute:</p>
+
+\[
+W=
+\frac{C_M}{C_Q}
+F_0^{1/3}z^{-1/3}
+\]
+
+\[
+\boxed{
+W=
+\frac{C_M}{C_Q}
+\left(\frac{F_0}{z}\right)^{1/3}
+}
+\]
+
+<p>Although momentum flux increases with height, volume flux increases more rapidly. Consequently, characteristic velocity decreases.</p>
+
+<h2>5.13 Plume buoyancy and temperature</h2>
+
+\[
+b=\frac{F_0}{Q}
+\]
+
+<p>Substitute the volume flux:</p>
+
+\[
+\boxed{
+b=
+\frac1{C_Q}
+F_0^{2/3}z^{-5/3}
+}
+\]
+
+<p>For a thermal plume in air:</p>
+
+\[
+b\approx g\frac{\Delta T}{T_0}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\Delta T=
+\frac{T_0}{gC_Q}
+F_0^{2/3}z^{-5/3}
+}
+\]
+
+<p>Temperature excess decreases rapidly because the plume entrains cooler ambient air.</p>
+
+<h2>5.14 Comparison between jets and plumes</h2>
+
+<table>
+<tr><th>Quantity</th><th>Pure round jet</th><th>Pure round plume</th></tr>
+<tr><td>Radius</td><td>\(R\propto z\)</td><td>\(R\propto z\)</td></tr>
+<tr><td>Velocity</td><td>\(W\propto z^{-1}\)</td><td>\(W\propto z^{-1/3}\)</td></tr>
+<tr><td>Volume flux</td><td>\(Q\propto z\)</td><td>\(Q\propto z^{5/3}\)</td></tr>
+<tr><td>Momentum flux</td><td>Constant</td><td>\(M\propto z^{4/3}\)</td></tr>
+<tr><td>Buoyancy flux</td><td>Zero</td><td>Constant</td></tr>
+</table>
+
+<p>Buoyancy continually supplies momentum to the plume, so plume velocity decreases more slowly than pure-jet velocity.</p>
+
+<h2>5.15 Local plume Richardson number</h2>
+
+<p>Define a local Richardson number based on plume radius:</p>
+
+\[
+Ri_R=\frac{bR}{W^2}
+\]
+
+<p>Substitute the integral definitions:</p>
+
+\[
+Ri_R=
+\frac{
+(F/Q)(Q/\sqrt{\pi M})
+}{
+M^2/Q^2
+}
+\]
+
+<p>Simplify:</p>
+
+\[
+\boxed{
+Ri_R=\frac{FQ^2}{\sqrt\pi M^{5/2}}
+}
+\]
+
+<p>For a pure plume:</p>
+
+\[
+Ri_R=
+\frac{C_Q^2}{\sqrt\pi C_M^{5/2}}
+\]
+
+<p>Using:</p>
+
+\[
+C_Q=\frac43C_M^2
+\]
+
+<p>We obtain:</p>
+
+\[
+Ri_R=
+\frac{16}{9\sqrt\pi}C_M^{3/2}
+\]
+
+<p>Substitute the coefficient relationship:</p>
+
+\[
+Ri_R=
+\frac{16}{9\sqrt\pi}
+\frac9{10}\alpha\sqrt\pi
+\]
+
+\[
+\boxed{Ri_R=\frac85\alpha}
+\]
+
+<p>The local Richardson number is constant throughout the ideal self-similar pure plume.</p>
+
+<h2>5.16 Forced plumes and transition length</h2>
+
+<p>A finite nozzle can supply both momentum and buoyancy.</p>
+
+<p>The characteristic momentum-buoyancy length scale is:</p>
+
+\[
+\boxed{
+L_M=\frac{M_0^{3/4}}{F_0^{1/2}}
+}
+\]
+
+<p>Dimensional verification:</p>
+
+\[
+[L_M]
+=
+\frac{
+(L^4T^{-2})^{3/4}
+}{
+(L^4T^{-3})^{1/2}
+}
+=L
+\]
+
+<p>For a momentum-dominated forced plume:</p>
+
+<ul>
+<li>Distances much smaller than L_M may exhibit jet-like behaviour.</li>
+<li>Distances much larger than L_M may approach pure-plume behaviour.</li>
+</ul>
+
+<p>The precise transition also depends on source volume flux, entrainment and the source Richardson number.</p>
+
+<h2>5.17 Worked example: Thermal plume</h2>
+
+<div class="worked-example">
+
+<p>A heater supplies 1000 W of convective heat to air.</p>
+
+\[
+T_0=293\ \mathrm K
+\]
+
+\[
+\rho_0=1.2\ \mathrm{kg/m^3}
+\]
+
+\[
+c_p=1005\ \mathrm{J/(kg\,K)}
+\]
+
+\[
+\alpha=0.1
+\]
+
+<p>Calculate plume properties 2 m above the ideal point source.</p>
+
+<h3>Step 1: Buoyancy flux</h3>
+
+\[
+F_0=\frac{gP}{\rho_0c_pT_0}
+\]
+
+\[
+F_0=
+\frac{9.81(1000)}
+{1.2(1005)(293)}
+\]
+
+\[
+F_0\approx0.02776\ \mathrm{m^4/s^3}
+\]
+
+<h3>Step 2: Similarity coefficients</h3>
+
+\[
+C_M=
+(0.09\sqrt\pi)^{2/3}
+\approx0.2935
+\]
+
+\[
+C_Q=\frac43C_M^2
+\approx0.1149
+\]
+
+<h3>Step 3: Volume flux</h3>
+
+\[
+Q=C_QF_0^{1/3}z^{5/3}
+\]
+
+\[
+\boxed{Q\approx0.1104\ \mathrm{m^3/s}}
+\]
+
+<h3>Step 4: Momentum flux</h3>
+
+\[
+M=C_MF_0^{2/3}z^{4/3}
+\]
+
+\[
+\boxed{M\approx0.0679\ \mathrm{m^4/s^2}}
+\]
+
+<h3>Step 5: Velocity</h3>
+
+\[
+W=\frac MQ
+\]
+
+\[
+\boxed{W\approx0.615\ \mathrm{m/s}}
+\]
+
+<h3>Step 6: Radius</h3>
+
+\[
+R=\frac65(0.1)(2)
+\]
+
+\[
+\boxed{R=0.24\ \mathrm m}
+\]
+
+<h3>Step 7: Temperature excess</h3>
+
+\[
+b=\frac{0.02776}{0.1104}
+\]
+
+\[
+b\approx0.2514\ \mathrm{m/s^2}
+\]
+
+\[
+\Delta T=\frac{293b}{9.81}
+\]
+
+\[
+\boxed{\Delta T\approx7.51\ \mathrm K}
+\]
+
+</div>
+
+<h2>5.18 Plumes in stratified environments</h2>
+
+<p>Suppose ambient buoyancy increases with elevation.</p>
+
+\[
+N^2=\frac{db_a}{dz}
+\]
+
+<p>Define the plume buoyancy relative to the local ambient fluid:</p>
+
+\[
+b=b_p-b_a(z)
+\]
+
+<p>For a stable ambient stratification, the plume encounters increasingly buoyant surroundings as it rises.</p>
+
+<p>The relative buoyancy flux is:</p>
+
+\[
+F=Q(b_p-b_a)
+\]
+
+<p>Absolute buoyancy conservation gives:</p>
+
+\[
+\frac d{dz}(Qb_p)
+=
+b_a\frac{dQ}{dz}
+\]
+
+<p>Differentiate the relative flux:</p>
+
+\[
+\frac{dF}{dz}
+=
+\frac d{dz}(Qb_p)
+-
+\frac d{dz}(Qb_a)
+\]
+
+<p>Apply the product rule:</p>
+
+\[
+\frac{dF}{dz}
+=
+b_a\frac{dQ}{dz}
+-
+b_a\frac{dQ}{dz}
+-
+Q\frac{db_a}{dz}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{dF}{dz}=-N^2Q
+}
+\]
+
+<h2>5.19 Stratified plume equations</h2>
+
+\[
+\boxed{
+\frac{dQ}{dz}=2\alpha\sqrt{\pi M}
+}
+\]
+
+\[
+\boxed{
+\frac{dM}{dz}=\frac{FQ}{M}
+}
+\]
+
+\[
+\boxed{
+\frac{dF}{dz}=-N^2Q
+}
+\]
+
+<p>In a stable stratification, F decreases with height.</p>
+
+<p>When F reaches zero, the plume is neutrally buoyant relative to its surroundings.</p>
+
+<p>However, it can continue rising because it still possesses momentum.</p>
+
+<p>Above the neutral buoyancy level, the relative buoyancy becomes negative and decelerates the rising plume.</p>
+
+<p>The maximum rise height is therefore not generally equal to the neutral buoyancy height.</p>
+
+<h2>5.20 Stratified plume height scale</h2>
+
+<p>For an ideal buoyancy source in a uniformly stratified ambient fluid, dimensional analysis gives:</p>
+
+\[
+\boxed{
+L_N=
+\left(\frac{F_0}{N^3}\right)^{1/4}
+}
+\]
+
+<p>Actual neutral buoyancy and maximum rise heights are model-dependent multiples of this scale.</p>
+
+<p>Stronger stratification decreases the characteristic rise height.</p>
+
+<h2>5.21 Interactive pure-plume laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Convective heat input (W)
+<input id="pl-P" type="number" value="1000">
+</label>
+
+<label>Reference temperature (K)
+<input id="pl-T" type="number" value="293">
+</label>
+
+<label>Entrainment coefficient
+<input id="pl-alpha" type="number" value="0.1" step="0.01">
+</label>
+
+<label>Height above source (m)
+<input id="pl-z" type="number" value="2">
+</label>
+
+<button onclick="
+var P=Number(document.getElementById('pl-P').value);
+var T=Number(document.getElementById('pl-T').value);
+var a=Number(document.getElementById('pl-alpha').value);
+var z=Number(document.getElementById('pl-z').value);
+var out=document.getElementById('pl-result');
+if(![P,T,a,z].every(Number.isFinite)||Math.min(P,T,a,z)&lt;=0){
+out.textContent='All inputs must be positive.';
+return;
+}
+var F=9.81*P/(1.2*1005*T);
+var CM=Math.pow(0.9*a*Math.sqrt(Math.PI),2/3);
+var CQ=4*CM*CM/3;
+var Q=CQ*Math.pow(F,1/3)*Math.pow(z,5/3);
+var M=CM*Math.pow(F,2/3)*Math.pow(z,4/3);
+var W=M/Q;
+var R=1.2*a*z;
+var b=F/Q;
+out.textContent=
+'Buoyancy flux = '+F.toFixed(6)+' m⁴/s³ | '+
+'Volume flux = '+Q.toFixed(5)+' m³/s | '+
+'Velocity = '+W.toFixed(4)+' m/s | '+
+'Radius = '+R.toFixed(4)+' m | '+
+'Temperature excess = '+(T*b/9.81).toFixed(3)+' K';
+">Calculate plume properties</button>
+
+<p id="pl-result">Enter the source conditions.</p>
+
+<p>Air density is fixed at 1.2 kg/m³ and specific heat capacity at 1005 J/(kg K).</p>
+
+</div>
+
+<h2>5.22 Python: Analytical pure plume</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+def pure_plume(z,F0,alpha=0.1):
+
+    z = np.asarray(z,dtype=float)
+
+    if not np.all(np.isfinite(z)):
+        raise ValueError("Nonfinite height")
+
+    if not np.isfinite(F0) or not np.isfinite(alpha):
+        raise ValueError("Nonfinite source parameters")
+
+    if F0 &lt;= 0 or alpha &lt;= 0:
+        raise ValueError("Positive F0 and alpha required")
+
+    if np.any(z &lt;= 0):
+        raise ValueError("Height must be positive")
+
+    CM = (
+        0.9*alpha*np.sqrt(np.pi)
+    )**(2/3)
+
+    CQ = 4*CM**2/3
+
+    Q = CQ*F0**(1/3)*z**(5/3)
+
+    M = CM*F0**(2/3)*z**(4/3)
+
+    W = M/Q
+
+    R = Q/np.sqrt(np.pi*M)
+
+    b = F0/Q
+
+    return Q,M,W,R,b
+
+
+z = np.linspace(0.2,10,500)
+
+F0 = 0.02776
+
+Q,M,W,R,b = pure_plume(
+    z,F0
+)
+
+plt.plot(z,Q)
+
+plt.xlabel("Height (m)")
+plt.ylabel("Volume flux (m³/s)")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(z,W)
+
+plt.xlabel("Height (m)")
+plt.ylabel("Velocity (m/s)")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(z,b*293/9.81)
+
+plt.xlabel("Height (m)")
+plt.ylabel("Temperature excess (K)")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>5.23 Python: Numerical forced and stratified plume</h2>
+
+<pre><code class="language-python">import numpy as np
+from scipy.integrate import solve_ivp
+
+def plume_rhs(z,y,alpha,N_squared):
+
+    Q,M,F = y
+
+    # Guard against invalid trial states.
+    M_safe = max(M,1e-15)
+
+    dQ = 2*alpha*np.sqrt(
+        np.pi*M_safe
+    )
+
+    dM = F*Q/M_safe
+
+    dF = -N_squared*Q
+
+    return [dQ,dM,dF]
+
+
+def neutral_buoyancy(z,y,*args):
+
+    return y[2]
+
+
+neutral_buoyancy.terminal = True
+
+neutral_buoyancy.direction = -1
+
+R0 = 0.05
+W0 = 1.0
+b0 = 0.2
+
+Q0 = np.pi*R0**2*W0
+
+M0 = Q0*W0
+
+F0 = b0*Q0
+
+solution = solve_ivp(
+    plume_rhs,
+    (0,30),
+    [Q0,M0,F0],
+    args=(0.1,0.02**2),
+    events=neutral_buoyancy,
+    rtol=1e-8,
+    atol=1e-10,
+    max_step=0.05
+)
+
+if not solution.success:
+    raise RuntimeError(solution.message)
+
+if solution.t_events[0].size:
+
+    print(
+        "Neutral buoyancy height:",
+        solution.t_events[0][0]
+    )
+
+else:
+
+    print("No neutral level in domain")
+</code></pre>
+
+<p>The integration stops at neutral buoyancy. Predicting maximum rise height requires extending the model into the negatively buoyant region and handling the breakdown as momentum flux approaches zero.</p>
+
+<h2>5.24 Verification of the pure-plume solution</h2>
+
+<pre><code class="language-python">z = np.linspace(1,10,1000)
+
+F0 = 0.03
+alpha = 0.1
+
+Q,M,W,R,b = pure_plume(
+    z,F0,alpha
+)
+
+assert np.allclose(
+    R,
+    1.2*alpha*z
+)
+
+assert np.allclose(
+    b*Q,
+    F0
+)
+
+assert np.allclose(
+    np.pi*R**2*W,
+    Q
+)
+
+assert np.allclose(
+    np.pi*R**2*W**2,
+    M
+)
+
+Ri = b*R/W**2
+
+assert np.allclose(
+    Ri,
+    1.6*alpha
+)
+
+dQ = (5/3)*Q/z
+
+dM = (4/3)*M/z
+
+assert np.allclose(
+    dQ,
+    2*alpha*np.sqrt(np.pi*M)
+)
+
+assert np.allclose(
+    dM,
+    F0*Q/M
+)
+
+print("Pure plume identities verified.")
+</code></pre>
+
+<h2>5.25 Examination questions</h2>
+
+<h3>Question 1</h3>
+<p>Why is buoyancy flux constant in a pure plume in uniform surroundings?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Ambient fluid has zero relative buoyancy. Entrainment dilutes the plume but adds no net buoyancy. In the absence of additional sources or losses, the transported buoyancy flux is conserved.</p>
+</details>
+
+<h3>Question 2</h3>
+<p>What happens to plume volume flux when height above an ideal point source doubles?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+\frac{Q(2z)}{Q(z)}=2^{5/3}
+\]
+
+\[
+\boxed{\frac{Q(2z)}{Q(z)}\approx3.175}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+<p>Calculate the effective pure-plume radius at 5 m for alpha equal to 0.1.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+R=\frac65(0.1)(5)
+\]
+
+\[
+\boxed{R=0.6\ \mathrm m}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+<p>Explain why plume velocity decreases even though momentum flux increases.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+W=M/Q
+\]
+
+<p>Momentum flux grows as z to the power four thirds, whereas volume flux grows as z to the power five thirds. Their ratio therefore decreases as z to the power minus one third.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+Q'=2\alpha\sqrt{\pi M}
+\]
+
+\[
+M'=FQ/M
+\]
+
+\[
+F'=0
+\]
+
+\[
+Q=C_QF_0^{1/3}z^{5/3}
+\]
+
+\[
+M=C_MF_0^{2/3}z^{4/3}
+\]
+
+\[
+R=\frac65\alpha z
+\]
+
+\[
+W\propto z^{-1/3}
+\]
+
+\[
+b\propto z^{-5/3}
+\]
+
+\[
+F'=-N^2Q
+\quad\text{in a stratified ambient}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Thermals",
+String.raw`
+
+<h2>Chapter 6 — Turbulent Thermals and Finite Buoyancy Releases</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Distinguish thermals from steady turbulent plumes.</li>
+<li>Understand integral buoyancy conservation.</li>
+<li>Derive a simplified thermal propagation model.</li>
+<li>Understand added mass and entrainment.</li>
+<li>Derive thermal similarity laws.</li>
+<li>Investigate the effects of ambient stratification.</li>
+<li>Implement analytical and numerical thermal models.</li>
+</ul>
+</div>
+
+<h2>6.1 What is a thermal?</h2>
+
+<p>A thermal is a finite region of buoyant fluid released into an ambient environment.</p>
+
+<p>Unlike a steady plume, a thermal does not require a continuously operating source.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>A finite release of warm air.</li>
+<li>A buoyant cloud rising through the atmosphere.</li>
+<li>A finite discharge of dense saline water.</li>
+<li>A buoyant fluid released during a laboratory experiment.</li>
+</ul>
+
+<p>As the thermal propagates, it entrains ambient fluid, increases in volume and changes its characteristic velocity.</p>
+
+<h2>6.2 Physical structure</h2>
+
+<svg viewBox="0 0 740 430" width="100%">
+<g fill="#ea580c" fill-opacity=".15"
+stroke="#ea580c" stroke-width="2">
+<ellipse cx="130" cy="350" rx="35" ry="28"/>
+<ellipse cx="355" cy="240" rx="65" ry="52"/>
+<ellipse cx="590" cy="110" rx="100" ry="80"/>
+</g>
+
+<g fill="none" stroke="#ea580c" stroke-width="2">
+<path d="M320 245 Q290 205 340 200 Q380 200 365 235"/>
+<path d="M390 245 Q420 205 370 200"/>
+<path d="M530 115 Q480 50 565 50 Q610 50 590 100"/>
+<path d="M650 115 Q700 50 615 50 Q570 50 590 100"/>
+</g>
+
+<g stroke="#2563eb" stroke-width="3" fill="none">
+<path d="M270 240 H290 M280 230 L290 240 L280 250"/>
+<path d="M440 240 H420 M430 230 L420 240 L430 250"/>
+<path d="M455 110 H490 M480 100 L490 110 L480 120"/>
+<path d="M725 110 H690 M700 100 L690 110 L700 120"/>
+</g>
+
+<g fill="currentColor" font-size="15">
+<text x="75" y="400">Initial release</text>
+<text x="290" y="315">Growing thermal</text>
+<text x="520" y="215">Diluted thermal</text>
+<text x="520" y="15">Later time</text>
+</g>
+
+<path d="M175 330 L275 275 M260 275 L275 275 L270 290"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+<path d="M425 210 L490 155 M475 158 L490 155 L485 170"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+</svg>
+
+<p>The internal circulation is often approximately vortex-ring-like. The diagram is schematic rather than a resolved turbulent velocity field.</p>
+
+<h2>6.3 Jets, plumes, puffs and thermals</h2>
+
+<table>
+<tr><th>Flow</th><th>Release</th><th>Principal driving quantity</th></tr>
+<tr><td>Jet</td><td>Continuous</td><td>Momentum flux</td></tr>
+<tr><td>Plume</td><td>Continuous</td><td>Buoyancy flux</td></tr>
+<tr><td>Puff</td><td>Finite</td><td>Initial impulse</td></tr>
+<tr><td>Thermal</td><td>Finite</td><td>Total buoyancy</td></tr>
+</table>
+
+<h2>6.4 Total buoyancy</h2>
+
+<p>For a finite buoyant volume, define the integrated buoyancy:</p>
+
+\[
+\boxed{
+B=\int_V b\,dV
+}
+\]
+
+<p>For a uniform top-hat buoyancy distribution:</p>
+
+\[
+\boxed{B=bV}
+\]
+
+<p>Its dimensions are:</p>
+
+\[
+[B]=(LT^{-2})(L^3)
+\]
+
+\[
+\boxed{[B]=L^4T^{-2}}
+\]
+
+<p>Therefore:</p>
+
+\[
+[B]=\mathrm{m^4/s^2}
+\]
+
+<p>Compare this with steady-plume buoyancy flux:</p>
+
+\[
+[F]=\mathrm{m^4/s^3}
+\]
+
+<div class="warning">
+<p>Total buoyancy B and buoyancy flux F are not interchangeable. A thermal is characterised by a finite integrated buoyancy, whereas a steady plume is supplied by a buoyancy flux.</p>
+</div>
+
+<h2>6.5 Conservation of total buoyancy</h2>
+
+<p>Assume a uniform ambient fluid with zero reference buoyancy.</p>
+
+<p>Ambient fluid entrained into the thermal adds volume but no net buoyancy.</p>
+
+<p>In the absence of additional sources or losses:</p>
+
+\[
+\boxed{\frac{dB}{dt}=0}
+\]
+
+\[
+B=B_0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{b=\frac{B_0}{V}}
+\]
+
+<p>As volume increases, the characteristic buoyancy decreases.</p>
+
+<h2>6.6 Geometrical approximation</h2>
+
+<p>Approximate the thermal as a sphere of effective radius R.</p>
+
+\[
+\boxed{V=\frac43\pi R^3}
+\]
+
+<p>More generally, a self-similar thermal can be represented using a shape coefficient:</p>
+
+\[
+V=C_VR^3
+\]
+
+<p>For a sphere:</p>
+
+\[
+C_V=\frac43\pi
+\]
+
+<p>The spherical model is a convenient approximation. Actual turbulent thermals need not be perfectly spherical.</p>
+
+<h2>6.7 Thermal entrainment</h2>
+
+<p>Let W be the vertical propagation velocity of the thermal centroid:</p>
+
+\[
+W=\frac{dz}{dt}
+\]
+
+<p>Assume a simple effective entrainment velocity:</p>
+
+\[
+u_e=\alpha_TW
+\]
+
+<p>Here alpha-T is a thermal entrainment parameter, not the thermal expansion coefficient used in earlier chapters.</p>
+
+<p>For the spherical model:</p>
+
+\[
+\frac{dV}{dt}=4\pi R^2u_e
+\]
+
+<p>Differentiate the spherical volume:</p>
+
+\[
+\frac{dV}{dt}
+=
+4\pi R^2\frac{dR}{dt}
+\]
+
+<p>Equate the expressions:</p>
+
+\[
+4\pi R^2\frac{dR}{dt}
+=
+4\pi R^2\alpha_TW
+\]
+
+<p>Cancel the common factor:</p>
+
+\[
+\boxed{
+\frac{dR}{dt}=\alpha_TW
+}
+\]
+
+<p>Since W is the rate of change of height:</p>
+
+\[
+\frac{dR}{dt}
+=
+\alpha_T\frac{dz}{dt}
+\]
+
+<p>Apply the chain rule:</p>
+
+\[
+\boxed{
+\frac{dR}{dz}=\alpha_T
+}
+\]
+
+<p>Integrate from the initial position:</p>
+
+\[
+\boxed{
+R=R_0+\alpha_T(z-z_0)
+}
+\]
+
+<p>The model predicts linear spreading with travel distance.</p>
+
+<h2>6.8 Momentum and added mass</h2>
+
+<p>The surrounding fluid must also be accelerated as the thermal moves.</p>
+
+<p>Represent this effect through an effective added-mass coefficient:</p>
+
+\[
+m_{\mathrm{eff}}
+=
+\rho_0(1+C_A)V
+\]
+
+<p>For an ideal rigid sphere in unbounded potential flow, the added-mass coefficient is one half. A turbulent thermal is not a rigid sphere, so its effective coefficient must be treated as a modelling parameter.</p>
+
+<p>Define the modelled kinematic impulse:</p>
+
+\[
+\boxed{
+I=(1+C_A)VW
+}
+\]
+
+<p>The total upward buoyancy force is:</p>
+
+\[
+F_b=\rho_0B
+\]
+
+<p>Neglecting separate drag and other external forces:</p>
+
+\[
+\frac{d}{dt}
+[\rho_0(1+C_A)VW]
+=
+\rho_0B
+\]
+
+<p>Cancel reference density:</p>
+
+\[
+\boxed{
+\frac{dI}{dt}=B
+}
+\]
+
+<p>This is a simplified impulse model. Entrainment and ambient-fluid inertia are represented through the changing volume and effective added mass.</p>
+
+<h2>6.9 Impulse conservation solution</h2>
+
+<p>In a uniform ambient:</p>
+
+\[
+B=B_0
+\]
+
+<p>Integrate:</p>
+
+\[
+\int_{I_0}^{I}dI
+=
+B_0\int_0^t dt
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{I=I_0+B_0t}
+\]
+
+<p>If the thermal starts from rest:</p>
+
+\[
+I_0=0
+\]
+
+\[
+\boxed{I=B_0t}
+\]
+
+<p>Using the impulse definition:</p>
+
+\[
+W=\frac{B_0t}{(1+C_A)V}
+\]
+
+<h2>6.10 Exact spherical bulk-model solution</h2>
+
+<div class="derivation">
+
+<p>Let:</p>
+
+\[
+s=z-z_0
+\]
+
+<p>The radius is:</p>
+
+\[
+R=R_0+\alpha_Ts
+\]
+
+<p>The volume is:</p>
+
+\[
+V=C_V(R_0+\alpha_Ts)^3
+\]
+
+<p>For a thermal initially at rest:</p>
+
+\[
+(1+C_A)C_V
+(R_0+\alpha_Ts)^3
+\frac{ds}{dt}
+=
+B_0t
+\]
+
+<p>Separate variables:</p>
+
+\[
+(R_0+\alpha_Ts)^3ds
+=
+\frac{B_0t}{(1+C_A)C_V}dt
+\]
+
+<p>Integrate from the initial condition:</p>
+
+\[
+\frac{
+(R_0+\alpha_Ts)^4-R_0^4
+}{4\alpha_T}
+=
+\frac{B_0t^2}{2(1+C_A)C_V}
+\]
+
+<p>Rearrange:</p>
+
+\[
+\boxed{
+R^4=
+R_0^4+
+\frac{2\alpha_TB_0t^2}
+{(1+C_A)C_V}
+}
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+R(t)=
+\left[
+R_0^4+
+\frac{2\alpha_TB_0t^2}
+{(1+C_A)C_V}
+\right]^{1/4}
+}
+\]
+
+<p>Recover the centroid position:</p>
+
+\[
+\boxed{
+z(t)=z_0+\frac{R(t)-R_0}{\alpha_T}
+}
+\]
+
+<p>And the propagation velocity:</p>
+
+\[
+\boxed{
+W(t)=
+\frac{B_0t}
+{(1+C_A)C_VR(t)^3}
+}
+\]
+
+</div>
+
+<h2>6.11 Nonzero initial momentum</h2>
+
+<p>If the initial impulse is nonzero:</p>
+
+\[
+I=I_0+B_0t
+\]
+
+<p>The same integration gives:</p>
+
+\[
+\boxed{
+R^4=
+R_0^4+
+\frac{4\alpha_T}
+{(1+C_A)C_V}
+\left(
+I_0t+\frac12B_0t^2
+\right)
+}
+\]
+
+<p>This solution assumes upward propagation with aiding buoyancy and positive entrainment.</p>
+
+<h2>6.12 Thermal similarity laws</h2>
+
+<p>At sufficiently late times, the initial radius becomes negligible:</p>
+
+\[
+R_0^4\ll
+\frac{2\alpha_TB_0t^2}
+{(1+C_A)C_V}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+R\propto B_0^{1/4}t^{1/2}
+}
+\]
+
+<p>Since travel distance is proportional to radius:</p>
+
+\[
+\boxed{
+z-z_0\propto B_0^{1/4}t^{1/2}
+}
+\]
+
+<p>Differentiate with respect to time:</p>
+
+\[
+\boxed{
+W\propto B_0^{1/4}t^{-1/2}
+}
+\]
+
+<p>The thermal volume scales as:</p>
+
+\[
+\boxed{
+V\propto B_0^{3/4}t^{3/2}
+}
+\]
+
+<p>Since total buoyancy is constant:</p>
+
+\[
+b=\frac{B_0}{V}
+\]
+
+\[
+\boxed{
+b\propto B_0^{1/4}t^{-3/2}
+}
+\]
+
+<h2>6.13 Dimensional derivation of thermal propagation</h2>
+
+<p>Assume the characteristic travel distance depends only on total buoyancy B0 and time t, apart from dimensionless coefficients.</p>
+
+\[
+z\propto B_0^at^b
+\]
+
+<p>Dimensions:</p>
+
+\[
+L=(L^4T^{-2})^aT^b
+\]
+
+<p>Equating length exponents:</p>
+
+\[
+1=4a
+\]
+
+\[
+a=\frac14
+\]
+
+<p>Equating time exponents:</p>
+
+\[
+0=-2a+b
+\]
+
+\[
+b=\frac12
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+z\propto B_0^{1/4}t^{1/2}
+}
+\]
+
+<p>This agrees with the late-time integral-model solution.</p>
+
+<h2>6.14 Comparison with a momentum-driven puff</h2>
+
+<p>For a non-buoyant puff:</p>
+
+\[
+B=0
+\]
+
+<p>Hence:</p>
+
+\[
+I=I_0
+\]
+
+<p>With linear spreading and negligible initial radius:</p>
+
+\[
+V\propto z^3
+\]
+
+<p>Therefore:</p>
+
+\[
+z^3\frac{dz}{dt}
+\propto I_0
+\]
+
+<p>Integrating:</p>
+
+\[
+z^4\propto I_0t
+\]
+
+\[
+\boxed{
+z\propto I_0^{1/4}t^{1/4}
+}
+\]
+
+<p>Its propagation velocity scales as:</p>
+
+\[
+\boxed{W\propto t^{-3/4}}
+\]
+
+<table>
+<tr><th>Quantity</th><th>Thermal</th><th>Puff</th></tr>
+<tr><td>Travel distance</td><td>\(t^{1/2}\)</td><td>\(t^{1/4}\)</td></tr>
+<tr><td>Velocity</td><td>\(t^{-1/2}\)</td><td>\(t^{-3/4}\)</td></tr>
+<tr><td>Impulse</td><td>Increases with time</td><td>Constant</td></tr>
+</table>
+
+<h2>6.15 Worked example: Finite buoyancy release</h2>
+
+<div class="worked-example">
+
+<p>Consider an initially stationary spherical thermal with:</p>
+
+\[
+R_0=0.1\ \mathrm m
+\]
+
+\[
+b_0=0.2\ \mathrm{m/s^2}
+\]
+
+\[
+\alpha_T=0.2
+\]
+
+\[
+C_A=0.5
+\]
+
+<p>Calculate its radius and displacement after 10 seconds.</p>
+
+<h3>Step 1: Initial volume</h3>
+
+\[
+V_0=\frac43\pi(0.1)^3
+\]
+
+\[
+V_0=0.00418879\ \mathrm{m^3}
+\]
+
+<h3>Step 2: Total buoyancy</h3>
+
+\[
+B_0=b_0V_0
+\]
+
+\[
+B_0=0.00083776\ \mathrm{m^4/s^2}
+\]
+
+<h3>Step 3: Radius</h3>
+
+\[
+R^4=
+0.1^4+
+\frac{
+2(0.2)(0.00083776)(10)^2
+}{
+1.5(4\pi/3)
+}
+\]
+
+\[
+R^4\approx0.0054333
+\]
+
+\[
+\boxed{R\approx0.2715\ \mathrm m}
+\]
+
+<h3>Step 4: Travel distance</h3>
+
+\[
+s=\frac{R-R_0}{\alpha_T}
+\]
+
+\[
+s=\frac{0.2715-0.1}{0.2}
+\]
+
+\[
+\boxed{s\approx0.8575\ \mathrm m}
+\]
+
+<h3>Step 5: Propagation velocity</h3>
+
+\[
+W=
+\frac{B_0t}
+{(1+C_A)C_VR^3}
+\]
+
+\[
+\boxed{W\approx0.0666\ \mathrm{m/s}}
+\]
+
+<h3>Step 6: Remaining buoyancy</h3>
+
+\[
+b=\frac{B_0}{C_VR^3}
+\]
+
+\[
+\boxed{b\approx0.0100\ \mathrm{m/s^2}}
+\]
+
+<p>The thermal has become considerably larger and less buoyant through entrainment.</p>
+
+</div>
+
+<h2>6.16 Thermal in a stratified ambient</h2>
+
+<p>Let the ambient buoyancy vary with height:</p>
+
+\[
+\frac{db_a}{dz}=N^2
+\]
+
+<p>Define relative integrated buoyancy:</p>
+
+\[
+B=V(b_T-b_a)
+\]
+
+<p>For a small thermal relative to the ambient stratification length scale, entrained fluid has approximately the local ambient buoyancy.</p>
+
+<p>Absolute buoyancy conservation gives:</p>
+
+\[
+\frac d{dt}(Vb_T)
+=
+b_a\frac{dV}{dt}
+\]
+
+<p>Differentiate the relative integrated buoyancy:</p>
+
+\[
+\frac{dB}{dt}
+=
+\frac d{dt}(Vb_T)
+-
+\frac d{dt}(Vb_a)
+\]
+
+<p>Apply the product rule:</p>
+
+\[
+\frac{dB}{dt}
+=
+-V\frac{db_a}{dz}\frac{dz}{dt}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{dB}{dt}=-N^2VW
+}
+\]
+
+<p>In a stable stratification, the thermal loses relative buoyancy as it rises.</p>
+
+<h2>6.17 Coupled stratified thermal model</h2>
+
+\[
+\boxed{
+\frac{dz}{dt}=W
+}
+\]
+
+\[
+\boxed{
+\frac{dR}{dt}=\alpha_TW
+}
+\]
+
+\[
+\boxed{
+\frac{dI}{dt}=B
+}
+\]
+
+\[
+\boxed{
+\frac{dB}{dt}=-N^2VW
+}
+\]
+
+<p>Where:</p>
+
+\[
+V=C_VR^3
+\]
+
+\[
+W=\frac I{(1+C_A)V}
+\]
+
+<p>These equations describe the upward propagation phase.</p>
+
+<p>After the thermal reverses direction, the entrainment law must be modified because entrainment should not automatically become negative when velocity becomes negative.</p>
+
+<h2>6.18 Characteristic stratification length</h2>
+
+<p>For an ideal finite buoyancy release in a uniformly stratified environment:</p>
+
+\[
+[B_0]=L^4T^{-2}
+\]
+
+\[
+[N]=T^{-1}
+\]
+
+<p>The characteristic length is:</p>
+
+\[
+\boxed{
+L_B=
+\left(\frac{B_0}{N^2}\right)^{1/4}
+}
+\]
+
+<p>Compare this with the continuous-plume scale:</p>
+
+\[
+L_N=
+\left(\frac{F_0}{N^3}\right)^{1/4}
+\]
+
+<p>The two expressions differ because finite buoyancy and buoyancy flux have different dimensions.</p>
+
+<h2>6.19 Interactive thermal laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Initial radius (m)
+<input id="th-R" type="number" value="0.1">
+</label>
+
+<label>Initial buoyancy (m/s²)
+<input id="th-b" type="number" value="0.2">
+</label>
+
+<label>Entrainment parameter
+<input id="th-a" type="number" value="0.2" step="0.01">
+</label>
+
+<label>Added-mass coefficient
+<input id="th-ca" type="number" value="0.5">
+</label>
+
+<label>Elapsed time (s)
+<input id="th-t" type="number" value="10">
+</label>
+
+<button onclick="
+var R0=Number(document.getElementById('th-R').value);
+var b0=Number(document.getElementById('th-b').value);
+var a=Number(document.getElementById('th-a').value);
+var ca=Number(document.getElementById('th-ca').value);
+var t=Number(document.getElementById('th-t').value);
+var out=document.getElementById('th-result');
+if(![R0,b0,a,ca,t].every(Number.isFinite)||Math.min(R0,b0,a)&lt;=0||Math.min(ca,t)&lt;0){
+out.textContent='Invalid parameters.';
+return;
+}
+var C=4*Math.PI/3;
+var B=b0*C*R0**3;
+var R=Math.pow(R0**4+2*a*B*t*t/((1+ca)*C),0.25);
+var z=(R-R0)/a;
+var V=C*R**3;
+var W=B*t/((1+ca)*V);
+out.textContent=
+'Radius = '+R.toFixed(5)+' m | '+
+'Displacement = '+z.toFixed(5)+' m | '+
+'Velocity = '+W.toFixed(5)+' m/s | '+
+'Remaining buoyancy = '+(B/V).toFixed(6)+' m/s² | '+
+'Volume ratio = '+(V/(C*R0**3)).toFixed(3);
+var path='';
+for(var i=0;i&lt;=200;i++){
+var ti=t*i/200;
+var ri=Math.pow(R0**4+2*a*B*ti*ti/((1+ca)*C),0.25);
+var zi=(ri-R0)/a;
+path+=(i===0?'M':' L')+(50+600*i/200)+' '+(260-210*zi/Math.max(z,1e-12));
+}
+document.getElementById('th-curve').setAttribute('d',path);
+document.getElementById('th-time-label').textContent=t.toFixed(1)+' s';
+document.getElementById('th-height-label').textContent=z.toFixed(2)+' m';
+">Calculate thermal propagation</button>
+
+<p id="th-result">Enter the initial thermal conditions.</p>
+
+<svg viewBox="0 0 720 310" width="100%">
+<path d="M50 35 V260 H650"
+stroke="currentColor" fill="none"/>
+<path id="th-curve" d=""
+stroke="#ea580c" stroke-width="3" fill="none"/>
+<g fill="currentColor" font-size="13">
+<text x="50" y="20">Vertical displacement</text>
+<text id="th-height-label" x="5" y="50"></text>
+<text x="35" y="280">0</text>
+<text id="th-time-label" x="620" y="280"></text>
+<text x="320" y="300">Time</text>
+</g>
+</svg>
+
+</div>
+
+<h2>6.20 Python: Analytical thermal model</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+def thermal(t,R0,b0,alpha=0.2,CA=0.5):
+
+    t = np.asarray(t,dtype=float)
+
+    if not np.all(np.isfinite(t)):
+        raise ValueError("Invalid time")
+
+    if not all(
+        np.isfinite(v)
+        for v in (R0,b0,alpha,CA)
+    ):
+        raise ValueError("Invalid parameters")
+
+    if min(R0,b0,alpha) &lt;= 0:
+        raise ValueError("Positive parameters required")
+
+    if CA &lt; 0 or np.any(t &lt; 0):
+        raise ValueError("Invalid time or added mass")
+
+    CV = 4*np.pi/3
+
+    V0 = CV*R0**3
+
+    B0 = b0*V0
+
+    R = (
+        R0**4
+        +2*alpha*B0*t**2
+        /((1+CA)*CV)
+    )**0.25
+
+    z = (R-R0)/alpha
+
+    V = CV*R**3
+
+    W = B0*t/((1+CA)*V)
+
+    b = B0/V
+
+    return z,R,W,b,V
+
+
+t = np.linspace(0,100,1000)
+
+z,R,W,b,V = thermal(
+    t,
+    R0=0.1,
+    b0=0.2
+)
+
+plt.plot(t,z)
+
+plt.xlabel("Time (s)")
+plt.ylabel("Vertical displacement (m)")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(t,W)
+
+plt.xlabel("Time (s)")
+plt.ylabel("Propagation velocity (m/s)")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(t,b)
+
+plt.xlabel("Time (s)")
+plt.ylabel("Buoyancy (m/s²)")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>6.21 Numerical verification</h2>
+
+<pre><code class="language-python">CV = 4*np.pi/3
+
+B0 = 0.2*CV*0.1**3
+
+assert np.allclose(
+    b*V,
+    B0
+)
+
+assert np.allclose(
+    R,
+    0.1+0.2*z
+)
+
+assert np.allclose(
+    1.5*V*W,
+    B0*t
+)
+
+assert np.isclose(z[0],0)
+
+assert np.isclose(W[0],0)
+
+assert np.isclose(b[0],0.2)
+
+print("Thermal model identities verified.")
+</code></pre>
+
+<h2>6.22 Python: Stratified thermal</h2>
+
+<pre><code class="language-python">import numpy as np
+from scipy.integrate import solve_ivp
+
+CV = 4*np.pi/3
+
+alpha = 0.2
+CA = 0.5
+N = 0.1
+
+R0 = 0.1
+b0 = 0.2
+
+V0 = CV*R0**3
+
+B0 = b0*V0
+
+def rhs(t,y):
+
+    z,R,I,B = y
+
+    V = CV*R**3
+
+    W = I/((1+CA)*V)
+
+    return [
+        W,
+        alpha*abs(W),
+        B,
+        -N**2*V*W
+    ]
+
+
+def neutral_level(t,y):
+
+    return y[3]
+
+
+neutral_level.direction = -1
+
+neutral_level.terminal = False
+
+
+def turning_point(t,y):
+
+    return y[2]
+
+
+turning_point.direction = -1
+
+turning_point.terminal = True
+
+sol = solve_ivp(
+    rhs,
+    (0,300),
+    [0,R0,0,B0],
+    events=[
+        neutral_level,
+        turning_point
+    ],
+    max_step=0.05,
+    rtol=1e-8,
+    atol=1e-10
+)
+
+if not sol.success:
+    raise RuntimeError(sol.message)
+
+if sol.y_events[0].size:
+
+    print(
+        "Neutral buoyancy height:",
+        sol.y_events[0][0,0]
+    )
+
+if sol.y_events[1].size:
+
+    print(
+        "Maximum rise height:",
+        sol.y_events[1][0,0]
+    )
+</code></pre>
+
+<h2>6.23 Engineering limitations</h2>
+
+<ul>
+<li>Real thermals deform and may fragment.</li>
+<li>Entrainment coefficients depend on flow conditions.</li>
+<li>Effective added mass is not necessarily the rigid-sphere value.</li>
+<li>Internal vortex dynamics are not resolved.</li>
+<li>Ambient shear and crossflow are neglected.</li>
+<li>The spherical geometry is an approximation.</li>
+<li>Strong stratification can invalidate the local ambient approximation.</li>
+</ul>
+
+<h2>6.24 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>A thermal doubles its radius while conserving total buoyancy. What happens to its mean buoyancy?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+V\propto R^3
+\]
+
+\[
+\frac{V_2}{V_1}=2^3=8
+\]
+
+\[
+\boxed{\frac{b_2}{b_1}=\frac18}
+\]
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>Derive the late-time velocity scaling of a thermal.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+z\propto t^{1/2}
+\]
+
+<p>Differentiate:</p>
+
+\[
+W=\frac{dz}{dt}
+\]
+
+\[
+\boxed{W\propto t^{-1/2}}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Why does a thermal continue rising beyond its neutral buoyancy level?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>At neutral buoyancy, the net buoyancy force is zero, but the thermal still possesses upward impulse. It continues rising until negative buoyancy removes this impulse.</p>
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>What happens to the characteristic stratification length if total buoyancy increases by a factor of 16?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+L_B\propto B_0^{1/4}
+\]
+
+\[
+\boxed{\frac{L_{B,2}}{L_{B,1}}=16^{1/4}=2}
+\]
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+B=bV
+\]
+
+\[
+V=C_VR^3
+\]
+
+\[
+R=R_0+\alpha_T(z-z_0)
+\]
+
+\[
+I=(1+C_A)VW
+\]
+
+\[
+\frac{dI}{dt}=B
+\]
+
+\[
+z\propto B_0^{1/4}t^{1/2}
+\]
+
+\[
+W\propto t^{-1/2}
+\]
+
+\[
+\frac{dB}{dt}=-N^2VW
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Filling boxes",
+String.raw`
+
+<h2>Chapter 7 — Filling Boxes and Emptying-Filling Boxes</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand stratification generated by localised buoyancy sources.</li>
+<li>Derive the ideal filling-box interface equation.</li>
+<li>Combine plume dynamics with natural ventilation.</li>
+<li>Derive the steady emptying-filling box solution.</li>
+<li>Calculate interface height and upper-layer temperature.</li>
+<li>Analyse multiple buoyancy sources.</li>
+<li>Solve inverse ventilation design problems.</li>
+<li>Investigate transient approach to equilibrium.</li>
+</ul>
+</div>
+
+<h2>7.1 From unconfined to confined plumes</h2>
+
+<p>In an unbounded environment, a positively buoyant plume can continue rising while entraining ambient fluid.</p>
+
+<p>Inside a room, the plume eventually encounters the ceiling.</p>
+
+<p>The rising fluid spreads horizontally and forms a warm upper layer.</p>
+
+<p>If the room is closed, this layer grows downwards. If openings are provided, warm air can escape and a steady stratification may develop.</p>
+
+<svg viewBox="0 0 760 440" width="100%">
+
+<rect x="190" y="40" width="380" height="340"
+fill="#2563eb" fill-opacity=".07"/>
+
+<rect x="190" y="40" width="380" height="135"
+fill="#ea580c" fill-opacity=".25"/>
+
+<path d="M190 40 H570 V60 M570 110 V380 H190 V355 M190 310 V40"
+stroke="currentColor" stroke-width="5" fill="none"/>
+
+<path d="M365 365 Q350 260 300 175
+H460 Q410 260 395 365 Z"
+fill="#ea580c" fill-opacity=".3"
+stroke="#ea580c"/>
+
+<rect x="350" y="365" width="60" height="15"
+fill="#64748b"/>
+
+<path d="M190 175 H570"
+stroke="#ea580c" stroke-dasharray="6 4"
+stroke-width="2"/>
+
+<path d="M40 333 H260 M245 323 L260 333 L245 343"
+stroke="#2563eb" stroke-width="4" fill="none"/>
+
+<path d="M510 85 H710 M695 75 L710 85 L695 95"
+stroke="#ea580c" stroke-width="4" fill="none"/>
+
+<path d="M380 330 V195 M368 210 L380 195 L392 210"
+stroke="#ea580c" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="15">
+<text x="280" y="90">Warm upper layer</text>
+<text x="290" y="115">Buoyancy b(t)</text>
+<text x="210" y="235">Ambient lower layer</text>
+<text x="40" y="310">Inflow Qv</text>
+<text x="610" y="60">Outflow Qv</text>
+<text x="420" y="285">Plume Qp</text>
+<text x="330" y="405">Source F₀</text>
+<text x="580" y="180">Interface h(t)</text>
+</g>
+
+</svg>
+
+<h2>7.2 Three different box models</h2>
+
+<table>
+<tr><th>Model</th><th>Buoyancy source</th><th>Ventilation</th></tr>
+<tr><td>Emptying box</td><td>Absent after initial condition</td><td>Present</td></tr>
+<tr><td>Filling box</td><td>Continuous</td><td>Absent</td></tr>
+<tr><td>Emptying-filling box</td><td>Continuous</td><td>Present</td></tr>
+</table>
+
+<p>The emptying-filling box can achieve a steady balance between buoyancy supply and ventilation losses.</p>
+
+<h2>7.3 Point, line and distributed sources</h2>
+
+<p>Different heat-source geometries produce different plume structures.</p>
+
+<table>
+<tr><th>Source</th><th>Example</th><th>Idealisation</th></tr>
+<tr><td>Point source</td><td>Individual heater or person</td><td>Axisymmetric plume</td></tr>
+<tr><td>Line source</td><td>Long heated surface or radiator</td><td>Plane plume</td></tr>
+<tr><td>Distributed source</td><td>Uniformly heated floor</td><td>Distributed convection</td></tr>
+</table>
+
+<p>The source geometry influences the entrainment rate and therefore the room stratification.</p>
+
+<h2>7.4 Axisymmetric plume volume flux</h2>
+
+<p>From Chapter 5, the pure-plume volume flux is:</p>
+
+\[
+\boxed{
+Q_p(z)=cF_0^{1/3}z^{5/3}
+}
+\]
+
+<p>Here c is the dimensionless pure-plume volume-flux coefficient:</p>
+
+\[
+c=C_Q
+\]
+
+\[
+\boxed{
+c=
+\frac43
+\left(
+\frac9{10}\alpha\sqrt\pi
+\right)^{4/3}
+}
+\]
+
+<p>At the interface elevation h:</p>
+
+\[
+\boxed{
+Q_p(h)=cF_0^{1/3}h^{5/3}
+}
+\]
+
+<p>The mean buoyancy carried by the plume at the interface is:</p>
+
+\[
+\boxed{
+b_p(h)=\frac{F_0}{Q_p(h)}
+}
+\]
+
+\[
+b_p(h)=
+\frac{F_0^{2/3}}{ch^{5/3}}
+\]
+
+<h2>7.5 Closed filling box</h2>
+
+<p>Consider a closed room with horizontal area A and height H.</p>
+
+<p>A localised source supplies a constant buoyancy flux F0.</p>
+
+<p>The idealised upper-layer volume is:</p>
+
+\[
+V_u=A(H-h)
+\]
+
+<p>The plume transports fluid from the lower layer into the upper layer.</p>
+
+<p>Without ventilation:</p>
+
+\[
+\frac{dV_u}{dt}=Q_p(h)
+\]
+
+<p>Differentiate the upper-layer volume:</p>
+
+\[
+-A\frac{dh}{dt}=Q_p(h)
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{dh}{dt}
+=
+-\frac cA F_0^{1/3}h^{5/3}
+}
+\]
+
+<p>The interface moves downwards because the upper layer continuously receives plume fluid.</p>
+
+<h2>7.6 Analytical filling-box interface solution</h2>
+
+<div class="derivation">
+
+<p>Define:</p>
+
+\[
+K=\frac{cF_0^{1/3}}A
+\]
+
+<p>Then:</p>
+
+\[
+\frac{dh}{dt}=-Kh^{5/3}
+\]
+
+<p>Separate variables:</p>
+
+\[
+h^{-5/3}dh=-Kdt
+\]
+
+<p>Integrate:</p>
+
+\[
+-\frac32h^{-2/3}
+=-Kt+C
+\]
+
+<p>Apply the initial condition:</p>
+
+\[
+h(0)=h_0
+\]
+
+<p>Therefore:</p>
+
+\[
+h^{-2/3}
+=
+h_0^{-2/3}+\frac23Kt
+\]
+
+<p>Raise both sides to the power minus three halves:</p>
+
+\[
+\boxed{
+h(t)=
+\left[
+h_0^{-2/3}
++\frac{2cF_0^{1/3}}{3A}t
+\right]^{-3/2}
+}
+\]
+
+</div>
+
+<p>This ideal front approaches the floor asymptotically.</p>
+
+<p>A real closed filling box can develop a continuously varying upper-layer stratification because plume fluid deposited at different times possesses different buoyancy. The sharp-interface model does not resolve that detailed density profile.</p>
+
+<h2>7.7 Emptying-filling box volume balance</h2>
+
+<p>Now introduce upper and lower ventilation openings.</p>
+
+<p>Let:</p>
+
+\[
+Q_v=A^*\sqrt{2b(H-h)}
+\]
+
+<p>The upper layer receives plume volume flux and loses ventilation volume flux.</p>
+
+\[
+\frac{dV_u}{dt}
+=
+Q_p-Q_v
+\]
+
+<p>Using:</p>
+
+\[
+V_u=A(H-h)
+\]
+
+<p>We obtain:</p>
+
+\[
+-A\frac{dh}{dt}=Q_p-Q_v
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+A\frac{dh}{dt}=Q_v-Q_p
+}
+\]
+
+<p>If plume supply exceeds ventilation, the interface descends.</p>
+
+<p>If ventilation exceeds plume supply, the interface rises.</p>
+
+<h2>7.8 Upper-layer buoyancy conservation</h2>
+
+<p>The total buoyancy contained in the upper layer is:</p>
+
+\[
+B_u=bV_u
+\]
+
+<p>The source supplies buoyancy flux F0.</p>
+
+<p>The upper opening removes buoyancy flux:</p>
+
+\[
+F_{\mathrm{out}}=bQ_v
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac d{dt}(bV_u)=F_0-bQ_v
+}
+\]
+
+<p>Apply the product rule:</p>
+
+\[
+V_u\frac{db}{dt}
++
+b\frac{dV_u}{dt}
+=
+F_0-bQ_v
+\]
+
+<p>Substitute the volume balance:</p>
+
+\[
+V_u\frac{db}{dt}
++
+b(Q_p-Q_v)
+=
+F_0-bQ_v
+\]
+
+<p>Cancel the ventilation terms:</p>
+
+\[
+V_u\frac{db}{dt}
+=
+F_0-bQ_p
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+A(H-h)\frac{db}{dt}
+=
+F_0-bQ_p
+}
+\]
+
+<h2>7.9 Complete transient model</h2>
+
+<div class="theorem">
+
+\[
+\boxed{
+\frac{dh}{dt}
+=
+\frac{
+A^*\sqrt{2b(H-h)}
+-cF_0^{1/3}h^{5/3}
+}{A}
+}
+\]
+
+\[
+\boxed{
+\frac{db}{dt}
+=
+\frac{
+F_0-bcF_0^{1/3}h^{5/3}
+}{
+A(H-h)
+}
+}
+\]
+
+</div>
+
+<p>The model requires an existing upper layer with nonzero depth. Starting exactly at h = H creates a singular buoyancy equation.</p>
+
+<h2>7.10 Steady-state volume conservation</h2>
+
+<p>At equilibrium:</p>
+
+\[
+\frac{dh}{dt}=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{Q_v=Q_p(h)}
+\]
+
+<p>The volume supplied by the plume equals the volume leaving through ventilation.</p>
+
+<h2>7.11 Steady-state buoyancy conservation</h2>
+
+<p>At equilibrium:</p>
+
+\[
+\frac{db}{dt}=0
+\]
+
+<p>Hence:</p>
+
+\[
+F_0-bQ_p=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{b=\frac{F_0}{Q_p}}
+\]
+
+<p>Using the pure-plume relationship:</p>
+
+\[
+\boxed{
+b=
+\frac{F_0^{2/3}}{ch^{5/3}}
+}
+\]
+
+<p>The upper-layer buoyancy equals the modelled plume buoyancy at the interface.</p>
+
+<h2>7.12 Derivation of the steady interface equation</h2>
+
+<div class="derivation">
+
+<p>At steady state:</p>
+
+\[
+Q_p=Q_v
+\]
+
+<p>Substitute both volume-flux expressions:</p>
+
+\[
+cF_0^{1/3}h^{5/3}
+=
+A^*\sqrt{2b(H-h)}
+\]
+
+<p>Square both sides:</p>
+
+\[
+c^2F_0^{2/3}h^{10/3}
+=
+2A^{*2}b(H-h)
+\]
+
+<p>Substitute the steady buoyancy:</p>
+
+\[
+c^2F_0^{2/3}h^{10/3}
+=
+2A^{*2}
+\frac{F_0^{2/3}}{ch^{5/3}}
+(H-h)
+\]
+
+<p>Cancel F0 to the power two thirds:</p>
+
+\[
+c^2h^{10/3}
+=
+\frac{2A^{*2}(H-h)}{ch^{5/3}}
+\]
+
+<p>Multiply by c times h to the power five thirds:</p>
+
+\[
+\boxed{
+c^3h^5=2A^{*2}(H-h)
+}
+\]
+
+</div>
+
+<h2>7.13 Dimensionless interface height</h2>
+
+<p>Define:</p>
+
+\[
+\zeta=\frac hH
+\]
+
+<p>Substitute:</p>
+
+\[
+h=\zeta H
+\]
+
+\[
+H-h=H(1-\zeta)
+\]
+
+<p>Therefore:</p>
+
+\[
+c^3\zeta^5H^5
+=
+2A^{*2}H(1-\zeta)
+\]
+
+<p>Divide by c cubed and H to the fifth power:</p>
+
+\[
+\frac{\zeta^5}{1-\zeta}
+=
+\frac{2A^{*2}}{c^3H^4}
+\]
+
+<p>Taking the positive square root:</p>
+
+\[
+\boxed{
+\frac{\sqrt2A^*}{H^2c^{3/2}}
+=
+\left(
+\frac{\zeta^5}{1-\zeta}
+\right)^{1/2}
+}
+\]
+
+<p>This is the standard steady-state interface relationship used in the emptying-filling box model.</p>
+
+<h2>7.14 Why source strength cancels</h2>
+
+<p>The plume volume flux scales as:</p>
+
+\[
+Q_p\propto F_0^{1/3}
+\]
+
+<p>The steady upper-layer buoyancy scales as:</p>
+
+\[
+b\propto F_0^{2/3}
+\]
+
+<p>The ventilation volume flux scales as:</p>
+
+\[
+Q_v\propto\sqrt b
+\]
+
+<p>Therefore:</p>
+
+\[
+Q_v\propto F_0^{1/3}
+\]
+
+<p>Both volume fluxes have the same dependence on source strength.</p>
+
+<p>Consequently, source strength cancels from the equilibrium interface equation.</p>
+
+<div class="exam-tip">
+<p>Under the ideal pure-plume, two-layer and buoyancy-driven ventilation assumptions, increasing heat input changes the upper-layer temperature and ventilation rate but not the steady dimensionless interface height.</p>
+</div>
+
+<h2>7.15 Limiting cases</h2>
+
+<p>Define the dimensionless opening parameter:</p>
+
+\[
+\Lambda=
+\frac{\sqrt2A^*}{H^2c^{3/2}}
+\]
+
+<p>The interface equation becomes:</p>
+
+\[
+\zeta^5=\Lambda^2(1-\zeta)
+\]
+
+<h3>Small openings</h3>
+
+<p>For small Lambda, the interface is close to the floor:</p>
+
+\[
+1-\zeta\approx1
+\]
+
+\[
+\boxed{\zeta\approx\Lambda^{2/5}}
+\]
+
+<h3>Large openings</h3>
+
+<p>For large Lambda, the interface approaches the ceiling.</p>
+
+<p>Let:</p>
+
+\[
+\epsilon=1-\zeta
+\]
+
+<p>When epsilon is small:</p>
+
+\[
+\zeta^5\approx1
+\]
+
+\[
+1\approx\Lambda^2\epsilon
+\]
+
+\[
+\boxed{
+1-\zeta\approx\Lambda^{-2}
+}
+\]
+
+<p>These are mathematical limiting cases. Extremely large or small openings can invalidate the physical assumptions of the model.</p>
+
+<h2>7.16 Uniqueness of the interface solution</h2>
+
+<p>Define:</p>
+
+\[
+f(\zeta)=\zeta^5+\Lambda^2\zeta-\Lambda^2
+\]
+
+<p>At the lower boundary:</p>
+
+\[
+f(0)=-\Lambda^2
+\]
+
+<p>At the upper boundary:</p>
+
+\[
+f(1)=1
+\]
+
+<p>The derivative is:</p>
+
+\[
+f'(\zeta)=5\zeta^4+\Lambda^2
+\]
+
+<p>For positive opening area:</p>
+
+\[
+f'(\zeta)&gt;0
+\]
+
+<p>Therefore, f is strictly increasing and has exactly one physical root between zero and one.</p>
+
+<p>Bisection is a robust numerical method for finding this root.</p>
+
+<h2>7.17 Sensitivity to effective opening area</h2>
+
+<p>Differentiate the logarithmic interface equation:</p>
+
+\[
+5\ln\zeta-\ln(1-\zeta)
+=
+2\ln A^*+\text{constant}
+\]
+
+<p>Differentiate with respect to the logarithm of effective area:</p>
+
+\[
+\left(
+\frac5\zeta+\frac1{1-\zeta}
+\right)
+\frac{d\zeta}{d\ln A^*}
+=2
+\]
+
+<p>Rearrange:</p>
+
+\[
+\boxed{
+\frac{d\zeta}{d\ln A^*}
+=
+\frac{2\zeta(1-\zeta)}{5-4\zeta}
+}
+\]
+
+<p>The derivative is positive for every physical interface height.</p>
+
+<p>Increasing effective opening area raises the equilibrium interface.</p>
+
+<h2>7.18 Tutorial-based inverse problem</h2>
+
+<div class="worked-example">
+
+<p>A room of height 3 m has a measured thermal interface 2 m above the floor.</p>
+
+<p>Determine the effective opening area assuming a single axisymmetric pure plume with entrainment coefficient 0.1.</p>
+
+<h3>Step 1: Dimensionless interface height</h3>
+
+\[
+\zeta=\frac23
+\]
+
+<h3>Step 2: Plume coefficient</h3>
+
+\[
+c=
+\frac43
+(0.09\sqrt\pi)^{4/3}
+\]
+
+\[
+c\approx0.1149
+\]
+
+<h3>Step 3: Rearrange the interface equation</h3>
+
+\[
+A^*=
+\frac{H^2c^{3/2}}{\sqrt2}
+\sqrt{\frac{\zeta^5}{1-\zeta}}
+\]
+
+<h3>Step 4: Substitute</h3>
+
+\[
+A^*=
+\frac{
+3^2(0.1149)^{3/2}
+}{\sqrt2}
+\sqrt{
+\frac{(2/3)^5}{1/3}
+}
+\]
+
+\[
+\boxed{A^*\approx0.1558\ \mathrm{m^2}}
+\]
+
+<p>This is the combined effective opening area, not the geometric area of either individual opening.</p>
+
+</div>
+
+<h2>7.19 Multiple identical plumes</h2>
+
+<p>Suppose n independent identical plumes share a total buoyancy flux F0.</p>
+
+<p>Each plume receives:</p>
+
+\[
+F_i=\frac{F_0}{n}
+\]
+
+<p>The volume flux of each plume at the interface is:</p>
+
+\[
+Q_i=
+c\left(\frac{F_0}{n}\right)^{1/3}
+h^{5/3}
+\]
+
+<p>The total plume volume flux is:</p>
+
+\[
+Q_p=nQ_i
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+Q_p=
+cn^{2/3}F_0^{1/3}h^{5/3}
+}
+\]
+
+<p>Define an effective plume coefficient:</p>
+
+\[
+c_{\mathrm{eff}}=cn^{2/3}
+\]
+
+<p>Substitute into the single-plume interface equation:</p>
+
+\[
+c_{\mathrm{eff}}^3h^5
+=
+2A^{*2}(H-h)
+\]
+
+<p>Since:</p>
+
+\[
+c_{\mathrm{eff}}^3=c^3n^2
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+\frac{\sqrt2A^*}
+{nH^2c^{3/2}}
+=
+\left(
+\frac{\zeta^5}{1-\zeta}
+\right)^{1/2}
+}
+\]
+
+<p>For fixed total buoyancy input, splitting the source into multiple independent plumes increases entrainment at a given height.</p>
+
+<p>For fixed openings, the equilibrium interface consequently moves downwards.</p>
+
+<p>This result assumes the plumes remain independent rather than merging before reaching the interface.</p>
+
+<h2>7.20 Unequal buoyancy sources</h2>
+
+<p>For n independent sources of strengths F1 through Fn, the total volume flux at a common elevation h is:</p>
+
+\[
+\boxed{
+Q_p=
+ch^{5/3}
+\sum_{i=1}^{n}F_i^{1/3}
+}
+\]
+
+<p>The total buoyancy input is:</p>
+
+\[
+F_{\mathrm{total}}=
+\sum_{i=1}^{n}F_i
+\]
+
+<p>However, unequal plumes may reach different neutral buoyancy levels and create multiple stratified layers.</p>
+
+<p>A single common interface is not automatically valid.</p>
+
+<p>For multiple layers, the general hydrostatic ventilation relationship is:</p>
+
+\[
+\boxed{
+Q_v=
+A^*
+\sqrt{
+2\sum_jb_j\Delta h_j
+}
+}
+\]
+
+<p>Where b-j is the buoyancy of layer j and delta-h-j is its thickness.</p>
+
+<p>Separate volume and buoyancy conservation equations must then be applied to each layer.</p>
+
+<h2>7.21 Plane plume extension</h2>
+
+<p>For an ideal plane plume, define volume flux per unit span q, momentum flux per unit span m and buoyancy flux per unit span f.</p>
+
+\[
+q=2RW
+\]
+
+\[
+m=2RW^2
+\]
+
+\[
+f=bq
+\]
+
+<p>The integral equations are:</p>
+
+\[
+\frac{dq}{dz}=2\alpha\frac mq
+\]
+
+\[
+\frac{dm}{dz}=\frac{fq}{m}
+\]
+
+\[
+\frac{df}{dz}=0
+\]
+
+<p>Seek a similarity solution:</p>
+
+\[
+q=C_qf^{1/3}z
+\]
+
+\[
+m=C_mf^{2/3}z
+\]
+
+<p>Substitution gives:</p>
+
+\[
+C_q^2=2\alpha C_m
+\]
+
+\[
+C_m^2=C_q
+\]
+
+<p>Combining:</p>
+
+\[
+C_m^4=2\alpha C_m
+\]
+
+\[
+C_m^3=2\alpha
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{C_m=(2\alpha)^{1/3}}
+\]
+
+\[
+\boxed{C_q=(2\alpha)^{2/3}}
+\]
+
+<p>The plane-plume velocity is:</p>
+
+\[
+\boxed{
+W=\frac{f^{1/3}}{(2\alpha)^{1/3}}
+}
+\]
+
+<p>Unlike the ideal axisymmetric plume, the ideal plane-plume characteristic velocity is independent of height.</p>
+
+<h2>7.22 Inverse heat-load estimation</h2>
+
+<p>Suppose the upper-layer temperature excess and interface height are measured.</p>
+
+<p>The upper-layer buoyancy is approximately:</p>
+
+\[
+b=g\frac{\Delta T}{T_0}
+\]
+
+<p>For n identical axisymmetric plumes:</p>
+
+\[
+Q_p=
+cn^{2/3}F_0^{1/3}h^{5/3}
+\]
+
+<p>At steady state:</p>
+
+\[
+F_0=bQ_p
+\]
+
+<p>Substitute:</p>
+
+\[
+F_0=
+bcn^{2/3}F_0^{1/3}h^{5/3}
+\]
+
+<p>Divide by F0 to the power one third:</p>
+
+\[
+F_0^{2/3}
+=
+bcn^{2/3}h^{5/3}
+\]
+
+<p>Raise both sides to the power three halves:</p>
+
+\[
+\boxed{
+F_0=
+nc^{3/2}b^{3/2}h^{5/2}
+}
+\]
+
+<p>Convert buoyancy flux to convective heat input:</p>
+
+\[
+\boxed{
+P=
+\frac{\rho_0c_pT_0}{g}F_0
+}
+\]
+
+<p>The estimated power is the convective heat input represented by the plume model, not necessarily the total electrical or metabolic power.</p>
+
+<h2>7.23 Worked example: Four-plume ventilation</h2>
+
+<div class="worked-example">
+
+<p>Consider an illustrative room with:</p>
+
+\[
+H=6\ \mathrm m
+\]
+
+\[
+h=4\ \mathrm m
+\]
+
+\[
+n=4
+\]
+
+\[
+\alpha=0.1
+\]
+
+\[
+T_0=290\ \mathrm K
+\]
+
+\[
+\Delta T=8\ \mathrm K
+\]
+
+<p>The measured temperature difference is consistent with the inverse-problem conditions in Tutorial 7. The room height here is an illustrative assumption, not a verified Shed Theatre dimension.</p>
+
+<h3>Step 1: Buoyancy</h3>
+
+\[
+b=\frac{9.81(8)}{290}
+\]
+
+\[
+b\approx0.2706\ \mathrm{m/s^2}
+\]
+
+<h3>Step 2: Effective opening area</h3>
+
+\[
+A^*=
+\frac{
+nH^2c^{3/2}
+}{\sqrt2}
+\sqrt{
+\frac{\zeta^5}{1-\zeta}
+}
+\]
+
+<p>Using c approximately 0.1149 and zeta equal to two thirds:</p>
+
+\[
+\boxed{A^*\approx2.49\ \mathrm{m^2}}
+\]
+
+<h3>Step 3: Total buoyancy input</h3>
+
+\[
+F_0=
+4(0.1149)^{3/2}
+(0.2706)^{3/2}
+4^{5/2}
+\]
+
+\[
+\boxed{
+F_0\approx0.700\ \mathrm{m^4/s^3}
+}
+\]
+
+<h3>Step 4: Convective heat load</h3>
+
+\[
+P=
+\frac{1.2(1005)(290)}{9.81}
+F_0
+\]
+
+\[
+\boxed{P\approx25.0\ \mathrm{kW}}
+\]
+
+<h3>Step 5: Ventilation rate</h3>
+
+\[
+Q_v=\frac{F_0}{b}
+\]
+
+\[
+\boxed{Q_v\approx2.59\ \mathrm{m^3/s}}
+\]
+
+</div>
+
+<h2>7.24 Interactive ventilation design laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Room height H (m)
+<input id="fb-H" type="number" value="4">
+</label>
+
+<label>Effective opening area (m²)
+<input id="fb-A" type="number" value="0.3">
+</label>
+
+<label>Total convective heat input (W)
+<input id="fb-P" type="number" value="2000">
+</label>
+
+<label>Number of independent plumes
+<input id="fb-n" type="number" value="1" min="1" step="1">
+</label>
+
+<label>Entrainment coefficient
+<input id="fb-alpha" type="number" value="0.1" step="0.01">
+</label>
+
+<button onclick="
+var H=Number(document.getElementById('fb-H').value);
+var A=Number(document.getElementById('fb-A').value);
+var P=Number(document.getElementById('fb-P').value);
+var n=Number(document.getElementById('fb-n').value);
+var alpha=Number(document.getElementById('fb-alpha').value);
+var out=document.getElementById('fb-result');
+if(![H,A,P,n,alpha].every(Number.isFinite)||Math.min(H,A,P,n,alpha)&lt;=0||!Number.isInteger(n)){
+out.textContent='Invalid parameters.';
+return;
+}
+var c=4/3*Math.pow(0.9*alpha*Math.sqrt(Math.PI),4/3);
+var ce=c*Math.pow(n,2/3);
+var L2=2*A*A/(Math.pow(ce,3)*Math.pow(H,4));
+var lo=0;
+var hi=1;
+for(var i=0;i&lt;100;i++){
+var m=(lo+hi)/2;
+if(Math.pow(m,5)+L2*m-L2&gt;0){
+hi=m;
+}else{
+lo=m;
+}
+}
+var zeta=(lo+hi)/2;
+var h=H*zeta;
+var F=9.81*P/(1.2*1005*293);
+var Q=ce*Math.pow(F,1/3)*Math.pow(h,5/3);
+var b=F/Q;
+var dT=293*b/9.81;
+out.textContent=
+'Interface height = '+h.toFixed(4)+' m | '+
+'Warm-layer depth = '+(H-h).toFixed(4)+' m | '+
+'Ventilation = '+Q.toFixed(4)+' m³/s | '+
+'Upper-layer temperature excess = '+dT.toFixed(3)+' K';
+var height=260*(1-zeta);
+document.getElementById('fb-warm').setAttribute('height',height);
+document.getElementById('fb-line').setAttribute('y1',30+height);
+document.getElementById('fb-line').setAttribute('y2',30+height);
+document.getElementById('fb-label').textContent='h = '+h.toFixed(2)+' m';
+">Solve equilibrium</button>
+
+<p id="fb-result">Enter the ventilation design parameters.</p>
+
+<svg viewBox="0 0 680 340" width="100%">
+<rect x="160" y="30" width="360" height="260"
+fill="#2563eb" fill-opacity=".1"
+stroke="currentColor"/>
+<rect id="fb-warm" x="160" y="30"
+width="360" height="100"
+fill="#ea580c" fill-opacity=".3"/>
+<line id="fb-line" x1="160" y1="130"
+x2="520" y2="130"
+stroke="#ea580c" stroke-width="2"
+stroke-dasharray="5 4"/>
+<rect x="310" y="275" width="60" height="15"
+fill="#64748b"/>
+<path d="M340 265 V160 M330 175 L340 160 L350 175"
+stroke="#ea580c" stroke-width="3" fill="none"/>
+<g fill="currentColor" font-size="15">
+<text x="230" y="20">Equilibrium stratification</text>
+<text id="fb-label" x="535" y="165">Interface</text>
+<text x="295" y="315">Heat source</text>
+</g>
+</svg>
+
+<p>The calculation assumes independent identical pure plumes, two uniform layers and no wind or heat losses.</p>
+
+</div>
+
+<h2>7.25 Python: Steady emptying-filling box solver</h2>
+
+<pre><code class="language-python">import numpy as np
+from scipy.optimize import brentq
+
+def plume_coefficient(alpha):
+
+    return (
+        4/3
+        *(0.9*alpha*np.sqrt(np.pi))**(4/3)
+    )
+
+
+def steady_box(
+    H,A_eff,F0,
+    alpha=0.1,n=1
+):
+
+    if not all(
+        np.isfinite(v)
+        for v in (H,A_eff,F0,alpha,n)
+    ):
+        raise ValueError("Nonfinite input")
+
+    if min(H,A_eff,F0,alpha,n) &lt;= 0:
+        raise ValueError("Positive inputs required")
+
+    if int(n) != n:
+        raise ValueError("n must be an integer")
+
+    c = plume_coefficient(alpha)
+
+    ce = c*n**(2/3)
+
+    L2 = (
+        2*A_eff**2
+        /(ce**3*H**4)
+    )
+
+    def residual(zeta):
+
+        return (
+            zeta**5
+            +L2*zeta
+            -L2
+        )
+
+    zeta = brentq(
+        residual,
+        0,1,
+        xtol=1e-13
+    )
+
+    h = H*zeta
+
+    Q = ce*F0**(1/3)*h**(5/3)
+
+    b = F0/Q
+
+    Qv = A_eff*np.sqrt(
+        2*b*(H-h)
+    )
+
+    assert np.isclose(
+        Q,Qv,
+        rtol=1e-8
+    )
+
+    return h,Q,b
+
+
+F0 = (
+    9.81*2000
+    /(1.2*1005*293)
+)
+
+h,Q,b = steady_box(
+    H=4,
+    A_eff=0.3,
+    F0=F0
+)
+
+print("Interface height:",h)
+
+print("Ventilation rate:",Q)
+
+print("Temperature excess:",293*b/9.81)
+</code></pre>
+
+<h2>7.26 Python: Influence of source strength and openings</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+areas = np.linspace(
+    0.01,2,200
+)
+
+for n in [1,2,4,8]:
+
+    heights = [
+        steady_box(
+            H=4,
+            A_eff=A,
+            F0=0.05,
+            n=n
+        )[0]/4
+        for A in areas
+    ]
+
+    plt.plot(
+        areas,
+        heights,
+        label=f"{n} independent plumes"
+    )
+
+plt.xlabel("Effective opening area (m²)")
+
+plt.ylabel("Dimensionless interface height")
+
+plt.ylim(0,1)
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+
+# Source strength independence
+
+h1,Q1,b1 = steady_box(
+    4,0.3,0.02
+)
+
+h2,Q2,b2 = steady_box(
+    4,0.3,0.16
+)
+
+assert np.isclose(h1,h2)
+
+assert np.isclose(Q2/Q1,2)
+
+assert np.isclose(b2/b1,4)
+
+print("Source-strength scaling verified.")
+</code></pre>
+
+<h2>7.27 Python: Transient approach to equilibrium</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+
+A_floor = 30.0
+H = 4.0
+
+A_eff = 0.3
+F0 = 0.05
+
+alpha = 0.1
+
+c = plume_coefficient(alpha)
+
+# State variables:
+# upper-layer volume V
+# upper-layer integrated buoyancy B
+
+def box_rhs(t,y):
+
+    V,B = y
+
+    V_safe = max(V,1e-10)
+
+    h = np.clip(
+        H-V_safe/A_floor,
+        0,H
+    )
+
+    b = max(B/V_safe,0)
+
+    Qp = (
+        c*F0**(1/3)
+        *h**(5/3)
+    )
+
+    Qv = A_eff*np.sqrt(
+        2*max(B,0)/A_floor
+    )
+
+    dV = Qp-Qv
+
+    dB = F0-b*Qv
+
+    return [dV,dB]
+
+
+h0 = 0.8*H
+
+V0 = A_floor*(H-h0)
+
+b0 = 0.05
+
+B0 = b0*V0
+
+sol = solve_ivp(
+    box_rhs,
+    (0,3600),
+    [V0,B0],
+    max_step=2,
+    rtol=1e-8,
+    atol=1e-10
+)
+
+if not sol.success:
+    raise RuntimeError(sol.message)
+
+V,B = sol.y
+
+if np.any(V &lt;= 0) or np.any(V &gt; A_floor*H):
+    raise RuntimeError("Model left physical domain")
+
+h = H-V/A_floor
+
+b = B/V
+
+h_eq,Q_eq,b_eq = steady_box(
+    H,A_eff,F0,alpha
+)
+
+plt.plot(
+    sol.t/60,
+    h,
+    label="Transient interface"
+)
+
+plt.axhline(
+    h_eq,
+    linestyle="--",
+    label="Steady solution"
+)
+
+plt.xlabel("Time (minutes)")
+
+plt.ylabel("Interface height (m)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>Using upper-layer volume and integrated buoyancy as state variables makes the conservation balances explicit. The model still requires physically meaningful initial conditions and remains unsuitable for resolving the detailed initial plume impingement process.</p>
+
+<h2>7.28 Model limitations and design uncertainty</h2>
+
+<ul>
+<li>Wind-driven pressure differences are neglected.</li>
+<li>Heat losses through walls and ceilings are neglected.</li>
+<li>Plumes are assumed to follow ideal similarity laws.</li>
+<li>Discharge coefficients are uncertain.</li>
+<li>Real openings may have finite vertical extent.</li>
+<li>Multiple plumes may merge.</li>
+<li>Thermal stratification may contain more than two layers.</li>
+<li>Heat input may vary with time.</li>
+<li>Radiative heating is not directly represented by the convective plume source.</li>
+</ul>
+
+<h2>7.29 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Derive the steady-state interface relationship for one axisymmetric plume.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+Q_p=cF_0^{1/3}h^{5/3}
+\]
+
+\[
+Q_v=A^*\sqrt{2b(H-h)}
+\]
+
+\[
+b=F_0/Q_p
+\]
+
+<p>At steady state:</p>
+
+\[
+Q_p^2=2A^{*2}b(H-h)
+\]
+
+<p>Multiply by Qp:</p>
+
+\[
+Q_p^3=2A^{*2}F_0(H-h)
+\]
+
+<p>Substitute the plume relationship:</p>
+
+\[
+c^3F_0h^5
+=
+2A^{*2}F_0(H-h)
+\]
+
+<p>Cancel F0 and introduce zeta:</p>
+
+\[
+\boxed{
+\frac{\sqrt2A^*}{H^2c^{3/2}}
+=
+\sqrt{\frac{\zeta^5}{1-\zeta}}
+}
+\]
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>The total heat input increases by a factor of eight. What happens to the steady interface height, ventilation rate and upper-layer temperature excess?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>The interface height remains unchanged in the ideal model.</p>
+
+\[
+Q\propto F_0^{1/3}
+\]
+
+\[
+\boxed{Q_2/Q_1=2}
+\]
+
+\[
+b\propto F_0^{2/3}
+\]
+
+\[
+\boxed{\Delta T_2/\Delta T_1=4}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Why does splitting a fixed total buoyancy source into several independent plumes lower the interface height?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>The total plume volume flux at a given height increases as n to the power two thirds. The equilibrium interface must move downwards to reduce plume entrainment and restore the balance with ventilation.</p>
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Identify two reasons why an inverse ventilation model might underestimate actual building heat input.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>Some heat may be lost through the building envelope rather than leaving through ventilation. In addition, a portion of the heat input may be radiative rather than contributing directly to the modelled convective plumes.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+Q_p=cF_0^{1/3}h^{5/3}
+\]
+
+\[
+Q_v=A^*\sqrt{2b(H-h)}
+\]
+
+\[
+A\frac{dh}{dt}=Q_v-Q_p
+\]
+
+\[
+A(H-h)\frac{db}{dt}=F_0-bQ_p
+\]
+
+\[
+Q_p=Q_v
+\quad\text{at equilibrium}
+\]
+
+\[
+b=\frac{F_0}{Q_p}
+\]
+
+\[
+\frac{\sqrt2A^*}{nH^2c^{3/2}}
+=
+\sqrt{\frac{\zeta^5}{1-\zeta}}
+\]
+
+\[
+F_0=nc^{3/2}b^{3/2}h^{5/2}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Instability",
+String.raw`
+
+<h2>Chapter 8 — Hydrodynamic and Stratified Flow Instability</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand equilibrium, perturbations and stability.</li>
+<li>Distinguish stable, unstable and neutral disturbances.</li>
+<li>Apply normal-mode analysis.</li>
+<li>Derive the Rayleigh–Taylor instability dispersion relation.</li>
+<li>Understand Kelvin–Helmholtz instability.</li>
+<li>Analyse the competition between shear and stratification.</li>
+<li>Understand the gradient Richardson number criterion.</li>
+<li>Calculate instability growth rates and characteristic wavelengths.</li>
+</ul>
+</div>
+
+<h2>8.1 What is instability?</h2>
+
+<p>A fluid configuration is unstable if sufficiently small disturbances can grow with time.</p>
+
+<p>Instability can transform an initially simple flow into a complex flow containing waves, vortices and turbulent mixing.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>Dense fluid positioned above lighter fluid.</li>
+<li>Strong velocity shear across a density interface.</li>
+<li>Fluid heated from below.</li>
+<li>Instabilities in turbulent jets and wakes.</li>
+</ul>
+
+<h2>8.2 Stable, unstable and neutral equilibrium</h2>
+
+<svg viewBox="0 0 750 240" width="100%">
+<g stroke="currentColor" stroke-width="2" fill="none">
+<path d="M30 50 Q125 240 220 50"/>
+<path d="M280 190 Q375 0 470 190"/>
+<path d="M530 125 H720"/>
+</g>
+<g fill="#2563eb">
+<circle cx="125" cy="135" r="13"/>
+<circle cx="375" cy="82" r="13"/>
+<circle cx="625" cy="112" r="13"/>
+</g>
+<g fill="currentColor" font-size="16" text-anchor="middle">
+<text x="125" y="220">Stable</text>
+<text x="375" y="220">Unstable</text>
+<text x="625" y="220">Neutral</text>
+</g>
+</svg>
+
+<p>In a stable configuration, disturbances remain bounded or decay under the relevant dynamics.</p>
+
+<p>In an unstable configuration, disturbances can grow.</p>
+
+<p>In a neutrally stable configuration, disturbances neither grow nor decay in the idealised model.</p>
+
+<h2>8.3 Perturbation analysis</h2>
+
+<p>Represent a fluid variable as a base state plus a small disturbance:</p>
+
+\[
+q=q_0+\epsilon q'
+\]
+
+<p>Where epsilon is a small dimensionless parameter.</p>
+
+<p>For example:</p>
+
+\[
+u=U(z)+\epsilon u'
+\]
+
+\[
+w=\epsilon w'
+\]
+
+\[
+b=\overline b(z)+\epsilon b'
+\]
+
+\[
+p=\overline p(z)+\epsilon p'
+\]
+
+<p>Substitute these expressions into the governing equations.</p>
+
+<p>Terms proportional to epsilon describe the linear disturbance dynamics.</p>
+
+<p>Products of two perturbations are proportional to epsilon squared and are neglected in linear stability analysis.</p>
+
+<h2>8.4 Simple nonlinear example</h2>
+
+<p>Consider:</p>
+
+\[
+\frac{dq}{dt}=aq-bq^3
+\]
+
+<p>The state q = 0 is an equilibrium.</p>
+
+<p>Introduce:</p>
+
+\[
+q=\epsilon q'
+\]
+
+<p>Substitute:</p>
+
+\[
+\epsilon\frac{dq'}{dt}
+=
+a\epsilon q'
+-b\epsilon^3q'^3
+\]
+
+<p>Divide by epsilon:</p>
+
+\[
+\frac{dq'}{dt}
+=
+aq'-b\epsilon^2q'^3
+\]
+
+<p>For small epsilon:</p>
+
+\[
+\frac{dq'}{dt}\approx aq'
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{q'(t)=q'(0)e^{at}}
+\]
+
+<table>
+<tr><th>Condition</th><th>Behaviour</th></tr>
+<tr><td>a positive</td><td>Exponential growth</td></tr>
+<tr><td>a negative</td><td>Exponential decay</td></tr>
+<tr><td>a zero</td><td>Linear analysis is inconclusive about higher-order effects</td></tr>
+</table>
+
+<p>Linear analysis predicts initial growth but does not necessarily describe the eventual nonlinear state.</p>
+
+<h2>8.5 Normal-mode analysis</h2>
+
+<p>Consider a disturbance of the form:</p>
+
+\[
+\boxed{
+q'(x,z,t)=
+\widehat q(z)e^{i(kx-\omega t)}
+}
+\]
+
+<p>Where k is the real horizontal wavenumber.</p>
+
+<p>Allow the angular frequency to be complex:</p>
+
+\[
+\omega=\omega_r+i\omega_i
+\]
+
+<p>Substitute:</p>
+
+\[
+e^{i(kx-\omega t)}
+=
+e^{i(kx-\omega_rt)}
+e^{\omega_it}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{\sigma=\omega_i}
+\]
+
+<p>Here sigma is the temporal growth rate.</p>
+
+<table>
+<tr><th>Growth rate</th><th>Interpretation</th></tr>
+<tr><td>\(\omega_i&gt;0\)</td><td>Unstable mode</td></tr>
+<tr><td>\(\omega_i=0\)</td><td>Neutral mode</td></tr>
+<tr><td>\(\omega_i&lt;0\)</td><td>Decaying mode</td></tr>
+</table>
+
+<p>The e-folding time of an unstable disturbance is:</p>
+
+\[
+\boxed{t_e=\frac1\sigma}
+\]
+
+<p>The time required for its amplitude to double is:</p>
+
+\[
+\boxed{t_d=\frac{\ln2}{\sigma}}
+\]
+
+<h2>8.6 Rayleigh–Taylor instability</h2>
+
+<p>Rayleigh–Taylor instability occurs when a heavier fluid is supported above a lighter fluid under gravity.</p>
+
+<p>A small interface disturbance allows heavy fluid to move downwards and light fluid to move upwards.</p>
+
+<p>This releases gravitational potential energy and amplifies the disturbance.</p>
+
+<svg viewBox="0 0 740 340" width="100%">
+
+<rect x="25" y="25" width="690" height="290"
+fill="#0891b2" fill-opacity=".1"
+stroke="currentColor"/>
+
+<path d="M25 25 H715 V170
+Q660 280 605 170
+Q550 60 495 170
+Q440 280 385 170
+Q330 60 275 170
+Q220 280 165 170
+Q110 60 55 170
+L25 170 Z"
+fill="#2563eb" fill-opacity=".45"
+stroke="#2563eb" stroke-width="2"/>
+
+<g fill="currentColor" font-size="15">
+<text x="270" y="50">Dense upper fluid</text>
+<text x="270" y="300">Light lower fluid</text>
+</g>
+
+<g stroke="#2563eb" stroke-width="3" fill="none">
+<path d="M220 135 V230 M210 215 L220 230 L230 215"/>
+<path d="M440 135 V230 M430 215 L440 230 L450 215"/>
+</g>
+
+<g stroke="#ea580c" stroke-width="3" fill="none">
+<path d="M330 210 V115 M320 130 L330 115 L340 130"/>
+<path d="M550 210 V115 M540 130 L550 115 L560 130"/>
+</g>
+
+</svg>
+
+<h2>8.7 Two-fluid interface model</h2>
+
+<p>Consider two incompressible, inviscid fluids separated by an initially horizontal interface at z = 0.</p>
+
+<p>Define:</p>
+
+<ul>
+<li>Lower-fluid density rho-1.</li>
+<li>Upper-fluid density rho-2.</li>
+<li>Gravity acting downwards.</li>
+<li>Both fluids extending sufficiently far from the interface.</li>
+<li>Small-amplitude interface disturbances.</li>
+<li>Interfacial tension gamma.</li>
+</ul>
+
+<p>The interface displacement is:</p>
+
+\[
+\eta=
+\widehat\eta e^{i(kx-\omega t)}
+\]
+
+<h2>8.8 Velocity potentials</h2>
+
+<p>Assume irrotational disturbances in each fluid:</p>
+
+\[
+\mathbf u_j=\nabla\phi_j
+\]
+
+<p>Incompressibility requires:</p>
+
+\[
+\nabla^2\phi_j=0
+\]
+
+<p>For a positive horizontal wavenumber k, choose solutions that decay away from the interface:</p>
+
+\[
+\phi_1=
+A_1e^{kz}e^{i(kx-\omega t)}
+\]
+
+\[
+\phi_2=
+A_2e^{-kz}e^{i(kx-\omega t)}
+\]
+
+<p>The lower solution decays as z tends to negative infinity.</p>
+
+<p>The upper solution decays as z tends to positive infinity.</p>
+
+<h2>8.9 Kinematic boundary conditions</h2>
+
+<p>The interface moves with the fluid:</p>
+
+\[
+\frac{\partial\eta}{\partial t}
+=
+\frac{\partial\phi_1}{\partial z}
+=
+\frac{\partial\phi_2}{\partial z}
+\]
+
+<p>At z = 0:</p>
+
+\[
+-i\omega\widehat\eta=kA_1
+\]
+
+\[
+-i\omega\widehat\eta=-kA_2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+A_1=-\frac{i\omega}{k}\widehat\eta
+}
+\]
+
+\[
+\boxed{
+A_2=\frac{i\omega}{k}\widehat\eta
+}
+\]
+
+<h2>8.10 Dynamic boundary condition</h2>
+
+<p>Linearised unsteady Bernoulli gives the pressure perturbation at the displaced interface:</p>
+
+\[
+p_j'=
+-\rho_j
+\left(
+\frac{\partial\phi_j}{\partial t}
++g\eta
+\right)
+\]
+
+<p>Substitute the normal-mode solutions:</p>
+
+\[
+p_1'=
+\rho_1
+\left(
+\frac{\omega^2}{k}-g
+\right)\eta
+\]
+
+\[
+p_2'=
+\rho_2
+\left(
+-\frac{\omega^2}{k}-g
+\right)\eta
+\]
+
+<p>The linearised interfacial pressure jump due to surface tension is:</p>
+
+\[
+p_1'-p_2'
+=
+-\gamma\frac{\partial^2\eta}{\partial x^2}
+\]
+
+<p>Since:</p>
+
+\[
+\frac{\partial^2\eta}{\partial x^2}
+=-k^2\eta
+\]
+
+<p>Therefore:</p>
+
+\[
+p_1'-p_2'=\gamma k^2\eta
+\]
+
+<h2>8.11 Rayleigh–Taylor dispersion relation</h2>
+
+<div class="derivation">
+
+<p>Substitute the pressure expressions:</p>
+
+\[
+\left[
+\frac{(\rho_1+\rho_2)\omega^2}{k}
+-(\rho_1-\rho_2)g
+\right]\eta
+=
+\gamma k^2\eta
+\]
+
+<p>Cancel the nonzero disturbance amplitude:</p>
+
+\[
+\frac{(\rho_1+\rho_2)\omega^2}{k}
+=
+(\rho_1-\rho_2)g+\gamma k^2
+\]
+
+<p>Multiply by k and divide by the density sum:</p>
+
+\[
+\boxed{
+\omega^2=
+\frac{
+(\rho_1-\rho_2)gk+\gamma k^3
+}{
+\rho_1+\rho_2
+}
+}
+\]
+
+</div>
+
+<p>For a heavier lower fluid, the gravitational contribution is positive and provides a restoring force.</p>
+
+<p>For a heavier upper fluid, the gravitational contribution is negative and can cause exponential growth.</p>
+
+<h2>8.12 Atwood number</h2>
+
+<p>For the unstable arrangement, define:</p>
+
+\[
+\boxed{
+At=
+\frac{\rho_2-\rho_1}
+{\rho_1+\rho_2}
+}
+\]
+
+<p>With the heavier fluid above, At is positive.</p>
+
+<p>Neglecting surface tension:</p>
+
+\[
+\omega^2=-At\,gk
+\]
+
+<p>Therefore:</p>
+
+\[
+\omega=\pm i\sqrt{At\,gk}
+\]
+
+<p>The growing branch has growth rate:</p>
+
+\[
+\boxed{
+\sigma=\sqrt{At\,gk}
+}
+\]
+
+<p>In the inviscid sharp-interface model without surface tension, growth rate increases without bound as wavelength decreases.</p>
+
+<p>This indicates the importance of physical regularisation such as viscosity, finite interface thickness or interfacial tension.</p>
+
+<h2>8.13 Effect of interfacial tension</h2>
+
+<p>For the unstable density arrangement:</p>
+
+\[
+\boxed{
+\sigma^2=
+At\,gk-
+\frac{\gamma k^3}{\rho_1+\rho_2}
+}
+\]
+
+<p>Interfacial tension suppresses sufficiently short wavelengths.</p>
+
+<p>The critical wavenumber occurs when:</p>
+
+\[
+\sigma^2=0
+\]
+
+<p>For nonzero k:</p>
+
+\[
+(\rho_2-\rho_1)g
+=
+\gamma k_c^2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+k_c=
+\sqrt{
+\frac{(\rho_2-\rho_1)g}{\gamma}
+}
+}
+\]
+
+<p>The corresponding critical wavelength is:</p>
+
+\[
+\boxed{
+\lambda_c=
+2\pi
+\sqrt{
+\frac{\gamma}{(\rho_2-\rho_1)g}
+}
+}
+\]
+
+<p>Wavelengths greater than the critical wavelength are unstable in this ideal model.</p>
+
+<h2>8.14 Fastest-growing Rayleigh–Taylor mode</h2>
+
+<p>Maximise sigma squared:</p>
+
+\[
+\sigma^2=
+At\,gk-
+\frac{\gamma}{\rho_1+\rho_2}k^3
+\]
+
+<p>Differentiate with respect to k:</p>
+
+\[
+\frac{d\sigma^2}{dk}
+=
+At\,g-
+\frac{3\gamma k^2}{\rho_1+\rho_2}
+\]
+
+<p>Set the derivative to zero:</p>
+
+\[
+k_{\max}^2=
+\frac{(\rho_2-\rho_1)g}{3\gamma}
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+k_{\max}=\frac{k_c}{\sqrt3}
+}
+\]
+
+\[
+\boxed{
+\lambda_{\max}=\sqrt3\lambda_c
+}
+\]
+
+<h2>8.15 Worked example: Rayleigh–Taylor growth</h2>
+
+<div class="worked-example">
+
+<p>Consider an ideal sharp interface between lower fluid of density 1000 kg/m³ and upper fluid of density 1020 kg/m³.</p>
+
+<p>Neglect viscosity and interfacial tension. Determine the growth rate of a disturbance with wavelength 0.1 m.</p>
+
+<h3>Step 1: Atwood number</h3>
+
+\[
+At=\frac{1020-1000}{1020+1000}
+\]
+
+\[
+At=0.009901
+\]
+
+<h3>Step 2: Wavenumber</h3>
+
+\[
+k=\frac{2\pi}{0.1}
+\]
+
+\[
+k=62.8319\ \mathrm{m^{-1}}
+\]
+
+<h3>Step 3: Growth rate</h3>
+
+\[
+\sigma=\sqrt{At\,gk}
+\]
+
+\[
+\boxed{\sigma\approx2.470\ \mathrm{s^{-1}}}
+\]
+
+<h3>Step 4: Doubling time</h3>
+
+\[
+t_d=\frac{\ln2}{2.470}
+\]
+
+\[
+\boxed{t_d\approx0.281\ \mathrm s}
+\]
+
+<p>This predicts the initial linear growth of the ideal disturbance. Diffusion and finite interface thickness can modify the growth rate in real miscible fluids.</p>
+
+</div>
+
+<h2>8.16 Kelvin–Helmholtz instability</h2>
+
+<p>Kelvin–Helmholtz instability occurs when velocity shear provides energy to disturbances.</p>
+
+<p>Even a gravitationally stable density arrangement can become unstable if the velocity difference is sufficiently strong.</p>
+
+<svg viewBox="0 0 740 330" width="100%">
+
+<rect x="25" y="25" width="690" height="280"
+fill="#0891b2" fill-opacity=".08"
+stroke="currentColor"/>
+
+<path d="M25 305 V165
+C100 165 110 95 180 95
+C250 95 250 230 180 230
+C120 230 120 150 180 150
+C240 150 260 165 320 165
+C390 165 400 95 470 95
+C540 95 540 230 470 230
+C410 230 410 150 470 150
+C530 150 590 165 715 165
+V305 Z"
+fill="#2563eb" fill-opacity=".3"
+stroke="#2563eb" stroke-width="2"/>
+
+<g stroke="#ea580c" stroke-width="3" fill="none">
+<path d="M60 55 H280 M265 45 L280 55 L265 65"/>
+<path d="M400 55 H620 M605 45 L620 55 L605 65"/>
+</g>
+
+<g stroke="#2563eb" stroke-width="3" fill="none">
+<path d="M280 270 H60 M75 260 L60 270 L75 280"/>
+<path d="M620 270 H400 M415 260 L400 270 L415 280"/>
+</g>
+
+<g fill="currentColor" font-size="14">
+<text x="300" y="50">Upper velocity U₂</text>
+<text x="300" y="290">Lower velocity U₁</text>
+<text x="265" y="125">Shear-driven billows</text>
+</g>
+
+</svg>
+
+<h2>8.17 Two-layer shear-flow dispersion relation</h2>
+
+<p>Let the lower and upper fluids have uniform horizontal velocities U1 and U2.</p>
+
+<p>The linearised kinematic boundary condition becomes:</p>
+
+\[
+\left(
+\frac{\partial}{\partial t}
++U_j\frac{\partial}{\partial x}
+\right)\eta
+=
+\frac{\partial\phi_j}{\partial z}
+\]
+
+<p>For a normal mode, the material derivative introduces the intrinsic frequency:</p>
+
+\[
+-i(\omega-kU_j)
+\]
+
+<p>The potential amplitudes are:</p>
+
+\[
+A_1=
+-\frac{i(\omega-kU_1)}k
+\widehat\eta
+\]
+
+\[
+A_2=
+\frac{i(\omega-kU_2)}k
+\widehat\eta
+\]
+
+<p>Using the corresponding linearised Bernoulli equations and interfacial pressure jump gives:</p>
+
+\[
+\boxed{
+\rho_1(\omega-kU_1)^2
++
+\rho_2(\omega-kU_2)^2
+=
+(\rho_1-\rho_2)gk+\gamma k^3
+}
+\]
+
+<h2>8.18 Completing the square</h2>
+
+<div class="derivation">
+
+<p>Define the density-weighted mean velocity:</p>
+
+\[
+\overline U=
+\frac{\rho_1U_1+\rho_2U_2}
+{\rho_1+\rho_2}
+\]
+
+<p>The left-hand side can be written:</p>
+
+\[
+(\rho_1+\rho_2)
+(\omega-k\overline U)^2
++
+\frac{\rho_1\rho_2}
+{\rho_1+\rho_2}
+k^2(U_1-U_2)^2
+\]
+
+<p>Therefore:</p>
+
+\[
+(\omega-k\overline U)^2
+=
+\frac{
+(\rho_1-\rho_2)gk+\gamma k^3
+}{
+\rho_1+\rho_2
+}
+-
+\frac{\rho_1\rho_2}
+{(\rho_1+\rho_2)^2}
+k^2(U_1-U_2)^2
+\]
+
+<p>Define:</p>
+
+\[
+\Delta U=U_1-U_2
+\]
+
+<p>The dispersion relation becomes:</p>
+
+\[
+\boxed{
+\omega=k\overline U
+\pm
+\sqrt{
+\frac{(\rho_1-\rho_2)gk+\gamma k^3}
+{\rho_1+\rho_2}
+-
+\frac{\rho_1\rho_2}
+{(\rho_1+\rho_2)^2}
+k^2\Delta U^2
+}
+}
+\]
+
+</div>
+
+<h2>8.19 Physical interpretation</h2>
+
+<p>For a stable density arrangement:</p>
+
+\[
+\rho_1&gt;\rho_2
+\]
+
+<p>The gravitational term is stabilising.</p>
+
+<p>The interfacial tension term is also stabilising.</p>
+
+<p>The velocity-shear term is destabilising.</p>
+
+<p>Instability occurs when the expression inside the square root becomes negative.</p>
+
+<p>The growth rate is:</p>
+
+\[
+\boxed{
+\sigma=
+\sqrt{
+\frac{\rho_1\rho_2}
+{(\rho_1+\rho_2)^2}
+k^2\Delta U^2
+-
+\frac{(\rho_1-\rho_2)gk+\gamma k^3}
+{\rho_1+\rho_2}
+}
+}
+\]
+
+<p>This expression applies only when its radicand is positive.</p>
+
+<h2>8.20 Equal-density vortex sheet</h2>
+
+<p>For equal densities:</p>
+
+\[
+\rho_1=\rho_2
+\]
+
+<p>Neglect interfacial tension:</p>
+
+\[
+\gamma=0
+\]
+
+<p>The gravitational term vanishes.</p>
+
+<p>The growth rate becomes:</p>
+
+\[
+\boxed{
+\sigma=\frac{k|\Delta U|}{2}
+}
+\]
+
+<p>The ideal inviscid vortex sheet is unstable for any nonzero velocity difference.</p>
+
+<p>Its unbounded short-wave growth is regularised in real flows by finite shear-layer thickness, viscosity and other physical effects.</p>
+
+<h2>8.21 Critical velocity difference</h2>
+
+<p>For a stable density arrangement, the marginal condition is:</p>
+
+\[
+\frac{\rho_1\rho_2}
+{(\rho_1+\rho_2)^2}
+k^2\Delta U_c^2
+=
+\frac{
+(\rho_1-\rho_2)gk+\gamma k^3
+}{
+\rho_1+\rho_2
+}
+\]
+
+<p>Rearrange:</p>
+
+\[
+\boxed{
+\Delta U_c^2=
+\frac{\rho_1+\rho_2}
+{\rho_1\rho_2}
+\left[
+\frac{(\rho_1-\rho_2)g}{k}
++\gamma k
+\right]
+}
+\]
+
+<p>When the velocity difference exceeds this value, the specified mode is unstable under the ideal two-layer model.</p>
+
+<h2>8.22 Boussinesq approximation to the interface criterion</h2>
+
+<p>For small relative density differences:</p>
+
+\[
+\rho_1\approx\rho_2\approx\rho_0
+\]
+
+<p>Define:</p>
+
+\[
+g'=g\frac{\rho_1-\rho_2}{\rho_0}
+\]
+
+<p>Neglect interfacial tension.</p>
+
+<p>The growth-rate expression reduces to:</p>
+
+\[
+\boxed{
+\sigma^2
+\approx
+\frac14k^2\Delta U^2
+-\frac12g'k
+}
+\]
+
+<p>Instability requires:</p>
+
+\[
+\frac14k^2\Delta U^2
+&gt;
+\frac12g'k
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+k\Delta U^2&gt;2g'
+}
+\]
+
+<p>This is a sharp-interface criterion, not the gradient Richardson number criterion for a continuously stratified shear flow.</p>
+
+<h2>8.23 Worked example: Kelvin–Helmholtz instability</h2>
+
+<div class="worked-example">
+
+<p>Consider:</p>
+
+\[
+\rho_1=1025\ \mathrm{kg/m^3}
+\]
+
+\[
+\rho_2=1000\ \mathrm{kg/m^3}
+\]
+
+\[
+\Delta U=0.5\ \mathrm{m/s}
+\]
+
+\[
+\lambda=1\ \mathrm m
+\]
+
+<p>Neglect interfacial tension.</p>
+
+<h3>Step 1: Wavenumber</h3>
+
+\[
+k=2\pi
+\]
+
+<h3>Step 2: Shear contribution</h3>
+
+\[
+S=
+\frac{1025(1000)}{2025^2}
+(2\pi)^2(0.5)^2
+\]
+
+\[
+S\approx2.4670\ \mathrm{s^{-2}}
+\]
+
+<h3>Step 3: Gravitational contribution</h3>
+
+\[
+G=
+\frac{25(9.81)(2\pi)}{2025}
+\]
+
+\[
+G\approx0.7610\ \mathrm{s^{-2}}
+\]
+
+<h3>Step 4: Growth rate</h3>
+
+\[
+\sigma^2=S-G
+\]
+
+\[
+\sigma^2\approx1.706
+\]
+
+\[
+\boxed{\sigma\approx1.306\ \mathrm{s^{-1}}}
+\]
+
+<p>The selected disturbance is unstable in the ideal model.</p>
+
+</div>
+
+<h2>8.24 Continuous stratification</h2>
+
+<p>Real environmental flows often have continuous density and velocity profiles.</p>
+
+<p>Let the base velocity be:</p>
+
+\[
+U=U(z)
+\]
+
+<p>Let the background buoyancy be:</p>
+
+\[
+\overline b=\overline b(z)
+\]
+
+<p>The buoyancy frequency is:</p>
+
+\[
+N^2=\frac{d\overline b}{dz}
+\]
+
+<p>The vertical shear is:</p>
+
+\[
+S=\frac{dU}{dz}
+\]
+
+<p>Define the gradient Richardson number:</p>
+
+\[
+\boxed{
+Ri_g=
+\frac{N^2}{S^2}
+}
+\]
+
+<p>Equivalently:</p>
+
+\[
+\boxed{
+Ri_g=
+-\frac{
+g\,d\overline\rho/dz
+}{
+\rho_0(dU/dz)^2
+}
+}
+\]
+
+<h2>8.25 Linearised Boussinesq equations</h2>
+
+<p>Consider a two-dimensional, inviscid, nondiffusive parallel base flow.</p>
+
+<p>The linearised horizontal momentum equation is:</p>
+
+\[
+\frac{\partial u'}{\partial t}
++U\frac{\partial u'}{\partial x}
++w'\frac{dU}{dz}
+=
+-\frac1{\rho_0}
+\frac{\partial p'}{\partial x}
+\]
+
+<p>The vertical momentum equation is:</p>
+
+\[
+\frac{\partial w'}{\partial t}
++U\frac{\partial w'}{\partial x}
+=
+-\frac1{\rho_0}
+\frac{\partial p'}{\partial z}
++b'
+\]
+
+<p>The buoyancy equation is:</p>
+
+\[
+\frac{\partial b'}{\partial t}
++U\frac{\partial b'}{\partial x}
++N^2w'=0
+\]
+
+<p>Continuity requires:</p>
+
+\[
+\frac{\partial u'}{\partial x}
++
+\frac{\partial w'}{\partial z}=0
+\]
+
+<h2>8.26 Taylor–Goldstein equation</h2>
+
+<div class="derivation">
+
+<p>Introduce a normal mode with complex phase speed c:</p>
+
+\[
+w'=\widehat w(z)e^{ik(x-ct)}
+\]
+
+<p>Where:</p>
+
+\[
+c=\frac{\omega}{k}
+\]
+
+<p>Continuity becomes:</p>
+
+\[
+ik\widehat u+\widehat w'=0
+\]
+
+<p>Hence:</p>
+
+\[
+\widehat u=
+-\frac{\widehat w'}{ik}
+\]
+
+<p>The buoyancy equation becomes:</p>
+
+\[
+ik(U-c)\widehat b+N^2\widehat w=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\widehat b=
+-\frac{N^2\widehat w}{ik(U-c)}
+\]
+
+<p>The horizontal momentum equation gives:</p>
+
+\[
+\frac{ik\widehat p}{\rho_0}
+=
+(U-c)\widehat w'
+-U'\widehat w
+\]
+
+<p>Differentiate with respect to z:</p>
+
+\[
+\frac{ik\widehat p'}{\rho_0}
+=
+(U-c)\widehat w''
+-U''\widehat w
+\]
+
+<p>Substitute this result and the buoyancy amplitude into the vertical momentum equation.</p>
+
+<p>After rearrangement:</p>
+
+\[
+(U-c)\widehat w''
+-
+U''\widehat w
+-
+k^2(U-c)\widehat w
++
+\frac{N^2}{U-c}\widehat w
+=0
+\]
+
+<p>Divide by U minus c:</p>
+
+\[
+\boxed{
+\widehat w''
++
+\left[
+\frac{N^2}{(U-c)^2}
+-\frac{U''}{U-c}
+-k^2
+\right]\widehat w
+=0
+}
+\]
+
+</div>
+
+<p>This is the Taylor–Goldstein equation for linear inviscid stratified shear-flow stability.</p>
+
+<p>It is an eigenvalue problem for the complex phase speed c, subject to appropriate boundary conditions.</p>
+
+<p>For positive k, a mode is unstable when the imaginary part of c is positive.</p>
+
+<h2>8.27 Miles–Howard stability criterion</h2>
+
+<p>For an inviscid, continuously stratified parallel shear flow satisfying the theorem's assumptions, the condition:</p>
+
+\[
+\boxed{
+Ri_g(z)&gt;\frac14
+\quad\text{everywhere}
+}
+\]
+
+<p>is sufficient to exclude exponentially growing normal modes.</p>
+
+<div class="warning">
+
+<p>A local Richardson number below one quarter does not guarantee instability. It indicates that the sufficient stability condition is not satisfied.</p>
+
+<p>The criterion is not a universal threshold for all turbulent mixing, finite-amplitude disturbances, viscous flows or sharp density interfaces.</p>
+
+</div>
+
+<h2>8.28 Worked example: Gradient Richardson number</h2>
+
+<div class="worked-example">
+
+<p>A continuously stratified water column has:</p>
+
+\[
+\rho_0=1025\ \mathrm{kg/m^3}
+\]
+
+\[
+\frac{d\rho}{dz}
+=-0.8\ \mathrm{kg/m^4}
+\]
+
+\[
+\frac{dU}{dz}
+=0.2\ \mathrm{s^{-1}}
+\]
+
+<p>Calculate buoyancy frequency squared:</p>
+
+\[
+N^2=
+-\frac{9.81}{1025}(-0.8)
+\]
+
+\[
+N^2=0.0076566\ \mathrm{s^{-2}}
+\]
+
+<p>Calculate gradient Richardson number:</p>
+
+\[
+Ri_g=
+\frac{0.0076566}{0.2^2}
+\]
+
+\[
+\boxed{Ri_g=0.1914}
+\]
+
+<p>The value is below one quarter.</p>
+
+<p>The Miles–Howard sufficient stability condition is not satisfied at this location. A full stability analysis would be required to establish whether a growing mode exists.</p>
+
+</div>
+
+<h2>8.29 Interactive interface stability laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Lower-fluid density (kg/m³)
+<input id="in-r1" type="number" value="1025">
+</label>
+
+<label>Upper-fluid density (kg/m³)
+<input id="in-r2" type="number" value="1000">
+</label>
+
+<label>Velocity difference (m/s)
+<input id="in-du" type="number" value="0.5">
+</label>
+
+<label>Disturbance wavelength (m)
+<input id="in-lam" type="number" value="1">
+</label>
+
+<label>Interfacial tension (N/m)
+<input id="in-gamma" type="number" value="0" step="0.001">
+</label>
+
+<button onclick="
+var r1=Number(document.getElementById('in-r1').value);
+var r2=Number(document.getElementById('in-r2').value);
+var du=Number(document.getElementById('in-du').value);
+var lam=Number(document.getElementById('in-lam').value);
+var gamma=Number(document.getElementById('in-gamma').value);
+var out=document.getElementById('in-result');
+if(![r1,r2,du,lam,gamma].every(Number.isFinite)||Math.min(r1,r2,lam)&lt;=0||gamma&lt;0){
+out.textContent='Invalid parameters.';
+return;
+}
+var k=2*Math.PI/lam;
+var shear=r1*r2/(r1+r2)**2*k*k*du*du;
+var gravity=(r1-r2)*9.81*k/(r1+r2);
+var capillary=gamma*k**3/(r1+r2);
+var s2=shear-gravity-capillary;
+if(s2&gt;1e-12){
+var s=Math.sqrt(s2);
+out.textContent=
+'Unstable mode | Growth rate = '+s.toFixed(5)+' s⁻¹ | '+
+'Doubling time = '+(Math.log(2)/s).toFixed(5)+' s';
+}else if(s2&lt;-1e-12){
+out.textContent=
+'No exponential growth for this mode | Intrinsic oscillation frequency = '+
+Math.sqrt(-s2).toFixed(5)+' rad/s';
+}else{
+out.textContent='Marginal mode.';
+}
+document.getElementById('in-shear').textContent=shear.toFixed(5);
+document.getElementById('in-gravity').textContent=gravity.toFixed(5);
+document.getElementById('in-capillary').textContent=capillary.toFixed(5);
+">Analyse instability</button>
+
+<p id="in-result">Enter the two-fluid interface properties.</p>
+
+<table>
+<tr><th>Contribution</th><th>Value (s⁻²)</th></tr>
+<tr><td>Shear</td><td id="in-shear">—</td></tr>
+<tr><td>Gravity</td><td id="in-gravity">—</td></tr>
+<tr><td>Interfacial tension</td><td id="in-capillary">—</td></tr>
+</table>
+
+<p>The result applies to one selected mode of an ideal inviscid sharp-interface model, not to every possible disturbance of a real flow.</p>
+
+</div>
+
+<h2>8.30 Interactive Richardson number laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Reference density (kg/m³)
+<input id="ri-rho" type="number" value="1025">
+</label>
+
+<label>Vertical density gradient (kg/m⁴)
+<input id="ri-drho" type="number" value="-0.8">
+</label>
+
+<label>Vertical velocity gradient (s⁻¹)
+<input id="ri-du" type="number" value="0.2">
+</label>
+
+<button onclick="
+var rho=Number(document.getElementById('ri-rho').value);
+var drho=Number(document.getElementById('ri-drho').value);
+var du=Number(document.getElementById('ri-du').value);
+var out=document.getElementById('ri-result');
+if(![rho,drho,du].every(Number.isFinite)||rho&lt;=0){
+out.textContent='Invalid parameters.';
+return;
+}
+var N2=-9.81*drho/rho;
+if(du===0){
+out.textContent=
+'N² = '+N2.toFixed(6)+' s⁻² | No local shear; Richardson ratio undefined.';
+return;
+}
+var Ri=N2/(du*du);
+out.textContent=
+'N² = '+N2.toFixed(6)+' s⁻² | Ri = '+Ri.toFixed(5)+' | '+
+(N2&lt;0?'Gravitationally unstable stratification.':
+Ri&gt;0.25?'Local value exceeds the Miles–Howard threshold; check the entire profile.':
+'The sufficient stability condition is not satisfied locally.');
+">Calculate Richardson number</button>
+
+<p id="ri-result">Enter the local stratification and shear.</p>
+
+</div>
+
+<h2>8.31 Python: Rayleigh–Taylor growth spectrum</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+rho1 = 1000.0
+rho2 = 1020.0
+
+g = 9.81
+
+# Illustrative interfacial tension
+# for an ideal immiscible interface
+
+gamma = 0.03
+
+At = (
+    (rho2-rho1)
+    /(rho1+rho2)
+)
+
+kc = np.sqrt(
+    (rho2-rho1)*g/gamma
+)
+
+kmax = kc/np.sqrt(3)
+
+k = np.linspace(
+    0,1.3*kc,1000
+)
+
+sigma2 = (
+    At*g*k
+    -gamma*k**3/(rho1+rho2)
+)
+
+sigma = np.sqrt(
+    np.maximum(sigma2,0)
+)
+
+plt.plot(k,sigma)
+
+plt.axvline(
+    kc,
+    linestyle="--",
+    label="Critical wavenumber"
+)
+
+plt.axvline(
+    kmax,
+    linestyle=":",
+    label="Fastest-growing mode"
+)
+
+plt.xlabel("Wavenumber (1/m)")
+
+plt.ylabel("Growth rate (1/s)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+print("Critical wavelength:",2*np.pi/kc)
+
+print("Fastest wavelength:",2*np.pi/kmax)
+</code></pre>
+
+<h2>8.32 Python: Kelvin–Helmholtz stability map</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+rho1 = 1025.0
+rho2 = 1000.0
+
+g = 9.81
+gamma = 0.0
+
+wavelength = np.linspace(
+    0.05,5,400
+)
+
+delta_U = np.linspace(
+    0,1,300
+)
+
+L,U = np.meshgrid(
+    wavelength,
+    delta_U
+)
+
+K = 2*np.pi/L
+
+shear = (
+    rho1*rho2
+    /(rho1+rho2)**2
+    *K**2*U**2
+)
+
+gravity = (
+    (rho1-rho2)*g*K
+    /(rho1+rho2)
+)
+
+capillary = (
+    gamma*K**3
+    /(rho1+rho2)
+)
+
+sigma2 = (
+    shear-gravity-capillary
+)
+
+growth = np.sqrt(
+    np.maximum(sigma2,0)
+)
+
+plt.contourf(
+    L,U,growth,
+    levels=40,
+    cmap="viridis"
+)
+
+plt.contour(
+    L,U,sigma2,
+    levels=[0],
+    colors="white"
+)
+
+plt.colorbar(
+    label="Growth rate (1/s)"
+)
+
+plt.xlabel("Wavelength (m)")
+
+plt.ylabel("Velocity difference (m/s)")
+
+plt.show()
+</code></pre>
+
+<h2>8.33 Python: Continuous Richardson number profile</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+z = np.linspace(-2,2,1000)
+
+rho0 = 1025.0
+
+delta_rho = 2.0
+
+delta_U = 0.5
+
+density_thickness = 0.3
+
+shear_thickness = 0.4
+
+rho = (
+    rho0
+    -delta_rho/2
+    *np.tanh(z/density_thickness)
+)
+
+U = (
+    delta_U/2
+    *np.tanh(z/shear_thickness)
+)
+
+drho_dz = np.gradient(rho,z)
+
+dU_dz = np.gradient(U,z)
+
+N2 = -9.81/rho0*drho_dz
+
+Ri = np.divide(
+    N2,
+    dU_dz**2,
+    out=np.full_like(N2,np.nan),
+    where=np.abs(dU_dz) &gt; 1e-6
+)
+
+plt.plot(Ri,z)
+
+plt.axvline(
+    0.25,
+    linestyle="--",
+    label="Miles–Howard threshold"
+)
+
+plt.xlim(0,2)
+
+plt.xlabel("Gradient Richardson number")
+
+plt.ylabel("Elevation (m)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>This diagnostic calculates the local Richardson number. It does not solve the Taylor–Goldstein eigenvalue problem.</p>
+
+<h2>8.34 Instability and turbulent mixing</h2>
+
+<p>Linear instability initially amplifies small disturbances.</p>
+
+<p>As disturbance amplitudes increase, nonlinear interactions become important.</p>
+
+<p>These can produce:</p>
+
+<ul>
+<li>Vortex roll-up.</li>
+<li>Secondary instabilities.</li>
+<li>Three-dimensional motion.</li>
+<li>Turbulent stirring.</li>
+<li>Enhanced scalar gradients.</li>
+<li>Irreversible molecular mixing.</li>
+</ul>
+
+<p>Instability is a mechanism that can initiate turbulence, but linear growth alone does not determine the final mixing rate.</p>
+
+<h2>8.35 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Explain the difference between Rayleigh–Taylor and Kelvin–Helmholtz instability.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>Rayleigh–Taylor instability is driven by gravitational potential energy in an unstable density arrangement. Kelvin–Helmholtz instability is driven by velocity shear and can occur even when the density stratification is gravitationally stable.</p>
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>For an ideal Rayleigh–Taylor interface without surface tension, what happens to growth rate if wavelength is reduced by a factor of four?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+k=\frac{2\pi}{\lambda}
+\]
+
+<p>Reducing wavelength by four increases wavenumber by four.</p>
+
+\[
+\sigma\propto\sqrt k
+\]
+
+\[
+\boxed{\sigma_2/\sigma_1=2}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>A disturbance has a growth rate of 0.5 per second. Calculate its doubling time.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+t_d=\frac{\ln2}{0.5}
+\]
+
+\[
+\boxed{t_d=1.386\ \mathrm s}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Does a local gradient Richardson number of 0.2 prove that a flow is unstable?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>No. The sufficient stability condition is not satisfied at that location, but a growing mode is not guaranteed. The complete velocity and density profiles and boundary conditions must be considered.</p>
+
+</details>
+
+<h3>Question 5</h3>
+
+<p>Explain why surface tension suppresses short-wave Rayleigh–Taylor disturbances.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>Short wavelengths have large interface curvature. The associated restoring pressure increases with curvature. In the dispersion relation, the stabilising surface-tension term scales as k cubed, whereas the destabilising gravitational term scales as k.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+q'=\widehat q(z)e^{i(kx-\omega t)}
+\]
+
+\[
+\sigma=\operatorname{Im}(\omega)
+\]
+
+\[
+At=\frac{\rho_2-\rho_1}{\rho_1+\rho_2}
+\]
+
+\[
+\sigma_{\mathrm{RT}}^2=
+At\,gk-
+\frac{\gamma k^3}{\rho_1+\rho_2}
+\]
+
+\[
+\sigma_{\mathrm{KH}}^2=
+\frac{\rho_1\rho_2k^2\Delta U^2}
+{(\rho_1+\rho_2)^2}
+-
+\frac{
+(\rho_1-\rho_2)gk+\gamma k^3
+}{
+\rho_1+\rho_2
+}
+\]
+
+\[
+Ri_g=\frac{N^2}{(dU/dz)^2}
+\]
+
+\[
+\widehat w''
++
+\left[
+\frac{N^2}{(U-c)^2}
+-\frac{U''}{U-c}
+-k^2
+\right]\widehat w=0
+\]
+
+</div>
+
+`);
