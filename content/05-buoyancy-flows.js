@@ -10817,3 +10817,5298 @@ Ri_g=\frac{N^2}{(dU/dz)^2}
 </div>
 
 `);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Convection",
+String.raw`
+
+<h2>Chapter 9 — Natural Convection and Thermal Instability</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the physical origin of natural convection.</li>
+<li>Distinguish conduction, forced convection and natural convection.</li>
+<li>Derive the Rayleigh, Prandtl and Grashof numbers.</li>
+<li>Understand Rayleigh–Bénard instability.</li>
+<li>Calculate convective heat transfer using the Nusselt number.</li>
+<li>Derive thermal boundary-layer scaling.</li>
+<li>Apply convection theory to environmental and engineering flows.</li>
+</ul>
+</div>
+
+<h2>9.1 Physical origin of convection</h2>
+
+<p>Convection is the transport of heat or another scalar through fluid motion.</p>
+
+<p>Natural convection occurs when density differences generate buoyancy forces that drive the motion itself.</p>
+
+<p>Consider water heated from below. The heated water expands, becomes less dense and experiences an upward buoyancy force. Cooler water descends to replace it.</p>
+
+<p>This process establishes a circulation that transports heat more effectively than molecular conduction alone.</p>
+
+<svg viewBox="0 0 740 390" width="100%">
+<rect x="100" y="45" width="540" height="300"
+fill="#0891b2" fill-opacity=".08"
+stroke="currentColor" stroke-width="2"/>
+
+<rect x="100" y="45" width="540" height="18" fill="#2563eb"/>
+<rect x="100" y="327" width="540" height="18" fill="#dc2626"/>
+
+<rect x="100" y="63" width="540" height="35"
+fill="#2563eb" fill-opacity=".15"/>
+
+<rect x="100" y="292" width="540" height="35"
+fill="#dc2626" fill-opacity=".15"/>
+
+<g stroke="#ea580c" stroke-width="4" fill="none">
+<path d="M370 300 C180 300 140 110 300 100 C350 100 370 150 370 200"/>
+<path d="M370 300 C560 300 600 110 440 100 C390 100 370 150 370 200"/>
+<path d="M370 280 V120 M360 135 L370 120 L380 135"/>
+</g>
+
+<g stroke="#2563eb" stroke-width="4" fill="none">
+<path d="M150 125 V275 M140 260 L150 275 L160 260"/>
+<path d="M590 125 V275 M580 260 L590 275 L600 260"/>
+</g>
+
+<g fill="currentColor" font-size="15">
+<text x="280" y="30">Cold upper boundary</text>
+<text x="280" y="375">Hot lower boundary</text>
+<text x="385" y="210">Warm rising fluid</text>
+<text x="105" y="110">Cold fluid</text>
+<text x="650" y="200">H</text>
+</g>
+
+</svg>
+
+<h2>9.2 Heat-transfer mechanisms</h2>
+
+<table>
+<tr><th>Mechanism</th><th>Physical process</th></tr>
+<tr><td>Conduction</td><td>Molecular thermal diffusion</td></tr>
+<tr><td>Forced convection</td><td>Motion driven by pumps, fans or external currents</td></tr>
+<tr><td>Natural convection</td><td>Motion driven by buoyancy</td></tr>
+<tr><td>Mixed convection</td><td>Combined externally driven and buoyancy-driven motion</td></tr>
+</table>
+
+<h2>9.3 Thermal expansion</h2>
+
+<p>The volumetric thermal expansion coefficient is:</p>
+
+\[
+\boxed{
+\alpha_T=
+-\frac1{\rho}
+\left(\frac{\partial\rho}{\partial T}\right)_p
+}
+\]
+
+<p>For small temperature differences:</p>
+
+\[
+\rho\approx
+\rho_0[1-\alpha_T(T-T_0)]
+\]
+
+<p>The density perturbation is:</p>
+
+\[
+\rho'=-\rho_0\alpha_T(T-T_0)
+\]
+
+<p>Using the buoyancy definition:</p>
+
+\[
+b=-g\frac{\rho'}{\rho_0}
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+b=g\alpha_T(T-T_0)
+}
+\]
+
+<p>For ordinary fluids with positive thermal expansion coefficient, warmer fluid has positive buoyancy relative to the reference temperature.</p>
+
+<h2>9.4 Thermal diffusivity</h2>
+
+<p>Fourier's law of heat conduction is:</p>
+
+\[
+\mathbf q=-k_T\nabla T
+\]
+
+<p>Here k-T is thermal conductivity.</p>
+
+<p>Define thermal diffusivity:</p>
+
+\[
+\boxed{
+\kappa=\frac{k_T}{\rho_0c_p}
+}
+\]
+
+<table>
+<tr><th>Variable</th><th>Meaning</th><th>Units</th></tr>
+<tr><td>\(k_T\)</td><td>Thermal conductivity</td><td>W/(m K)</td></tr>
+<tr><td>\(c_p\)</td><td>Specific heat capacity</td><td>J/(kg K)</td></tr>
+<tr><td>\(\kappa\)</td><td>Thermal diffusivity</td><td>m²/s</td></tr>
+<tr><td>\(\nu\)</td><td>Kinematic viscosity</td><td>m²/s</td></tr>
+<tr><td>\(\alpha_T\)</td><td>Thermal expansion coefficient</td><td>1/K</td></tr>
+</table>
+
+<h2>9.5 Governing equations</h2>
+
+<p>Under the incompressible Boussinesq approximation:</p>
+
+\[
+\nabla\cdot\mathbf u=0
+\]
+
+\[
+\boxed{
+\frac{\partial\mathbf u}{\partial t}
++
+\mathbf u\cdot\nabla\mathbf u
+=
+-\frac1{\rho_0}\nabla p'
++\nu\nabla^2\mathbf u
++g\alpha_T(T-T_0)\mathbf e_z
+}
+\]
+
+<p>The temperature transport equation is:</p>
+
+\[
+\boxed{
+\frac{\partial T}{\partial t}
++\mathbf u\cdot\nabla T
+=
+\kappa\nabla^2T
+}
+\]
+
+<p>These equations are coupled because temperature influences buoyancy, while velocity influences temperature transport.</p>
+
+<h2>9.6 Rayleigh–Bénard convection</h2>
+
+<p>Consider a horizontal fluid layer of depth H between two plates.</p>
+
+\[
+T(0)=T_h
+\]
+
+\[
+T(H)=T_c
+\]
+
+\[
+\Delta T=T_h-T_c
+\]
+
+<p>Assume the lower plate is hotter than the upper plate.</p>
+
+<p>The stationary conduction solution satisfies:</p>
+
+\[
+\frac{d^2T}{dz^2}=0
+\]
+
+<p>Integrate twice:</p>
+
+\[
+T=C_1z+C_2
+\]
+
+<p>Apply the boundary conditions:</p>
+
+\[
+\boxed{
+T_b(z)=T_h-\frac{\Delta T}{H}z
+}
+\]
+
+<p>This is an exact stationary solution, but it may be unstable.</p>
+
+<h2>9.7 Why convection does not always begin immediately</h2>
+
+<p>Heating from below creates an unstable density gradient. However, two mechanisms oppose the growth of disturbances:</p>
+
+<ul>
+<li>Viscosity dissipates fluid motion.</li>
+<li>Thermal diffusion reduces temperature differences.</li>
+</ul>
+
+<p>Convection develops when buoyancy is sufficiently strong relative to these stabilising mechanisms.</p>
+
+<h2>9.8 Derivation of the Rayleigh number</h2>
+
+<div class="derivation">
+
+<p>Estimate the characteristic buoyancy acceleration:</p>
+
+\[
+b\sim g\alpha_T\Delta T
+\]
+
+<p>The thermal diffusion time is:</p>
+
+\[
+t_\kappa\sim\frac{H^2}{\kappa}
+\]
+
+<p>The viscous diffusion time is:</p>
+
+\[
+t_\nu\sim\frac{H^2}{\nu}
+\]
+
+<p>A buoyancy timescale is:</p>
+
+\[
+t_b\sim
+\sqrt{\frac{H}{g\alpha_T\Delta T}}
+\]
+
+<p>Construct a dimensionless ratio:</p>
+
+\[
+Ra=\frac{t_\nu t_\kappa}{t_b^2}
+\]
+
+<p>Substitute:</p>
+
+\[
+Ra=
+\frac{
+H^4/(\nu\kappa)
+}{
+H/(g\alpha_T\Delta T)
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+Ra=
+\frac{g\alpha_T\Delta T H^3}
+{\nu\kappa}
+}
+\]
+
+</div>
+
+<p>The Rayleigh number measures buoyancy forcing relative to viscous and thermal diffusion.</p>
+
+<h2>9.9 Prandtl number</h2>
+
+\[
+\boxed{
+Pr=\frac{\nu}{\kappa}
+}
+\]
+
+<p>The Prandtl number compares momentum diffusivity with thermal diffusivity.</p>
+
+<table>
+<tr><th>Fluid</th><th>Approximate Prandtl number</th></tr>
+<tr><td>Air near room temperature</td><td>0.7</td></tr>
+<tr><td>Water near room temperature</td><td>7</td></tr>
+<tr><td>Liquid metals</td><td>Much less than 1</td></tr>
+<tr><td>Viscous oils</td><td>Often much greater than 1</td></tr>
+</table>
+
+<p>These values depend on temperature and fluid composition.</p>
+
+<h2>9.10 Grashof number</h2>
+
+\[
+\boxed{
+Gr=
+\frac{g\alpha_T\Delta T H^3}{\nu^2}
+}
+\]
+
+<p>Multiplying by the Prandtl number:</p>
+
+\[
+GrPr=
+\frac{g\alpha_T\Delta T H^3}{\nu^2}
+\frac{\nu}{\kappa}
+\]
+
+\[
+\boxed{Ra=GrPr}
+\]
+
+<h2>9.11 Free-fall velocity scale</h2>
+
+<p>Balance inertial acceleration with buoyancy:</p>
+
+\[
+\frac{U_f^2}{H}
+\sim g\alpha_T\Delta T
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+U_f=\sqrt{g\alpha_T\Delta T H}
+}
+\]
+
+<p>The corresponding Reynolds number is:</p>
+
+\[
+Re_f=\frac{U_fH}{\nu}
+\]
+
+<p>Substitute the velocity scale:</p>
+
+\[
+Re_f^2=
+\frac{g\alpha_T\Delta T H^3}{\nu^2}
+\]
+
+\[
+\boxed{
+Re_f=\sqrt{\frac{Ra}{Pr}}
+}
+\]
+
+<p>This is a characteristic velocity scale, not necessarily the actual measured convection velocity.</p>
+
+<h2>9.12 Linear instability of the conduction state</h2>
+
+<p>Write the temperature as a base state plus a disturbance:</p>
+
+\[
+T=T_b(z)+\theta
+\]
+
+<p>The linearised temperature equation is:</p>
+
+\[
+\frac{\partial\theta}{\partial t}
++w\frac{dT_b}{dz}
+=
+\kappa\nabla^2\theta
+\]
+
+<p>Since:</p>
+
+\[
+\frac{dT_b}{dz}=-\frac{\Delta T}{H}
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+\frac{\partial\theta}{\partial t}
+=
+\frac{\Delta T}{H}w
++\kappa\nabla^2\theta
+}
+\]
+
+<p>Upward motion produces a positive temperature perturbation because the rising parcel originates from a warmer region.</p>
+
+<p>The linearised momentum equation is:</p>
+
+\[
+\frac{\partial\mathbf u}{\partial t}
+=
+-\frac1{\rho_0}\nabla p'
++\nu\nabla^2\mathbf u
++g\alpha_T\theta\mathbf e_z
+\]
+
+<p>Eliminating pressure gives:</p>
+
+\[
+\boxed{
+(\partial_t-\nu\nabla^2)\nabla^2w
+=
+g\alpha_T\nabla_h^2\theta
+}
+\]
+
+<p>Here the horizontal Laplacian is:</p>
+
+\[
+\nabla_h^2=
+\frac{\partial^2}{\partial x^2}
++
+\frac{\partial^2}{\partial y^2}
+\]
+
+<h2>9.13 Critical Rayleigh number: stress-free boundaries</h2>
+
+<div class="derivation">
+
+<p>For ideal stress-free, fixed-temperature boundaries, introduce a stationary marginal mode:</p>
+
+\[
+w=W\sin\left(\frac{n\pi z}{H}\right)e^{ikx}
+\]
+
+<p>Define dimensionless horizontal wavenumber:</p>
+
+\[
+a=kH
+\]
+
+<p>At marginal stability, the growth rate is zero.</p>
+
+<p>Substituting the normal mode into the coupled momentum and temperature equations gives:</p>
+
+\[
+\boxed{
+Ra=
+\frac{(a^2+n^2\pi^2)^3}{a^2}
+}
+\]
+
+<p>The first vertical mode has n = 1.</p>
+
+<p>Minimise:</p>
+
+\[
+Ra(a)=\frac{(a^2+\pi^2)^3}{a^2}
+\]
+
+<p>Taking a logarithmic derivative:</p>
+
+\[
+\frac{6a}{a^2+\pi^2}
+-\frac2a=0
+\]
+
+<p>Multiply through:</p>
+
+\[
+6a^2=2(a^2+\pi^2)
+\]
+
+\[
+4a^2=2\pi^2
+\]
+
+\[
+\boxed{
+a_c=\frac{\pi}{\sqrt2}
+}
+\]
+
+<p>Substitute into the neutral stability curve:</p>
+
+\[
+\boxed{
+Ra_c=\frac{27\pi^4}{4}
+\approx657.5
+}
+\]
+
+</div>
+
+<h2>9.14 Critical Rayleigh number: rigid boundaries</h2>
+
+<p>For two rigid, no-slip, fixed-temperature plates, the classical critical value is:</p>
+
+\[
+\boxed{Ra_c\approx1707.76}
+\]
+
+<p>The corresponding dimensionless horizontal wavenumber is approximately:</p>
+
+\[
+a_c\approx3.117
+\]
+
+<p>The preferred horizontal wavelength at onset is:</p>
+
+\[
+\lambda_c=\frac{2\pi H}{a_c}
+\]
+
+\[
+\boxed{\lambda_c\approx2.016H}
+\]
+
+<div class="warning">
+<p>The critical Rayleigh number depends on the mechanical and thermal boundary conditions. The value 1708 is not a universal threshold for every natural-convection geometry.</p>
+</div>
+
+<h2>9.15 Nusselt number</h2>
+
+<p>The Nusselt number measures the total vertical heat transfer relative to pure conduction.</p>
+
+<p>The conductive heat flux through the entire layer is:</p>
+
+\[
+q_{\mathrm{cond}}=
+k_T\frac{\Delta T}{H}
+\]
+
+<p>Define:</p>
+
+\[
+\boxed{
+Nu=
+\frac{q_{\mathrm{total}}}
+{k_T\Delta T/H}
+}
+\]
+
+<p>For pure conduction:</p>
+
+\[
+Nu=1
+\]
+
+<p>For convection-enhanced heat transfer:</p>
+
+\[
+Nu&gt;1
+\]
+
+<p>If the heat-transfer coefficient is h-T:</p>
+
+\[
+q_{\mathrm{total}}=h_T\Delta T
+\]
+
+<p>Then:</p>
+
+\[
+\boxed{
+Nu=\frac{h_TH}{k_T}
+}
+\]
+
+<h2>9.16 Thermal boundary layers</h2>
+
+<p>At sufficiently large Rayleigh numbers, the interior may become well mixed while steep temperature gradients remain near the plates.</p>
+
+<svg viewBox="0 0 700 370" width="100%">
+
+<path d="M100 30 V320 H620"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+<rect x="100" y="30" width="520" height="45"
+fill="#2563eb" fill-opacity=".12"/>
+
+<rect x="100" y="275" width="520" height="45"
+fill="#dc2626" fill-opacity=".12"/>
+
+<path d="M130 30 L360 75 L365 275 L590 320"
+stroke="#ea580c" stroke-width="4" fill="none"/>
+
+<path d="M130 30 L590 320"
+stroke="#64748b" stroke-dasharray="6 5" fill="none"/>
+
+<g fill="currentColor" font-size="14">
+<text x="60" y="40">H</text>
+<text x="65" y="320">0</text>
+<text x="120" y="345">Cold</text>
+<text x="570" y="345">Hot</text>
+<text x="400" y="170">Well-mixed interior</text>
+<text x="390" y="60">Thermal boundary layer</text>
+<text x="390" y="305">Thermal boundary layer</text>
+<text x="310" y="365">Temperature</text>
+</g>
+
+</svg>
+
+<p>The dashed line represents pure conduction. The solid line represents an idealised convective temperature profile.</p>
+
+<h2>9.17 Tutorial derivation: Boundary-layer thickness</h2>
+
+<div class="derivation">
+
+<p>Assume the upper and lower thermal boundary layers have equal thickness delta.</p>
+
+<p>Each boundary layer accommodates approximately half the total temperature difference:</p>
+
+\[
+\Delta T_{\mathrm{BL}}\approx\frac{\Delta T}{2}
+\]
+
+<p>Estimate the heat flux by conduction across one boundary layer:</p>
+
+\[
+q\sim k_T\frac{\Delta T/2}{\delta}
+\]
+
+<p>Substitute into the Nusselt number:</p>
+
+\[
+Nu\sim
+\frac{k_T\Delta T/(2\delta)}
+{k_T\Delta T/H}
+\]
+
+<p>Cancel common factors:</p>
+
+\[
+\boxed{
+Nu\sim\frac{H}{2\delta}
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\delta\sim\frac{H}{2Nu}
+}
+\]
+
+<p>Suppose the high-Rayleigh-number heat transfer scales as:</p>
+
+\[
+Nu\sim C Ra^{1/3}
+\]
+
+<p>Then:</p>
+
+\[
+\boxed{
+\frac{\delta}{H}
+\sim\frac1{2C}Ra^{-1/3}
+}
+\]
+
+</div>
+
+<h2>9.18 Rayleigh number within the boundary layer</h2>
+
+<p>Use the boundary-layer thickness and temperature difference as characteristic scales:</p>
+
+\[
+Ra_\delta=
+\frac{
+g\alpha_T(\Delta T/2)\delta^3
+}{
+\nu\kappa
+}
+\]
+
+<p>Divide by the full-layer Rayleigh number:</p>
+
+\[
+\frac{Ra_\delta}{Ra}
+=
+\frac12
+\left(\frac{\delta}{H}\right)^3
+\]
+
+<p>Substitute the boundary-layer scaling:</p>
+
+\[
+Ra_\delta
+\sim
+\frac{Ra}{2}
+\left(
+\frac1{2CRa^{1/3}}
+\right)^3
+\]
+
+<p>Simplify:</p>
+
+\[
+\boxed{
+Ra_\delta\sim\frac1{16C^3}
+}
+\]
+
+<p>The boundary-layer Rayleigh number becomes independent of the full-layer Rayleigh number under the assumed one-third scaling.</p>
+
+<div class="exam-tip">
+<p>This is the central result of the thermal boundary-layer scaling problem. Do not automatically equate the local boundary-layer Rayleigh number to 1708: its actual instability threshold depends on the boundary-layer geometry and dynamics.</p>
+</div>
+
+<h2>9.19 Worked example: Water heated from below</h2>
+
+<div class="worked-example">
+
+<p>Consider a water layer with:</p>
+
+\[
+H=0.1\ \mathrm m
+\]
+
+\[
+\Delta T=10\ \mathrm K
+\]
+
+\[
+\alpha_T=2.1\times10^{-4}\ \mathrm{K^{-1}}
+\]
+
+\[
+\nu=10^{-6}\ \mathrm{m^2/s}
+\]
+
+\[
+\kappa=1.4\times10^{-7}\ \mathrm{m^2/s}
+\]
+
+<h3>Step 1: Rayleigh number</h3>
+
+\[
+Ra=
+\frac{
+9.81(2.1\times10^{-4})(10)(0.1)^3
+}{
+(10^{-6})(1.4\times10^{-7})
+}
+\]
+
+\[
+\boxed{Ra\approx1.47\times10^8}
+\]
+
+<h3>Step 2: Prandtl number</h3>
+
+\[
+Pr=\frac{10^{-6}}{1.4\times10^{-7}}
+\]
+
+\[
+\boxed{Pr\approx7.14}
+\]
+
+<h3>Step 3: Interpret the result</h3>
+
+<p>The Rayleigh number greatly exceeds the classical rigid-boundary onset threshold. Significant convection is expected under the ideal Rayleigh–Bénard configuration.</p>
+
+<h3>Step 4: Illustrative heat-transfer estimate</h3>
+
+<p>Assume the illustrative correlation:</p>
+
+\[
+Nu=0.1Ra^{1/3}
+\]
+
+\[
+Nu\approx52.8
+\]
+
+<p>This coefficient is assumed for demonstration rather than supplied as a universal correlation.</p>
+
+<h3>Step 5: Boundary-layer thickness</h3>
+
+\[
+\delta\sim\frac{0.1}{2(52.8)}
+\]
+
+\[
+\boxed{\delta\approx0.947\ \mathrm{mm}}
+\]
+
+<h3>Step 6: Boundary-layer Rayleigh number</h3>
+
+\[
+Ra_\delta\sim\frac1{16(0.1)^3}
+\]
+
+\[
+\boxed{Ra_\delta\sim62.5}
+\]
+
+</div>
+
+<h2>9.20 Effect of geometric scale</h2>
+
+<p>The Rayleigh number depends on the cube of the characteristic length:</p>
+
+\[
+Ra\propto H^3
+\]
+
+<p>Doubling the depth increases the Rayleigh number by a factor of eight if all other properties remain unchanged.</p>
+
+<p>This explains why environmental convection can occur at extremely large Rayleigh numbers despite relatively modest temperature differences.</p>
+
+<h2>9.21 Engineering applications</h2>
+
+<ul>
+<li>Natural ventilation of buildings.</li>
+<li>Atmospheric boundary-layer convection.</li>
+<li>Cooling of electronic equipment.</li>
+<li>Thermal circulation in reservoirs.</li>
+<li>Oceanic convection.</li>
+<li>Passive cooling systems.</li>
+</ul>
+
+<p>Different applications require different characteristic lengths, boundary conditions and heat-transfer correlations.</p>
+
+<h2>9.22 Interactive convection laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Layer depth H (m)
+<input id="cv-H" type="number" value="0.1" step="0.01">
+</label>
+
+<label>Temperature difference (K)
+<input id="cv-T" type="number" value="10">
+</label>
+
+<label>Thermal expansion coefficient (1/K)
+<input id="cv-a" type="number" value="0.00021" step="0.00001">
+</label>
+
+<label>Kinematic viscosity (m²/s)
+<input id="cv-nu" type="number" value="0.000001" step="any">
+</label>
+
+<label>Thermal diffusivity (m²/s)
+<input id="cv-k" type="number" value="0.00000014" step="any">
+</label>
+
+<label>Illustrative Nusselt coefficient C
+<input id="cv-C" type="number" value="0.1" step="0.01">
+</label>
+
+<button onclick="
+var ids=['H','T','a','nu','k','C'];
+var v=ids.map(function(s){return Number(document.getElementById('cv-'+s).value);});
+var out=document.getElementById('cv-result');
+if(!v.every(Number.isFinite)||Math.min.apply(null,v)&lt;=0){
+out.textContent='All inputs must be positive and finite.';
+return;
+}
+var H=v[0],T=v[1],a=v[2],nu=v[3],k=v[4],C=v[5];
+var Ra=9.81*a*T*H**3/(nu*k);
+var Pr=nu/k;
+var Gr=Ra/Pr;
+var U=Math.sqrt(9.81*a*T*H);
+var Nu=Math.max(1,C*Math.pow(Ra,1/3));
+if(Ra&lt;1707.76){Nu=1;}
+var d=H/(2*Nu);
+out.textContent=
+'Ra = '+Ra.toExponential(4)+' | '+
+'Pr = '+Pr.toFixed(4)+' | '+
+'Gr = '+Gr.toExponential(4)+' | '+
+'Free-fall velocity = '+U.toFixed(5)+' m/s | '+
+'Illustrative Nu = '+Nu.toFixed(3)+' | '+
+'Thermal layer estimate = '+(1000*d).toFixed(4)+' mm | '+
+(Ra&gt;1707.76?'Above rigid-plate onset threshold.':'Below rigid-plate onset threshold.');
+">Calculate convection parameters</button>
+
+<p id="cv-result">Enter the fluid properties and thermal forcing.</p>
+
+<p>The Nusselt correlation is illustrative and is not validated near the onset of convection. The boundary-layer estimate is meaningful primarily when Nu is substantially greater than one.</p>
+
+</div>
+
+<h2>9.23 Python: Rayleigh number and heat-transfer scaling</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+def convection_parameters(
+    H,delta_T,alpha,nu,kappa,g=9.81
+):
+
+    values = [H,delta_T,alpha,nu,kappa,g]
+
+    if not np.all(np.isfinite(values)):
+        raise ValueError("Nonfinite input")
+
+    if min(values) &lt;= 0:
+        raise ValueError("Positive inputs required")
+
+    Ra = (
+        g*alpha*delta_T*H**3
+        /(nu*kappa)
+    )
+
+    Pr = nu/kappa
+
+    Gr = Ra/Pr
+
+    U = np.sqrt(g*alpha*delta_T*H)
+
+    return Ra,Pr,Gr,U
+
+
+Ra,Pr,Gr,U = convection_parameters(
+    H=0.1,
+    delta_T=10,
+    alpha=2.1e-4,
+    nu=1e-6,
+    kappa=1.4e-7
+)
+
+print("Rayleigh number:",Ra)
+print("Prandtl number:",Pr)
+print("Grashof number:",Gr)
+print("Free-fall velocity:",U)
+
+Ra_values = np.logspace(6,12,300)
+
+C = 0.1
+
+Nu = C*Ra_values**(1/3)
+
+delta_ratio = 1/(2*Nu)
+
+plt.loglog(Ra_values,Nu)
+plt.xlabel("Rayleigh number")
+plt.ylabel("Illustrative Nusselt number")
+plt.grid(True,which="both",alpha=0.3)
+plt.show()
+
+plt.loglog(Ra_values,delta_ratio)
+plt.xlabel("Rayleigh number")
+plt.ylabel("Relative thermal layer thickness")
+plt.grid(True,which="both",alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>9.24 Python: Neutral stability curve</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+a = np.linspace(0.2,8,1000)
+
+for n in [1,2,3]:
+
+    Ra = (
+        (a*a+n*n*np.pi**2)**3
+        /a**2
+    )
+
+    plt.semilogy(
+        a,Ra,
+        label=f"Vertical mode {n}"
+    )
+
+ac = np.pi/np.sqrt(2)
+
+Rac = 27*np.pi**4/4
+
+plt.scatter(
+    [ac],[Rac],
+    label="Critical mode"
+)
+
+plt.xlabel("Dimensionless horizontal wavenumber")
+plt.ylabel("Neutral Rayleigh number")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+print("Critical Rayleigh number:",Rac)
+</code></pre>
+
+<h2>9.25 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Explain why heating a fluid from below can cause instability.</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Heating reduces density near the bottom. A displaced warm parcel is lighter than its surroundings and experiences an upward force, amplifying the displacement. Convection develops when this mechanism overcomes viscous and thermal diffusion.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>If the fluid depth triples, by what factor does the Rayleigh number increase?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+Ra\propto H^3
+\]
+
+\[
+\boxed{Ra_2/Ra_1=27}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Derive the thermal boundary-layer thickness assuming Nusselt number scales as the cube root of Rayleigh number.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+Nu\sim\frac{H}{2\delta}
+\]
+
+\[
+Nu\sim CRa^{1/3}
+\]
+
+\[
+\boxed{
+\delta\sim\frac{H}{2C}Ra^{-1/3}
+}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Why is the Rayleigh number not sufficient to determine the exact heat-transfer rate?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Heat transfer also depends on Prandtl number, geometry, boundary conditions, flow regime and the validity of the selected empirical or theoretical correlation.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+Ra=\frac{g\alpha_T\Delta TH^3}{\nu\kappa}
+\]
+
+\[
+Pr=\frac{\nu}{\kappa}
+\]
+
+\[
+Ra=GrPr
+\]
+
+\[
+U_f=\sqrt{g\alpha_T\Delta TH}
+\]
+
+\[
+Nu=\frac{qH}{k_T\Delta T}
+\]
+
+\[
+\delta\sim\frac{H}{2Nu}
+\]
+
+\[
+Ra_\delta\sim\frac1{16C^3}
+\quad\text{if }Nu\sim CRa^{1/3}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Internal waves",
+String.raw`
+
+<h2>Chapter 10 — Internal Gravity Waves</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the restoring force in a stably stratified fluid.</li>
+<li>Derive the buoyancy frequency.</li>
+<li>Derive the internal gravity-wave equation.</li>
+<li>Understand the internal-wave dispersion relation.</li>
+<li>Calculate phase and group velocities.</li>
+<li>Understand internal-wave energy propagation.</li>
+<li>Analyse two-layer interfacial waves and finite-depth modes.</li>
+</ul>
+</div>
+
+<h2>10.1 What is an internal gravity wave?</h2>
+
+<p>Internal gravity waves are oscillatory motions supported by stable density stratification.</p>
+
+<p>They occur within the fluid rather than exclusively at its free surface.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>Oceanic internal tides.</li>
+<li>Atmospheric gravity waves.</li>
+<li>Internal seiches in lakes and reservoirs.</li>
+<li>Waves generated by tidal flow over submarine topography.</li>
+</ul>
+
+<svg viewBox="0 0 760 350" width="100%">
+
+<rect x="30" y="35" width="700" height="280"
+fill="#0891b2" fill-opacity=".08"
+stroke="currentColor"/>
+
+<path d="M30 130
+Q110 65 190 130
+T350 130 T510 130 T670 130 L730 130"
+stroke="#60a5fa" stroke-width="2" fill="none"/>
+
+<path d="M30 190
+Q110 125 190 190
+T350 190 T510 190 T670 190 L730 190"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<path d="M30 250
+Q110 185 190 250
+T350 250 T510 250 T670 250 L730 250"
+stroke="#1d4ed8" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="15">
+<text x="260" y="22">Nearly undisturbed free surface</text>
+<text x="50" y="70">Lighter water</text>
+<text x="50" y="300">Denser water</text>
+<text x="450" y="280">Oscillating isopycnals</text>
+</g>
+
+</svg>
+
+<p>Isopycnals are surfaces of constant density. Their displacement represents the internal-wave motion.</p>
+
+<h2>10.2 Stable density stratification</h2>
+
+<p>Take z as positive upwards.</p>
+
+<p>A stable density profile satisfies:</p>
+
+\[
+\frac{d\overline\rho}{dz}&lt;0
+\]
+
+<p>Dense fluid lies beneath lighter fluid.</p>
+
+<p>When a parcel is displaced upwards without immediately exchanging density with its surroundings, it becomes heavier than the ambient fluid at its new elevation.</p>
+
+<p>The resulting buoyancy force acts downwards.</p>
+
+<h2>10.3 Derivation of buoyancy frequency</h2>
+
+<div class="derivation">
+
+<p>Consider a parcel initially located at z0.</p>
+
+<p>Displace it vertically by a small distance zeta.</p>
+
+<p>The ambient density at its new position is approximately:</p>
+
+\[
+\overline\rho(z_0+\zeta)
+\approx
+\overline\rho(z_0)
++
+\frac{d\overline\rho}{dz}\zeta
+\]
+
+<p>The parcel retains its original density:</p>
+
+\[
+\rho_p=\overline\rho(z_0)
+\]
+
+<p>Its density anomaly relative to the surroundings is:</p>
+
+\[
+\rho'=
+\rho_p-\overline\rho(z_0+\zeta)
+\]
+
+\[
+\boxed{
+\rho'=
+-\frac{d\overline\rho}{dz}\zeta
+}
+\]
+
+<p>Apply Newton's second law per unit mass:</p>
+
+\[
+\frac{d^2\zeta}{dt^2}
+=
+-g\frac{\rho'}{\rho_0}
+\]
+
+<p>Substitute the density anomaly:</p>
+
+\[
+\frac{d^2\zeta}{dt^2}
+=
+\frac{g}{\rho_0}
+\frac{d\overline\rho}{dz}\zeta
+\]
+
+<p>Define:</p>
+
+\[
+\boxed{
+N^2=
+-\frac{g}{\rho_0}
+\frac{d\overline\rho}{dz}
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{d^2\zeta}{dt^2}+N^2\zeta=0
+}
+\]
+
+</div>
+
+<h2>10.4 Parcel oscillation solution</h2>
+
+<p>The general solution for constant positive N squared is:</p>
+
+\[
+\zeta(t)=A\cos Nt+B\sin Nt
+\]
+
+<p>For an initial displacement zeta-0 and zero initial velocity:</p>
+
+\[
+\boxed{
+\zeta(t)=\zeta_0\cos Nt
+}
+\]
+
+<p>The vertical velocity is:</p>
+
+\[
+w=-N\zeta_0\sin Nt
+\]
+
+<p>The buoyancy period is:</p>
+
+\[
+\boxed{
+T_N=\frac{2\pi}{N}
+}
+\]
+
+<p>The buoyancy frequency is an angular frequency with units of inverse seconds.</p>
+
+<h2>10.5 Stability interpretation</h2>
+
+<table>
+<tr><th>Condition</th><th>Behaviour</th></tr>
+<tr><td>\(N^2&gt;0\)</td><td>Stable stratification; restoring buoyancy</td></tr>
+<tr><td>\(N^2=0\)</td><td>Neutral stratification</td></tr>
+<tr><td>\(N^2&lt;0\)</td><td>Unstable stratification; growing parcel displacement</td></tr>
+</table>
+
+<h2>10.6 Temperature stratification</h2>
+
+<p>For a Boussinesq fluid whose density depends approximately linearly on temperature:</p>
+
+\[
+\frac{d\overline\rho}{dz}
+=
+-\rho_0\alpha_T
+\frac{d\overline T}{dz}
+\]
+
+<p>Substitute into the buoyancy-frequency definition:</p>
+
+\[
+\boxed{
+N^2=g\alpha_T\frac{d\overline T}{dz}
+}
+\]
+
+<p>This expression assumes positive thermal expansion and neglects other density influences such as salinity and compressibility.</p>
+
+<h2>10.7 Worked example: Ocean stratification</h2>
+
+<div class="worked-example">
+
+<p>Suppose water density decreases upwards by 2 kg/m³ over a vertical distance of 20 m.</p>
+
+\[
+\rho_0=1025\ \mathrm{kg/m^3}
+\]
+
+<h3>Step 1: Density gradient</h3>
+
+\[
+\frac{d\overline\rho}{dz}
+=
+-\frac2{20}
+\]
+
+\[
+=-0.1\ \mathrm{kg/m^4}
+\]
+
+<h3>Step 2: Buoyancy frequency</h3>
+
+\[
+N^2=
+-\frac{9.81}{1025}(-0.1)
+\]
+
+\[
+N^2=9.5707\times10^{-4}\ \mathrm{s^{-2}}
+\]
+
+\[
+\boxed{N=0.03094\ \mathrm{s^{-1}}}
+\]
+
+<h3>Step 3: Oscillation period</h3>
+
+\[
+T_N=\frac{2\pi}{0.03094}
+\]
+
+\[
+\boxed{T_N\approx203.1\ \mathrm s}
+\]
+
+</div>
+
+<h2>10.8 Linear governing equations</h2>
+
+<p>Consider a stationary, uniformly stratified, inviscid Boussinesq fluid.</p>
+
+<p>Neglect rotation and molecular diffusion.</p>
+
+<p>The two-dimensional linearised equations are:</p>
+
+\[
+\frac{\partial u}{\partial t}
+=
+-\frac1{\rho_0}\frac{\partial p'}{\partial x}
+\]
+
+\[
+\frac{\partial w}{\partial t}
+=
+-\frac1{\rho_0}\frac{\partial p'}{\partial z}
++b'
+\]
+
+\[
+\boxed{
+\frac{\partial b'}{\partial t}
++N^2w=0
+}
+\]
+
+\[
+\frac{\partial u}{\partial x}
++
+\frac{\partial w}{\partial z}=0
+\]
+
+<h2>10.9 Derivation of the internal-wave equation</h2>
+
+<div class="derivation">
+
+<p>Differentiate horizontal momentum with respect to x:</p>
+
+\[
+u_{xt}=-\frac1{\rho_0}p'_{xx}
+\]
+
+<p>Differentiate vertical momentum with respect to z:</p>
+
+\[
+w_{zt}=-\frac1{\rho_0}p'_{zz}+b'_z
+\]
+
+<p>Add both equations and use continuity:</p>
+
+\[
+0=-\frac1{\rho_0}\nabla^2p'+b'_z
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\nabla^2p'=\rho_0b'_z
+}
+\]
+
+<p>Apply the Laplacian to vertical momentum:</p>
+
+\[
+\nabla^2w_t
+=
+-\frac1{\rho_0}
+\frac{\partial}{\partial z}
+\nabla^2p'
++\nabla^2b'
+\]
+
+<p>Substitute the pressure equation:</p>
+
+\[
+\nabla^2w_t=-b'_{zz}+\nabla^2b'
+\]
+
+<p>Cancel the vertical derivative terms:</p>
+
+\[
+\nabla^2w_t=b'_{xx}
+\]
+
+<p>Differentiate with respect to time:</p>
+
+\[
+\nabla^2w_{tt}=b'_{xxt}
+\]
+
+<p>Use the buoyancy equation:</p>
+
+\[
+b'_t=-N^2w
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+\frac{\partial^2}{\partial t^2}
+\nabla^2w
++
+N^2\frac{\partial^2w}{\partial x^2}
+=0
+}
+\]
+
+</div>
+
+<h2>10.10 Plane-wave solution</h2>
+
+<p>Assume a plane wave:</p>
+
+\[
+w=\widehat w e^{i(kx+mz-\omega t)}
+\]
+
+<p>Where:</p>
+
+<ul>
+<li>k is horizontal wavenumber.</li>
+<li>m is vertical wavenumber.</li>
+<li>omega is angular frequency.</li>
+</ul>
+
+<p>The differential operators become:</p>
+
+\[
+\frac{\partial^2}{\partial t^2}
+\rightarrow-\omega^2
+\]
+
+\[
+\nabla^2\rightarrow-(k^2+m^2)
+\]
+
+\[
+\frac{\partial^2}{\partial x^2}
+\rightarrow-k^2
+\]
+
+<p>Substitute into the wave equation:</p>
+
+\[
+\omega^2(k^2+m^2)-N^2k^2=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\omega^2=
+N^2\frac{k^2}{k^2+m^2}
+}
+\]
+
+<h2>10.11 Frequency restriction</h2>
+
+<p>Because:</p>
+
+\[
+0\leq
+\frac{k^2}{k^2+m^2}
+\leq1
+\]
+
+<p>Freely propagating internal gravity waves in the ideal non-rotating model satisfy:</p>
+
+\[
+\boxed{0&lt;\omega\leq N}
+\]
+
+<p>For a specified horizontal wavenumber and frequency:</p>
+
+\[
+\omega^2m^2=k^2(N^2-\omega^2)
+\]
+
+\[
+\boxed{
+m^2=k^2
+\left(
+\frac{N^2}{\omega^2}-1
+\right)
+}
+\]
+
+<p>When the frequency exceeds N, the vertical wavenumber becomes imaginary and the corresponding vertical structure is evanescent rather than freely propagating.</p>
+
+<h2>10.12 Wavevector geometry</h2>
+
+<p>Define the wavevector magnitude:</p>
+
+\[
+K=\sqrt{k^2+m^2}
+\]
+
+<p>Let theta be the angle of the wavevector measured from the horizontal.</p>
+
+\[
+\cos\theta=\frac{k}{K}
+\]
+
+<p>For positive k and positive frequency:</p>
+
+\[
+\boxed{\omega=N\cos\theta}
+\]
+
+<p>If an angle is instead measured from the vertical, the corresponding expression uses sine. Always define the angle convention before applying the formula.</p>
+
+<h2>10.13 Phase velocity</h2>
+
+<p>The vector phase velocity is:</p>
+
+\[
+\boxed{
+\mathbf c_p=
+\frac{\omega}{K^2}
+(k,m)
+}
+\]
+
+<p>Its magnitude is:</p>
+
+\[
+|\mathbf c_p|=\frac{\omega}{K}
+\]
+
+<p>The horizontal phase speed measured at fixed elevation is:</p>
+
+\[
+\boxed{
+c_{px}^*=\frac{\omega}{k}
+}
+\]
+
+<p>Do not confuse this horizontal phase speed with the horizontal component of the vector phase velocity.</p>
+
+<h2>10.14 Group velocity</h2>
+
+<div class="derivation">
+
+<p>For positive horizontal wavenumber:</p>
+
+\[
+\omega=\frac{Nk}{\sqrt{k^2+m^2}}
+\]
+
+<p>Differentiate with respect to k:</p>
+
+\[
+c_{gx}=
+\frac{\partial\omega}{\partial k}
+\]
+
+\[
+c_{gx}
+=
+N(k^2+m^2)^{-1/2}
+-
+Nk^2(k^2+m^2)^{-3/2}
+\]
+
+<p>Combine terms:</p>
+
+\[
+\boxed{
+c_{gx}=
+\frac{Nm^2}{(k^2+m^2)^{3/2}}
+}
+\]
+
+<p>Differentiate with respect to m:</p>
+
+\[
+\boxed{
+c_{gz}=
+-\frac{Nkm}{(k^2+m^2)^{3/2}}
+}
+\]
+
+</div>
+
+<h2>10.15 Orthogonality of phase and group velocity</h2>
+
+<p>Take the dot product between the wavevector and group velocity:</p>
+
+\[
+\mathbf K\cdot\mathbf c_g
+=
+kc_{gx}+mc_{gz}
+\]
+
+<p>Substitute:</p>
+
+\[
+=
+\frac{Nkm^2}{K^3}
+-
+\frac{Nkm^2}{K^3}
+\]
+
+\[
+=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\mathbf c_p\cdot\mathbf c_g=0
+}
+\]
+
+<p>The phase and energy propagation directions are perpendicular in this ideal uniformly stratified internal-wave model.</p>
+
+<svg viewBox="0 0 720 370" width="100%">
+
+<g stroke="#64748b" stroke-width="2" stroke-dasharray="5 5">
+<path d="M60 60 L360 360"/>
+<path d="M160 20 L500 360"/>
+<path d="M300 20 L640 360"/>
+<path d="M440 20 L700 280"/>
+</g>
+
+<path d="M350 200 H680 M350 200 V20"
+stroke="currentColor" stroke-width="1" fill="none"/>
+
+<path d="M350 200 L490 60
+M470 65 L490 60 L485 80"
+stroke="#ea580c" stroke-width="4" fill="none"/>
+
+<path d="M350 200 L490 340
+M470 335 L490 340 L485 320"
+stroke="#2563eb" stroke-width="4" fill="none"/>
+
+<g fill="currentColor" font-size="15">
+<text x="500" y="60">Phase propagation</text>
+<text x="500" y="340">Energy propagation</text>
+<text x="680" y="190">x</text>
+<text x="360" y="20">z</text>
+<text x="40" y="35">Constant-phase lines</text>
+</g>
+
+</svg>
+
+<h2>10.16 Particle velocity polarisation</h2>
+
+<p>Substitute the plane wave into continuity:</p>
+
+\[
+ik\widehat u+im\widehat w=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\widehat u=-\frac mk\widehat w
+}
+\]
+
+<p>The velocity is perpendicular to the wavevector.</p>
+
+<p>Unlike surface gravity waves, whose first-order particle trajectories are generally elliptical, a single ideal non-rotating internal plane wave has linear particle oscillations.</p>
+
+<h2>10.17 Internal-wave energy</h2>
+
+<p>The kinetic energy per unit reference mass is:</p>
+
+\[
+E_K=\frac12(u^2+w^2)
+\]
+
+<p>The available potential energy for small displacements in constant stratification is:</p>
+
+\[
+E_P=\frac12N^2\zeta^2
+\]
+
+<p>Because:</p>
+
+\[
+b'=-N^2\zeta
+\]
+
+<p>We can write:</p>
+
+\[
+\boxed{
+E_P=\frac{b'^2}{2N^2}
+}
+\]
+
+<p>The total linear wave energy per unit mass is:</p>
+
+\[
+\boxed{
+E=\frac12|\mathbf u|^2+
+\frac{b'^2}{2N^2}
+}
+\]
+
+<p>For a monochromatic freely propagating plane wave, time-averaged kinetic and available potential energies are equal.</p>
+
+<h2>10.18 Worked example: Internal-wave propagation</h2>
+
+<div class="worked-example">
+
+<p>Consider:</p>
+
+\[
+N=0.02\ \mathrm{s^{-1}}
+\]
+
+\[
+\lambda_x=100\ \mathrm m
+\]
+
+\[
+\lambda_z=50\ \mathrm m
+\]
+
+<h3>Step 1: Wavenumbers</h3>
+
+\[
+k=\frac{2\pi}{100}
+=0.062832\ \mathrm{m^{-1}}
+\]
+
+\[
+m=\frac{2\pi}{50}
+=0.125664\ \mathrm{m^{-1}}
+\]
+
+<h3>Step 2: Angular frequency</h3>
+
+\[
+\omega=
+\frac{0.02}{\sqrt5}
+\]
+
+\[
+\boxed{\omega=0.008944\ \mathrm{s^{-1}}}
+\]
+
+<h3>Step 3: Period</h3>
+
+\[
+T=\frac{2\pi}{\omega}
+\]
+
+\[
+\boxed{T\approx702.5\ \mathrm s}
+\]
+
+<h3>Step 4: Horizontal phase speed</h3>
+
+\[
+\frac{\omega}{k}
+\approx0.14235\ \mathrm{m/s}
+\]
+
+<h3>Step 5: Group velocity</h3>
+
+\[
+\boxed{
+c_{gx}\approx0.11388\ \mathrm{m/s}
+}
+\]
+
+\[
+\boxed{
+c_{gz}\approx-0.05694\ \mathrm{m/s}
+}
+\]
+
+<p>The vertical component of energy propagation is opposite to the vertical component of phase propagation.</p>
+
+</div>
+
+<h2>10.19 Finite-depth internal-wave modes</h2>
+
+<p>Consider a uniformly stratified fluid of depth H bounded by rigid horizontal boundaries.</p>
+
+<p>The vertical velocity must satisfy:</p>
+
+\[
+w(0)=w(H)=0
+\]
+
+<p>The vertical structure can be written:</p>
+
+\[
+\widehat w_n(z)=
+A_n\sin\left(\frac{n\pi z}{H}\right)
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+m_n=\frac{n\pi}{H}
+}
+\]
+
+<p>The modal dispersion relation is:</p>
+
+\[
+\boxed{
+\omega_n^2=
+\frac{N^2k^2}
+{k^2+(n\pi/H)^2}
+}
+\]
+
+<p>For long horizontal wavelengths:</p>
+
+\[
+k\ll m_n
+\]
+
+<p>The horizontal phase speed approaches:</p>
+
+\[
+\boxed{
+c_n\approx\frac{NH}{n\pi}
+}
+\]
+
+<p>Higher vertical modes propagate more slowly in this long-wave limit.</p>
+
+<h2>10.20 Two-layer interfacial waves</h2>
+
+<p>Consider a lower layer of density rho-l and depth h-l, and an upper layer of density rho-u and depth h-u.</p>
+
+<p>Assume stable stratification and small relative density differences.</p>
+
+\[
+g'=g\frac{\rho_l-\rho_u}{\rho_0}
+\]
+
+<p>For long waves under a rigid lid, conservation of layer volume gives:</p>
+
+\[
+h_lu_l+h_uu_u=0
+\]
+
+<p>Linearised continuity in the lower layer gives:</p>
+
+\[
+\eta_t+h_lu_{l,x}=0
+\]
+
+<p>The difference between the layer momentum equations gives:</p>
+
+\[
+u_{l,t}-u_{u,t}=-g'\eta_x
+\]
+
+<p>Eliminate the velocities to obtain:</p>
+
+\[
+\eta_{tt}
+=
+g'\frac{h_lh_u}{h_l+h_u}\eta_{xx}
+\]
+
+<p>Therefore the internal long-wave speed is:</p>
+
+\[
+\boxed{
+c=
+\sqrt{
+g'\frac{h_lh_u}{h_l+h_u}
+}
+}
+\]
+
+<p>For an upper layer much deeper than the lower layer:</p>
+
+\[
+h_u\gg h_l
+\]
+
+\[
+\boxed{c\approx\sqrt{g'h_l}}
+\]
+
+<h2>10.21 Finite-wavelength interfacial dispersion</h2>
+
+<p>For two inviscid layers between rigid horizontal boundaries, neglecting interfacial tension:</p>
+
+\[
+\boxed{
+\omega^2=
+\frac{
+(\rho_l-\rho_u)gk
+}{
+\rho_l\coth(kh_l)+
+\rho_u\coth(kh_u)
+}
+}
+\]
+
+<p>Under the Boussinesq approximation:</p>
+
+\[
+\omega^2=
+\frac{
+g'k
+}{
+\coth(kh_l)+\coth(kh_u)
+}
+\]
+
+<p>In the long-wave limit:</p>
+
+\[
+\coth(kh)\approx\frac1{kh}
+\]
+
+<p>This recovers the two-layer long-wave speed derived above.</p>
+
+<h2>10.22 Worked example: Internal seiche</h2>
+
+<div class="worked-example">
+
+<p>A rectangular reservoir has:</p>
+
+\[
+L=1000\ \mathrm m
+\]
+
+\[
+h_l=15\ \mathrm m
+\]
+
+\[
+h_u=5\ \mathrm m
+\]
+
+\[
+\rho_l-\rho_u=2\ \mathrm{kg/m^3}
+\]
+
+\[
+\rho_0=1000\ \mathrm{kg/m^3}
+\]
+
+<p>Reduced gravity:</p>
+
+\[
+g'=9.81\frac2{1000}
+\]
+
+\[
+g'=0.01962\ \mathrm{m/s^2}
+\]
+
+<p>Internal long-wave speed:</p>
+
+\[
+c=
+\sqrt{
+0.01962\frac{15(5)}{20}
+}
+\]
+
+\[
+\boxed{c\approx0.2712\ \mathrm{m/s}}
+\]
+
+<p>The fundamental standing-wave period is approximately:</p>
+
+\[
+T_1=\frac{2L}{c}
+\]
+
+\[
+\boxed{T_1\approx2.05\ \mathrm{hours}}
+\]
+
+</div>
+
+<h2>10.23 Rotation: supplementary extension</h2>
+
+<p>For sufficiently large geophysical flows, Earth's rotation introduces the Coriolis frequency f.</p>
+
+<p>The inertia-gravity-wave dispersion relation in a uniformly stratified rotating fluid becomes:</p>
+
+\[
+\boxed{
+\omega^2=
+\frac{N^2k_h^2+f^2m^2}
+{k_h^2+m^2}
+}
+\]
+
+<p>For the usual oceanic case where N exceeds the magnitude of f:</p>
+
+\[
+|f|\leq\omega\leq N
+\]
+
+<p>This is an extension beyond the basic non-rotating derivation.</p>
+
+<h2>10.24 Interactive internal-wave laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Buoyancy frequency N (1/s)
+<input id="iw-N" type="number" value="0.02" step="0.001">
+</label>
+
+<label>Horizontal wavelength (m)
+<input id="iw-Lx" type="number" value="100">
+</label>
+
+<label>Vertical wavelength magnitude (m)
+<input id="iw-Lz" type="number" value="50">
+</label>
+
+<label>Vertical wavenumber sign
+<select id="iw-sign">
+<option value="1">Positive</option>
+<option value="-1">Negative</option>
+</select>
+</label>
+
+<button onclick="
+var N=Number(document.getElementById('iw-N').value);
+var Lx=Number(document.getElementById('iw-Lx').value);
+var Lz=Number(document.getElementById('iw-Lz').value);
+var sign=Number(document.getElementById('iw-sign').value);
+var out=document.getElementById('iw-result');
+if(![N,Lx,Lz].every(Number.isFinite)||Math.min(N,Lx,Lz)&lt;=0){
+out.textContent='Positive finite inputs required.';
+return;
+}
+var k=2*Math.PI/Lx;
+var m=sign*2*Math.PI/Lz;
+var K=Math.hypot(k,m);
+var omega=N*k/K;
+var cgx=N*m*m/K**3;
+var cgz=-N*k*m/K**3;
+out.textContent=
+'Frequency = '+omega.toFixed(6)+' rad/s | '+
+'Period = '+(2*Math.PI/omega).toFixed(3)+' s | '+
+'Horizontal phase speed = '+(omega/k).toFixed(5)+' m/s | '+
+'Group velocity = ('+cgx.toFixed(5)+', '+cgz.toFixed(5)+') m/s';
+var px=320+120*k/K;
+var py=180-120*m/K;
+var G=Math.hypot(cgx,cgz);
+var gx=320+120*cgx/G;
+var gy=180-120*cgz/G;
+document.getElementById('iw-phase').setAttribute('x2',px);
+document.getElementById('iw-phase').setAttribute('y2',py);
+document.getElementById('iw-group').setAttribute('x2',gx);
+document.getElementById('iw-group').setAttribute('y2',gy);
+">Calculate internal-wave propagation</button>
+
+<p id="iw-result">Enter the stratification and wavelengths.</p>
+
+<svg viewBox="0 0 640 360" width="100%">
+<path d="M30 180 H610 M320 20 V340"
+stroke="currentColor" stroke-width="1" fill="none"/>
+<line id="iw-phase" x1="320" y1="180" x2="375" y2="73"
+stroke="#ea580c" stroke-width="5"/>
+<line id="iw-group" x1="320" y1="180" x2="427" y2="235"
+stroke="#2563eb" stroke-width="5"/>
+<circle cx="320" cy="180" r="4" fill="currentColor"/>
+<g fill="currentColor" font-size="14">
+<text x="610" y="170">x</text>
+<text x="330" y="25">z</text>
+<text x="20" y="25">Orange: phase direction</text>
+<text x="20" y="45">Blue: group direction</text>
+</g>
+</svg>
+
+<p>The plotted vectors are normalised to show directions, not relative speed magnitudes.</p>
+
+</div>
+
+<h2>10.25 Python: Internal-wave solver</h2>
+
+<pre><code class="language-python">import numpy as np
+
+def internal_wave(N,k,m):
+
+    if not np.all(np.isfinite([N,k,m])):
+        raise ValueError("Nonfinite input")
+
+    if N &lt;= 0 or k &lt;= 0:
+        raise ValueError("N and k must be positive")
+
+    K = np.hypot(k,m)
+
+    omega = N*k/K
+
+    cp = omega*np.array([k,m])/K**2
+
+    cg = np.array([
+        N*m*m/K**3,
+        -N*k*m/K**3
+    ])
+
+    return omega,cp,cg
+
+
+N = 0.02
+
+k = 2*np.pi/100
+
+m = 2*np.pi/50
+
+omega,cp,cg = internal_wave(N,k,m)
+
+print("Angular frequency:",omega)
+print("Period:",2*np.pi/omega)
+print("Phase velocity vector:",cp)
+print("Group velocity vector:",cg)
+
+assert 0 &lt; omega &lt;= N
+
+assert np.isclose(
+    np.dot(cp,cg),
+    0,
+    atol=1e-12
+)
+
+print("Physical identities verified.")
+</code></pre>
+
+<h2>10.26 Python: Internal-wave animation</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+
+N = 0.02
+
+k = 2*np.pi/100
+
+m = 2*np.pi/50
+
+omega = N*k/np.hypot(k,m)
+
+x = np.linspace(0,300,300)
+
+z = np.linspace(-100,0,200)
+
+X,Z = np.meshgrid(x,z)
+
+A = 0.5
+
+fig,ax = plt.subplots()
+
+field = A*np.cos(k*X+m*Z)
+
+im = ax.imshow(
+    field,
+    extent=[0,300,-100,0],
+    origin="lower",
+    aspect="auto",
+    cmap="RdBu_r",
+    vmin=-A,
+    vmax=A
+)
+
+fig.colorbar(
+    im,
+    label="Vertical displacement (m)"
+)
+
+ax.set_xlabel("Horizontal distance (m)")
+ax.set_ylabel("Elevation (m)")
+
+T = 2*np.pi/omega
+
+def update(frame):
+
+    t = frame*T/120
+
+    field = A*np.cos(
+        k*X+m*Z-omega*t
+    )
+
+    im.set_data(field)
+
+    ax.set_title(
+        f"Internal wave: t = {t:.1f} s"
+    )
+
+    return [im]
+
+
+ani = FuncAnimation(
+    fig,
+    update,
+    frames=120,
+    interval=40
+)
+
+plt.show()
+</code></pre>
+
+<h2>10.27 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Explain why stable density stratification supports oscillatory motion.</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>A vertically displaced parcel experiences a restoring buoyancy force because its density differs from that of its new surroundings. For small displacements in constant stratification, the restoring acceleration is proportional to displacement and produces simple harmonic motion.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>Derive the buoyancy frequency from the force balance on a displaced parcel.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+\rho'=-\frac{d\overline\rho}{dz}\zeta
+\]
+
+\[
+\ddot\zeta=-g\rho'/\rho_0
+\]
+
+\[
+\ddot\zeta+N^2\zeta=0
+\]
+
+\[
+\boxed{
+N^2=-\frac g{\rho_0}
+\frac{d\overline\rho}{dz}
+}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Can a freely propagating non-rotating internal gravity wave have frequency greater than the buoyancy frequency?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>No, not in the ideal uniformly stratified model. The dispersion relation restricts the frequency to values no greater than N. Frequencies above N produce imaginary vertical wavenumbers for a real prescribed horizontal wavenumber.</p>
+</details>
+
+<h3>Question 4</h3>
+
+<p>Show that phase and group velocity are perpendicular.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+\mathbf K\cdot\mathbf c_g
+=
+\frac{Nkm^2}{K^3}
+-
+\frac{Nkm^2}{K^3}=0
+\]
+
+<p>Since the phase velocity is parallel to the wavevector, the result follows.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+N^2=-\frac g{\rho_0}
+\frac{d\overline\rho}{dz}
+\]
+
+\[
+T_N=\frac{2\pi}{N}
+\]
+
+\[
+\omega^2=\frac{N^2k^2}{k^2+m^2}
+\]
+
+\[
+c_{gx}=\frac{Nm^2}{K^3}
+\]
+
+\[
+c_{gz}=-\frac{Nkm}{K^3}
+\]
+
+\[
+\mathbf c_p\cdot\mathbf c_g=0
+\]
+
+\[
+c_{\mathrm{two-layer}}
+=
+\sqrt{
+g'\frac{h_lh_u}{h_l+h_u}
+}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Gravity currents",
+String.raw`
+
+<h2>Chapter 11 — Gravity Currents and Lock-Exchange Flows</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand gravity-current propagation.</li>
+<li>Derive reduced gravity and densimetric Froude number.</li>
+<li>Understand lock-exchange experiments.</li>
+<li>Derive shallow-water gravity-current equations.</li>
+<li>Understand hydraulic front conditions.</li>
+<li>Derive constant-volume spreading laws.</li>
+<li>Analyse laboratory measurements and uncertainty.</li>
+<li>Distinguish slumping, inertial and viscous regimes.</li>
+</ul>
+</div>
+
+<h2>11.1 What is a gravity current?</h2>
+
+<p>A gravity current is a predominantly horizontal flow driven by a density difference between the current and the surrounding fluid.</p>
+
+<p>A dense current propagates along the bottom of a lighter ambient fluid.</p>
+
+<p>A light current can propagate beneath an upper boundary or along a free surface.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>Saline water entering freshwater.</li>
+<li>Cold atmospheric outflows.</li>
+<li>Turbidity currents on the seabed.</li>
+<li>Dense industrial discharges.</li>
+<li>Surface freshwater spreading into the ocean.</li>
+</ul>
+
+<h2>11.2 Lock-exchange experiment</h2>
+
+<svg viewBox="0 0 760 420" width="100%">
+
+<rect x="35" y="45" width="690" height="130"
+fill="#60a5fa" fill-opacity=".12"
+stroke="currentColor" stroke-width="2"/>
+
+<rect x="35" y="45" width="220" height="130"
+fill="#2563eb" fill-opacity=".45"/>
+
+<path d="M255 25 V175"
+stroke="#64748b" stroke-width="7"/>
+
+<g fill="currentColor" font-size="15">
+<text x="65" y="100">Dense saline water</text>
+<text x="420" y="100">Freshwater</text>
+<text x="270" y="25">Lock gate</text>
+<text x="35" y="200">Initial condition</text>
+</g>
+
+<rect x="35" y="240" width="690" height="130"
+fill="#60a5fa" fill-opacity=".12"
+stroke="currentColor" stroke-width="2"/>
+
+<path d="M35 370 V295
+Q150 280 250 310
+Q350 325 470 310
+Q560 290 620 340
+Q640 355 630 370 Z"
+fill="#2563eb" fill-opacity=".45"
+stroke="#2563eb" stroke-width="2"/>
+
+<path d="M630 330 H710 M695 320 L710 330 L695 340"
+stroke="#2563eb" stroke-width="4" fill="none"/>
+
+<path d="M280 270 H100 M115 260 L100 270 L115 280"
+stroke="#0891b2" stroke-width="4" fill="none"/>
+
+<g fill="currentColor" font-size="14">
+<text x="85" y="260">Light return flow</text>
+<text x="240" y="355">Dense bottom current</text>
+<text x="610" y="305">Front</text>
+<text x="35" y="400">After gate removal</text>
+</g>
+
+</svg>
+
+<p>Initially, two fluids of different densities are separated by a vertical barrier.</p>
+
+<p>When the barrier is removed, the dense fluid propagates beneath the lighter fluid, while lighter fluid moves in the opposite direction above it.</p>
+
+<h2>11.3 Hydrostatic pressure imbalance</h2>
+
+<p>At the same depth below the free surface, the denser fluid produces greater hydrostatic pressure.</p>
+
+\[
+p=p_{\mathrm{atm}}+\rho gy
+\]
+
+<p>Here y is depth below the free surface.</p>
+
+<p>The initial pressure difference across the barrier is:</p>
+
+\[
+\Delta p=(\rho_d-\rho_a)gy
+\]
+
+<p>When the barrier is removed, this horizontal pressure imbalance drives fluid motion.</p>
+
+<h2>11.4 Reduced gravity</h2>
+
+<p>Define the density difference:</p>
+
+\[
+\Delta\rho=\rho_d-\rho_a
+\]
+
+<p>For a dense current:</p>
+
+\[
+\Delta\rho&gt;0
+\]
+
+<p>Under the Boussinesq approximation:</p>
+
+\[
+\boxed{
+g'=g\frac{\Delta\rho}{\rho_0}
+}
+\]
+
+<p>Reduced gravity measures the effective gravitational acceleration associated with the density difference.</p>
+
+<p>For small density differences, reduced gravity is much smaller than ordinary gravitational acceleration.</p>
+
+<h2>11.5 Characteristic velocity scale</h2>
+
+<div class="derivation">
+
+<p>Estimate the horizontal pressure difference:</p>
+
+\[
+\Delta p\sim\rho_0g'h
+\]
+
+<p>Over a horizontal length L:</p>
+
+\[
+\frac1{\rho_0}
+\frac{\partial p}{\partial x}
+\sim\frac{g'h}{L}
+\]
+
+<p>Estimate inertial acceleration:</p>
+
+\[
+u\frac{\partial u}{\partial x}
+\sim\frac{U^2}{L}
+\]
+
+<p>Balance inertia and buoyancy-induced pressure acceleration:</p>
+
+\[
+\frac{U^2}{L}
+\sim\frac{g'h}{L}
+\]
+
+<p>Cancel L:</p>
+
+\[
+U^2\sim g'h
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{U\sim\sqrt{g'h}}
+\]
+
+</div>
+
+<h2>11.6 Densimetric Froude number</h2>
+
+\[
+\boxed{
+Fr_d=\frac{U}{\sqrt{g'h}}
+}
+\]
+
+<p>The densimetric Froude number compares inertia with the restoring influence of the density difference.</p>
+
+<p>For a gravity-current front:</p>
+
+\[
+\boxed{
+U_f=Fr_f\sqrt{g'h_f}
+}
+\]
+
+<p>The front Froude number is a closure parameter or theoretical function of the current geometry and ambient conditions.</p>
+
+<div class="warning">
+<p>The current thickness h-f and total ambient depth H are not interchangeable. A Froude number defined using total depth differs numerically from one defined using current thickness.</p>
+</div>
+
+<h2>11.7 Gravity-current structure</h2>
+
+<p>A developed gravity current commonly contains:</p>
+
+<ul>
+<li>A leading head.</li>
+<li>A trailing body.</li>
+<li>An interfacial shear layer.</li>
+<li>Entrainment and mixing regions.</li>
+<li>A near-bed boundary layer.</li>
+</ul>
+
+<p>Kelvin–Helmholtz instability can develop along the interface because of velocity differences between the current and ambient fluid.</p>
+
+<h2>11.8 Shallow-water approximation</h2>
+
+<p>Consider a dense lower layer of thickness h(x,t) moving over a horizontal bed.</p>
+
+<p>Assume:</p>
+
+<ul>
+<li>Current thickness is small relative to its horizontal length.</li>
+<li>Vertical acceleration is small.</li>
+<li>Pressure is approximately hydrostatic.</li>
+<li>The horizontal velocity is approximately depth uniform.</li>
+<li>Reduced gravity is constant.</li>
+<li>The upper ambient is sufficiently deep or its dynamics can be neglected in this simplified model.</li>
+</ul>
+
+<h2>11.9 Depth-integrated continuity</h2>
+
+<p>For a rectangular control volume of unit width:</p>
+
+\[
+\frac{\partial h}{\partial t}
++
+\frac{\partial(hu)}{\partial x}
+=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+h_t+(hu)_x=0
+}
+\]
+
+<p>The volume flux per unit width is:</p>
+
+\[
+q=hu
+\]
+
+<h2>11.10 Depth-integrated momentum</h2>
+
+<p>The reduced hydrostatic pressure at elevation z above the bed is:</p>
+
+\[
+p'=\rho_0g'(h-z)
+\]
+
+<p>Integrate across the current thickness:</p>
+
+\[
+P=\int_0^h p'\,dz
+\]
+
+\[
+P=\rho_0g'\int_0^h(h-z)\,dz
+\]
+
+\[
+P=\rho_0g'
+\left[
+hz-\frac{z^2}{2}
+\right]_0^h
+\]
+
+\[
+\boxed{
+P=\frac12\rho_0g'h^2
+}
+\]
+
+<p>The conservative momentum equation becomes:</p>
+
+\[
+\boxed{
+(hu)_t+
+\left(
+hu^2+\frac12g'h^2
+\right)_x=0
+}
+\]
+
+<p>Using continuity, the equivalent non-conservative form is:</p>
+
+\[
+\boxed{
+u_t+uu_x=-g'h_x
+}
+\]
+
+<h2>11.11 Characteristic wave speed</h2>
+
+<p>Linearise the shallow-water equations around a stationary layer of uniform depth h0.</p>
+
+\[
+h=h_0+\eta
+\]
+
+<p>Neglect products of disturbances:</p>
+
+\[
+\eta_t+h_0u_x=0
+\]
+
+\[
+u_t=-g'\eta_x
+\]
+
+<p>Differentiate continuity with respect to time:</p>
+
+\[
+\eta_{tt}+h_0u_{xt}=0
+\]
+
+<p>Substitute the momentum equation:</p>
+
+\[
+\eta_{tt}-g'h_0\eta_{xx}=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{c=\sqrt{g'h_0}}
+\]
+
+<p>The nonlinear shallow-water characteristic speeds are:</p>
+
+\[
+\boxed{\lambda_\pm=u\pm\sqrt{g'h}}
+\]
+
+<h2>11.12 Riemann invariants</h2>
+
+<p>Define:</p>
+
+\[
+c=\sqrt{g'h}
+\]
+
+<p>Then:</p>
+
+\[
+h=\frac{c^2}{g'}
+\]
+
+<p>Substitute into continuity:</p>
+
+\[
+c_t+uc_x+\frac c2u_x=0
+\]
+
+<p>The momentum equation becomes:</p>
+
+\[
+u_t+uu_x+2cc_x=0
+\]
+
+<p>Combining these equations gives:</p>
+
+\[
+\boxed{
+u+2c=\text{constant along }
+\frac{dx}{dt}=u+c
+}
+\]
+
+\[
+\boxed{
+u-2c=\text{constant along }
+\frac{dx}{dt}=u-c
+}
+\]
+
+<p>These invariants are useful for ideal shallow-water release problems.</p>
+
+<h2>11.13 Dam-break analogy</h2>
+
+<p>For a single shallow-water layer released onto a dry bed, the classical inviscid solution predicts:</p>
+
+\[
+\boxed{
+U_{\mathrm{front}}=2\sqrt{g'h_0}
+}
+\]
+
+<p>However, a gravity current advancing into an ambient fluid must displace and accelerate that ambient fluid.</p>
+
+<p>The dry-bed dam-break front speed should not automatically be applied to a lock-exchange experiment.</p>
+
+<h2>11.14 Benjamin gravity-current front condition</h2>
+
+<p>A classical idealised finite-depth gravity-current model accounts for the ambient return flow.</p>
+
+<p>Define:</p>
+
+\[
+a=\frac{h_f}{H}
+\]
+
+<p>For the ideal Boussinesq Benjamin front condition:</p>
+
+\[
+\boxed{
+Fr_f^2=
+\frac{(1-a)(2-a)}{1+a}
+}
+\]
+
+<p>Here the front Froude number is defined using current thickness:</p>
+
+\[
+Fr_f=\frac{U_f}{\sqrt{g'h_f}}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+U_f=
+\sqrt{
+g'h_f
+\frac{(1-a)(2-a)}{1+a}
+}
+}
+\]
+
+<p>This is an idealised hydraulic front relation, not a universal empirical law for every gravity current.</p>
+
+<h2>11.15 Half-depth lock exchange</h2>
+
+<p>For a symmetric full-depth Boussinesq lock exchange, consider:</p>
+
+\[
+h_f=\frac H2
+\]
+
+\[
+a=\frac12
+\]
+
+<p>Substitute into the front condition:</p>
+
+\[
+Fr_f^2=
+\frac{(1/2)(3/2)}{3/2}
+\]
+
+\[
+Fr_f^2=\frac12
+\]
+
+\[
+Fr_f=\frac1{\sqrt2}
+\]
+
+<p>The front speed becomes:</p>
+
+\[
+U_f=
+\frac1{\sqrt2}
+\sqrt{\frac{g'H}{2}}
+\]
+
+\[
+\boxed{
+U_f=\frac12\sqrt{g'H}
+}
+\]
+
+<p>The corresponding Froude number based on total depth is one half.</p>
+
+<h2>11.16 Propagation regimes</h2>
+
+<table>
+<tr><th>Regime</th><th>Dominant behaviour</th></tr>
+<tr><td>Initial acceleration</td><td>Gate removal and rapid adjustment</td></tr>
+<tr><td>Slumping</td><td>Approximately constant front velocity</td></tr>
+<tr><td>Inertial spreading</td><td>Finite-volume current becomes progressively thinner</td></tr>
+<tr><td>Viscous spreading</td><td>Viscous resistance becomes important</td></tr>
+</table>
+
+<p>Not every experiment exhibits all four regimes clearly.</p>
+
+<h2>11.17 Constant-volume planar gravity current</h2>
+
+<p>Consider a finite release of dense fluid with volume per unit width:</p>
+
+\[
+V_0'=hL
+\]
+
+<p>Here L is a characteristic current length.</p>
+
+<p>Assume negligible entrainment and a representative uniform thickness:</p>
+
+\[
+h=\frac{V_0'}L
+\]
+
+<p>Use a constant front Froude number:</p>
+
+\[
+\frac{dL}{dt}
+=
+Fr_f\sqrt{g'h}
+\]
+
+<p>Substitute the volume relation:</p>
+
+\[
+\frac{dL}{dt}
+=
+Fr_f\sqrt{g'V_0'}L^{-1/2}
+\]
+
+<p>Separate variables:</p>
+
+\[
+L^{1/2}dL=
+Fr_f\sqrt{g'V_0'}dt
+\]
+
+<p>Integrate:</p>
+
+\[
+\frac23
+(L^{3/2}-L_0^{3/2})
+=
+Fr_f\sqrt{g'V_0'}t
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+L(t)=
+\left[
+L_0^{3/2}
++\frac32Fr_f\sqrt{g'V_0'}t
+\right]^{2/3}
+}
+\]
+
+<h2>11.18 Inertial similarity laws</h2>
+
+<p>At late times, when the initial length becomes negligible:</p>
+
+\[
+\boxed{
+L\propto(g'V_0')^{1/3}t^{2/3}
+}
+\]
+
+<p>Differentiate:</p>
+
+\[
+\boxed{U_f\propto t^{-1/3}}
+\]
+
+<p>Using constant volume:</p>
+
+\[
+\boxed{h\propto t^{-2/3}}
+\]
+
+<p>The current spreads, becomes thinner and decelerates.</p>
+
+<h2>11.19 Constant-volume axisymmetric spreading</h2>
+
+<p>For an axisymmetric release:</p>
+
+\[
+V_0\sim\pi R^2h
+\]
+
+<p>Therefore:</p>
+
+\[
+h\sim\frac{V_0}{\pi R^2}
+\]
+
+<p>Use the inertial front-speed scaling:</p>
+
+\[
+\frac{dR}{dt}
+\sim
+\sqrt{\frac{g'V_0}{\pi R^2}}
+\]
+
+\[
+R\,dR
+\sim
+\sqrt{\frac{g'V_0}{\pi}}dt
+\]
+
+<p>Integrate:</p>
+
+\[
+\boxed{
+R\propto(g'V_0)^{1/4}t^{1/2}
+}
+\]
+
+<p>The axisymmetric spreading exponent differs from the planar spreading exponent because the volume spreads over two horizontal dimensions.</p>
+
+<h2>11.20 Constant-flux gravity currents</h2>
+
+<p>For a planar current supplied at constant volume flux per unit width q0:</p>
+
+\[
+hL\sim q_0t
+\]
+
+<p>Therefore:</p>
+
+\[
+h\sim\frac{q_0t}{L}
+\]
+
+<p>Using the inertial front relation:</p>
+
+\[
+\frac{dL}{dt}
+\sim
+\sqrt{\frac{g'q_0t}{L}}
+\]
+
+<p>Assume:</p>
+
+\[
+L\propto t^n
+\]
+
+<p>Then:</p>
+
+\[
+t^{n-1}\propto t^{(1-n)/2}
+\]
+
+<p>Equate the exponents:</p>
+
+\[
+n-1=\frac{1-n}{2}
+\]
+
+\[
+3n=3
+\]
+
+\[
+\boxed{n=1}
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+L\propto(g'q_0)^{1/3}t
+}
+\]
+
+<p>The ideal planar constant-flux current propagates with approximately constant characteristic speed.</p>
+
+<h2>11.21 Viscous spreading regime</h2>
+
+<p>For a sufficiently thin, laminar current, balance hydrostatic pressure gradients with vertical viscous diffusion:</p>
+
+\[
+g'\frac hL
+\sim
+\nu\frac U{h^2}
+\]
+
+<p>Therefore:</p>
+
+\[
+U\sim\frac{g'h^3}{\nu L}
+\]
+
+<p>For a constant-volume planar release:</p>
+
+\[
+h\sim\frac{V_0'}L
+\]
+
+<p>Substitute:</p>
+
+\[
+\frac{dL}{dt}
+\sim
+\frac{g'V_0'^3}{\nu L^4}
+\]
+
+<p>Integrate the scaling relationship:</p>
+
+\[
+L^5\sim\frac{g'V_0'^3}{\nu}t
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+L\propto
+\left(
+\frac{g'V_0'^3}{\nu}t
+\right)^{1/5}
+}
+\]
+
+<p>This scaling assumes a viscous, thin-layer, constant-volume planar current with suitable boundary conditions.</p>
+
+<h2>11.22 Summary of spreading exponents</h2>
+
+<table>
+<tr><th>Release</th><th>Regime</th><th>Front position</th></tr>
+<tr><td>Planar constant volume</td><td>Inertial</td><td>\(t^{2/3}\)</td></tr>
+<tr><td>Axisymmetric constant volume</td><td>Inertial</td><td>\(t^{1/2}\)</td></tr>
+<tr><td>Planar constant flux</td><td>Inertial</td><td>\(t\)</td></tr>
+<tr><td>Planar constant volume</td><td>Viscous</td><td>\(t^{1/5}\)</td></tr>
+</table>
+
+<h2>11.23 Worked example: Saltwater lock exchange</h2>
+
+<div class="worked-example">
+
+<p>Consider an illustrative laboratory experiment with:</p>
+
+\[
+\rho_d=1008\ \mathrm{kg/m^3}
+\]
+
+\[
+\rho_a=998\ \mathrm{kg/m^3}
+\]
+
+\[
+H=0.1\ \mathrm m
+\]
+
+<p>Use the ambient density as the reference density.</p>
+
+<h3>Step 1: Density difference</h3>
+
+\[
+\Delta\rho=1008-998=10\ \mathrm{kg/m^3}
+\]
+
+<h3>Step 2: Reduced gravity</h3>
+
+\[
+g'=9.81\frac{10}{998}
+\]
+
+\[
+\boxed{g'=0.09830\ \mathrm{m/s^2}}
+\]
+
+<h3>Step 3: Ideal half-depth front speed</h3>
+
+\[
+U_f=\frac12\sqrt{g'H}
+\]
+
+\[
+U_f=\frac12\sqrt{0.09830(0.1)}
+\]
+
+\[
+\boxed{U_f\approx0.04957\ \mathrm{m/s}}
+\]
+
+<h3>Step 4: Travel time over 0.3 m</h3>
+
+\[
+t=\frac{0.3}{0.04957}
+\]
+
+\[
+\boxed{t\approx6.05\ \mathrm s}
+\]
+
+<p>This is a theoretical slumping-regime prediction. Real measurements may differ because of gate effects, mixing, finite lock length, wall friction and changing current thickness.</p>
+
+</div>
+
+<h2>11.24 Experimental front velocity</h2>
+
+<p>Suppose the current front is observed at two positions:</p>
+
+\[
+(x_1,t_1)
+\]
+
+\[
+(x_2,t_2)
+\]
+
+<p>The mean front velocity over the interval is:</p>
+
+\[
+\boxed{
+U_f=\frac{x_2-x_1}{t_2-t_1}
+}
+\]
+
+<p>If the recorded quantity is already an interval duration, use that duration directly rather than subtracting it from another interval duration.</p>
+
+<h2>11.25 Measurement uncertainty</h2>
+
+<p>For independent uncertainties in travel distance and travel time:</p>
+
+\[
+U=\frac{\Delta x}{\Delta t}
+\]
+
+<p>First-order uncertainty propagation gives:</p>
+
+\[
+\boxed{
+\left(\frac{\sigma_U}{U}\right)^2
+=
+\left(\frac{\sigma_x}{\Delta x}\right)^2
++
+\left(\frac{\sigma_t}{\Delta t}\right)^2
+}
+\]
+
+<p>For reduced gravity:</p>
+
+\[
+g'=g\frac{\rho_d-\rho_a}{\rho_0}
+\]
+
+<p>If the reference density is treated as fixed and density errors are independent:</p>
+
+\[
+\boxed{
+\sigma_{g'}=
+\frac g{\rho_0}
+\sqrt{
+\sigma_{\rho_d}^2+
+\sigma_{\rho_a}^2
+}
+}
+\]
+
+<p>Small density differences can produce large relative uncertainties in reduced gravity.</p>
+
+<h2>11.26 Experimental Froude number</h2>
+
+\[
+Fr_H=\frac{U_f}{\sqrt{g'H}}
+\]
+
+<p>For independent uncertainties in velocity, reduced gravity and depth:</p>
+
+\[
+\boxed{
+\left(\frac{\sigma_{Fr}}{Fr_H}\right)^2
+=
+\left(\frac{\sigma_U}{U_f}\right)^2
++
+\frac14
+\left(\frac{\sigma_{g'}}{g'}\right)^2
++
+\frac14
+\left(\frac{\sigma_H}{H}\right)^2
+}
+\]
+
+<p>For the ideal half-depth lock-exchange model:</p>
+
+\[
+Fr_H=0.5
+\]
+
+<p>Measured values should be compared with this benchmark only when the experimental geometry and propagation regime are appropriate.</p>
+
+<h2>11.27 Interactive gravity-current laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Dense-fluid density (kg/m³)
+<input id="gc-rd" type="number" value="1008" step="0.1">
+</label>
+
+<label>Ambient density (kg/m³)
+<input id="gc-ra" type="number" value="998" step="0.1">
+</label>
+
+<label>Total fluid depth H (m)
+<input id="gc-H" type="number" value="0.1" step="0.01">
+</label>
+
+<label>Current thickness fraction h/H
+<input id="gc-a" type="number" value="0.5" step="0.05" min="0.01" max="0.99">
+</label>
+
+<label>Travel distance (m)
+<input id="gc-L" type="number" value="0.3" step="0.01">
+</label>
+
+<button onclick="
+var rd=Number(document.getElementById('gc-rd').value);
+var ra=Number(document.getElementById('gc-ra').value);
+var H=Number(document.getElementById('gc-H').value);
+var a=Number(document.getElementById('gc-a').value);
+var L=Number(document.getElementById('gc-L').value);
+var out=document.getElementById('gc-result');
+if(![rd,ra,H,a,L].every(Number.isFinite)||rd&lt;=ra||Math.min(ra,H,L,a)&lt;=0||a&gt;=1){
+out.textContent='Invalid dense-current parameters.';
+return;
+}
+var gp=9.81*(rd-ra)/ra;
+var h=a*H;
+var Fr=Math.sqrt((1-a)*(2-a)/(1+a));
+var U=Fr*Math.sqrt(gp*h);
+out.textContent=
+'Reduced gravity = '+gp.toFixed(6)+' m/s² | '+
+'Current thickness = '+h.toFixed(4)+' m | '+
+'Thickness-based Fr = '+Fr.toFixed(4)+' | '+
+'Total-depth Fr = '+(U/Math.sqrt(gp*H)).toFixed(4)+' | '+
+'Front speed = '+U.toFixed(5)+' m/s | '+
+'Travel time = '+(L/U).toFixed(3)+' s';
+var height=200*a;
+document.getElementById('gc-current').setAttribute('y',230-height);
+document.getElementById('gc-current').setAttribute('height',height);
+">Calculate front propagation</button>
+
+<p id="gc-result">Enter the lock-exchange parameters.</p>
+
+<svg viewBox="0 0 700 280" width="100%">
+<rect x="30" y="30" width="640" height="200"
+fill="#60a5fa" fill-opacity=".1"
+stroke="currentColor"/>
+<rect id="gc-current" x="30" y="130"
+width="420" height="100"
+fill="#2563eb" fill-opacity=".5"/>
+<path d="M450 160 H620 M605 150 L620 160 L605 170"
+stroke="#2563eb" stroke-width="4" fill="none"/>
+<g fill="currentColor" font-size="14">
+<text x="40" y="20">Ambient layer</text>
+<text x="100" y="260">Dense bottom current</text>
+<text x="500" y="140">Front direction</text>
+</g>
+</svg>
+
+</div>
+
+<h2>11.28 Python: Lock-exchange calculator</h2>
+
+<pre><code class="language-python">import numpy as np
+
+def lock_exchange(
+    rho_dense,rho_ambient,H,
+    depth_fraction=0.5,g=9.81
+):
+
+    values = [
+        rho_dense,rho_ambient,
+        H,depth_fraction,g
+    ]
+
+    if not np.all(np.isfinite(values)):
+        raise ValueError("Nonfinite input")
+
+    if rho_dense &lt;= rho_ambient:
+        raise ValueError("Dense fluid must be heavier")
+
+    if min(rho_ambient,H,g) &lt;= 0:
+        raise ValueError("Positive properties required")
+
+    a = depth_fraction
+
+    if not 0 &lt; a &lt; 1:
+        raise ValueError("Depth fraction must be in (0,1)")
+
+    gp = (
+        g*(rho_dense-rho_ambient)
+        /rho_ambient
+    )
+
+    h = a*H
+
+    Fr = np.sqrt(
+        (1-a)*(2-a)/(1+a)
+    )
+
+    U = Fr*np.sqrt(gp*h)
+
+    return gp,U,Fr
+
+
+gp,U,Fr = lock_exchange(
+    rho_dense=1008,
+    rho_ambient=998,
+    H=0.1
+)
+
+print("Reduced gravity:",gp)
+print("Front speed:",U)
+print("Travel time over 0.3 m:",0.3/U)
+
+assert np.isclose(
+    U,
+    0.5*np.sqrt(gp*0.1)
+)
+</code></pre>
+
+<h2>11.29 Python: Finite-volume spreading</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+gp = 0.1
+
+L0 = 0.15
+
+h0 = 0.05
+
+V0 = L0*h0
+
+Fr = 0.8
+
+t = np.linspace(0,60,600)
+
+L = (
+    L0**1.5
+    +1.5*Fr*np.sqrt(gp*V0)*t
+)**(2/3)
+
+h = V0/L
+
+U = Fr*np.sqrt(gp*h)
+
+assert np.allclose(
+    h*L,
+    V0
+)
+
+plt.plot(t,L-L0)
+plt.xlabel("Time (s)")
+plt.ylabel("Front displacement (m)")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(t,U)
+plt.xlabel("Time (s)")
+plt.ylabel("Front speed (m/s)")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(t,h)
+plt.xlabel("Time (s)")
+plt.ylabel("Current thickness (m)")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>11.30 Python: Experimental data analysis</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Illustrative measurements.
+# Replace with actual measured positions,
+# times and instrument uncertainties.
+
+x = np.array([
+    0.0,0.1,0.2,0.3,0.4
+])
+
+t = np.array([
+    0.0,2.1,4.2,6.4,8.6
+])
+
+sigma_x = 0.002
+
+sigma_t = 0.1
+
+dx = np.diff(x)
+
+dt = np.diff(t)
+
+U = dx/dt
+
+# Independent endpoint uncertainties.
+
+sigma_dx = np.sqrt(2)*sigma_x
+
+sigma_dt = np.sqrt(2)*sigma_t
+
+sigma_U = np.abs(U)*np.sqrt(
+    (sigma_dx/dx)**2
+    +(sigma_dt/dt)**2
+)
+
+x_mid = (x[1:]+x[:-1])/2
+
+plt.errorbar(
+    x_mid,U,
+    yerr=sigma_U,
+    fmt="o",
+    capsize=4,
+    label="Measured interval speed"
+)
+
+gp = 9.81*(1008-998)/998
+
+H = 0.1
+
+U_theory = 0.5*np.sqrt(gp*H)
+
+plt.axhline(
+    U_theory,
+    linestyle="--",
+    label="Ideal lock-exchange prediction"
+)
+
+plt.xlabel("Front position (m)")
+plt.ylabel("Front velocity (m/s)")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>Adjacent interval velocities share measurement endpoints and may therefore have correlated uncertainties. A rigorous regression should account for this when necessary.</p>
+
+<h2>11.31 Turbidity currents</h2>
+
+<p>A turbidity current is driven partly or primarily by suspended sediment that increases the bulk density of the fluid.</p>
+
+<p>For a dilute suspension with particle volume concentration C:</p>
+
+\[
+\rho_m\approx
+\rho_a+C(\rho_s-\rho_a)
+\]
+
+<p>The corresponding reduced gravity is:</p>
+
+\[
+\boxed{
+g'\approx
+gC\frac{\rho_s-\rho_a}{\rho_0}
+}
+\]
+
+<p>Unlike a conservative saline gravity current, a turbidity current can lose buoyancy through particle deposition or gain buoyancy through sediment erosion.</p>
+
+<p>This creates a direct connection with sediment transport and morphodynamics.</p>
+
+<h2>11.32 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Why does a gravity current propagate horizontally even though gravity acts vertically?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Density differences create unequal hydrostatic pressures at the same elevation. The resulting horizontal pressure gradient accelerates the fluid horizontally.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>If the density difference increases by a factor of four, how does the ideal front velocity change?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+U_f\propto\sqrt{g'}
+\]
+
+\[
+g'\propto\Delta\rho
+\]
+
+\[
+\boxed{U_2/U_1=2}
+\]
+
+<p>This assumes unchanged geometry and front Froude number.</p>
+</details>
+
+<h3>Question 3</h3>
+
+<p>Derive the inertial spreading exponent for a planar constant-volume current.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+h\propto L^{-1}
+\]
+
+\[
+\frac{dL}{dt}\propto L^{-1/2}
+\]
+
+\[
+L^{3/2}\propto t
+\]
+
+\[
+\boxed{L\propto t^{2/3}}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Why might measured lock-exchange velocities be lower than an ideal hydraulic prediction?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Possible causes include wall friction, bed resistance, mixing, entrainment, finite lock volume, changing current thickness and measurements taken after the initial slumping regime.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+g'=g\frac{\Delta\rho}{\rho_0}
+\]
+
+\[
+Fr_d=\frac U{\sqrt{g'h}}
+\]
+
+\[
+h_t+(hu)_x=0
+\]
+
+\[
+(hu)_t+
+(hu^2+g'h^2/2)_x=0
+\]
+
+\[
+U_f=\frac12\sqrt{g'H}
+\quad\text{for ideal half-depth lock exchange}
+\]
+
+\[
+L_{\mathrm{planar}}\propto t^{2/3}
+\]
+
+\[
+R_{\mathrm{axisymmetric}}\propto t^{1/2}
+\]
+
+\[
+L_{\mathrm{viscous}}\propto t^{1/5}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Buoyancy-Driven Flows · CIVE70077",
+"Stratified turbulence and mixing",
+String.raw`
+
+<h2>Chapter 12 — Stratified Turbulence, Energetics and Mixing</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Distinguish stirring from irreversible mixing.</li>
+<li>Understand turbulence in density-stratified fluids.</li>
+<li>Derive the turbulent kinetic-energy budget.</li>
+<li>Understand buoyancy flux and shear production.</li>
+<li>Distinguish available and background potential energy.</li>
+<li>Calculate mixing efficiency and flux Richardson number.</li>
+<li>Derive the Ozmidov and Kolmogorov length scales.</li>
+<li>Estimate turbulent diffusivity.</li>
+</ul>
+</div>
+
+<h2>12.1 Why stratified turbulence is different</h2>
+
+<p>In homogeneous turbulence, eddies can transport fluid vertically without encountering a systematic restoring buoyancy force.</p>
+
+<p>In a stably stratified fluid, vertical motion displaces parcels away from their equilibrium density levels.</p>
+
+<p>Buoyancy therefore opposes vertical displacement and can suppress vertical turbulent transport.</p>
+
+<p>Strongly stratified turbulence often develops anisotropic structures with relatively large horizontal dimensions and smaller vertical dimensions.</p>
+
+<svg viewBox="0 0 740 350" width="100%">
+
+<rect x="25" y="35" width="320" height="270"
+fill="#0891b2" fill-opacity=".07"
+stroke="currentColor"/>
+
+<rect x="395" y="35" width="320" height="270"
+fill="#0891b2" fill-opacity=".07"
+stroke="currentColor"/>
+
+<g fill="none" stroke="#2563eb" stroke-width="2">
+<circle cx="100" cy="105" r="38"/>
+<circle cx="220" cy="115" r="48"/>
+<circle cx="155" cy="220" r="45"/>
+<circle cx="275" cy="245" r="30"/>
+
+<ellipse cx="540" cy="80" rx="105" ry="15"/>
+<ellipse cx="575" cy="130" rx="115" ry="20"/>
+<ellipse cx="520" cy="190" rx="95" ry="17"/>
+<ellipse cx="560" cy="255" rx="120" ry="19"/>
+</g>
+
+<g fill="currentColor" font-size="15" text-anchor="middle">
+<text x="185" y="20">Weak stratification</text>
+<text x="555" y="20">Strong stratification</text>
+<text x="185" y="330">More isotropic eddies</text>
+<text x="555" y="330">Flattened turbulent structures</text>
+</g>
+
+</svg>
+
+<h2>12.2 Stirring versus mixing</h2>
+
+<p>Stirring is the rearrangement and deformation of fluid parcels by motion.</p>
+
+<p>Mixing is the irreversible homogenisation of scalar differences through molecular diffusion.</p>
+
+<p>Turbulent stirring stretches and folds scalar structures, producing smaller scales and stronger gradients.</p>
+
+<p>Molecular diffusion then acts efficiently across those gradients.</p>
+
+<svg viewBox="0 0 760 270" width="100%">
+
+<rect x="20" y="30" width="210" height="190"
+fill="#2563eb" fill-opacity=".35"
+stroke="currentColor"/>
+
+<rect x="20" y="30" width="210" height="95"
+fill="#ea580c" fill-opacity=".65"/>
+
+<rect x="275" y="30" width="210" height="190"
+fill="#2563eb" fill-opacity=".35"
+stroke="currentColor"/>
+
+<path d="M275 30 H485 V90
+C430 30 430 200 380 145
+C330 90 330 220 275 170 Z"
+fill="#ea580c" fill-opacity=".65"/>
+
+<rect x="530" y="30" width="210" height="190"
+fill="#64748b" fill-opacity=".55"
+stroke="currentColor"/>
+
+<g fill="currentColor" font-size="15" text-anchor="middle">
+<text x="125" y="245">Initial separation</text>
+<text x="380" y="245">Stirring</text>
+<text x="635" y="245">Irreversible mixing</text>
+</g>
+
+</svg>
+
+<p>Without molecular diffusion, ideal incompressible stirring can rearrange scalar fields without destroying their fine-grained scalar variance.</p>
+
+<h2>12.3 Scalar variance equation</h2>
+
+<p>Consider a passive scalar C satisfying:</p>
+
+\[
+\frac{\partial C}{\partial t}
++\mathbf u\cdot\nabla C
+=
+\kappa\nabla^2C
+\]
+
+<p>Multiply by C:</p>
+
+\[
+C C_t+C\mathbf u\cdot\nabla C
+=
+\kappa C\nabla^2C
+\]
+
+<p>Use:</p>
+
+\[
+CC_t=\frac{\partial}{\partial t}
+\left(\frac{C^2}{2}\right)
+\]
+
+<p>And:</p>
+
+\[
+C\nabla^2C=
+\nabla\cdot(C\nabla C)
+-|\nabla C|^2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{\partial}{\partial t}
+\left(\frac{C^2}{2}\right)
++
+\mathbf u\cdot\nabla
+\left(\frac{C^2}{2}\right)
+=
+\kappa\nabla\cdot(C\nabla C)
+-\kappa|\nabla C|^2
+}
+\]
+
+<p>For a closed incompressible domain with impermeable boundaries and zero scalar flux:</p>
+
+\[
+\boxed{
+\frac d{dt}
+\int_V\frac{C^2}{2}\,dV
+=
+-\kappa\int_V|\nabla C|^2\,dV
+}
+\]
+
+<p>The mean scalar is conserved, while scalar variance decreases through molecular diffusion.</p>
+
+<p>The scalar dissipation rate is commonly defined as:</p>
+
+\[
+\boxed{
+\chi_C=2\kappa
+\overline{|\nabla C'|^2}
+}
+\]
+
+<h2>12.4 Reynolds decomposition</h2>
+
+<p>Decompose velocity and buoyancy into mean and fluctuating parts:</p>
+
+\[
+u_i=U_i+u_i'
+\]
+
+\[
+b=\overline b+b'
+\]
+
+\[
+p=\overline p+p'
+\]
+
+<p>By definition:</p>
+
+\[
+\overline{u_i'}=0
+\]
+
+\[
+\overline{b'}=0
+\]
+
+<p>The turbulent kinetic energy per unit mass is:</p>
+
+\[
+\boxed{
+k_t=
+\frac12
+\overline{u_i'u_i'}
+}
+\]
+
+<p>In Cartesian coordinates:</p>
+
+\[
+k_t=
+\frac12
+(
+\overline{u'^2}
++\overline{v'^2}
++\overline{w'^2}
+)
+\]
+
+<h2>12.5 Turbulent kinetic-energy equation</h2>
+
+<p>Starting from the fluctuating momentum equations, multiply by the corresponding velocity fluctuation and average.</p>
+
+<p>The resulting turbulent kinetic-energy budget is:</p>
+
+\[
+\boxed{
+\frac{Dk_t}{Dt}
+=
+P+B-\varepsilon
+-\nabla\cdot\mathbf T
+}
+\]
+
+<p>Where:</p>
+
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>P</td><td>Shear production</td></tr>
+<tr><td>B</td><td>Buoyancy production or destruction</td></tr>
+<tr><td>Epsilon</td><td>Viscous dissipation</td></tr>
+<tr><td>T</td><td>Turbulent, pressure and viscous transport</td></tr>
+</table>
+
+<p>Each budget term has units:</p>
+
+\[
+\mathrm{m^2/s^3}
+\]
+
+<h2>12.6 Shear production</h2>
+
+\[
+\boxed{
+P=
+-\overline{u_i'u_j'}
+\frac{\partial U_i}{\partial x_j}
+}
+\]
+
+<p>For a horizontally uniform parallel shear flow U(z):</p>
+
+\[
+\boxed{
+P=-\overline{u'w'}\frac{dU}{dz}
+}
+\]
+
+<p>Positive shear production transfers energy from the mean flow into turbulent fluctuations.</p>
+
+<p>This energy transfer is a key mechanism supporting turbulence in stably stratified shear flows.</p>
+
+<h2>12.7 Buoyancy flux</h2>
+
+<p>The buoyancy contribution to the turbulent kinetic-energy budget is:</p>
+
+\[
+\boxed{
+B=\overline{w'b'}
+}
+\]
+
+<p>Using:</p>
+
+\[
+b'=-g\frac{\rho'}{\rho_0}
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+B=
+-\frac g{\rho_0}
+\overline{w'\rho'}
+}
+\]
+
+<h3>Stable stratification</h3>
+
+<p>An upward-moving parcel is commonly denser than its surroundings:</p>
+
+\[
+w'&gt;0,\qquad b'&lt;0
+\]
+
+<p>The product is negative.</p>
+
+<p>Likewise, a downward-moving light parcel produces a negative product.</p>
+
+<p>For net downgradient buoyancy transport in stable stratification:</p>
+
+\[
+B&lt;0
+\]
+
+<p>Buoyancy extracts energy from turbulent motion.</p>
+
+<h3>Unstable stratification</h3>
+
+<p>Warm rising parcels have positive buoyancy and upward velocity.</p>
+
+<p>Buoyancy can therefore supply turbulent kinetic energy:</p>
+
+\[
+B&gt;0
+\]
+
+<h2>12.8 Viscous dissipation</h2>
+
+<p>Define the fluctuating strain-rate tensor:</p>
+
+\[
+s_{ij}'=
+\frac12
+\left(
+\frac{\partial u_i'}{\partial x_j}
++
+\frac{\partial u_j'}{\partial x_i}
+\right)
+\]
+
+<p>The turbulent kinetic-energy dissipation rate is:</p>
+
+\[
+\boxed{
+\varepsilon=
+2\nu\overline{s_{ij}'s_{ij}'}
+}
+\]
+
+<p>Viscous dissipation converts mechanical energy into internal energy.</p>
+
+<p>It is nonnegative:</p>
+
+\[
+\varepsilon\geq0
+\]
+
+<h2>12.9 Simplified equilibrium energy budget</h2>
+
+<p>Assume statistically steady and approximately homogeneous turbulence, with negligible transport divergence.</p>
+
+\[
+0=P+B-\varepsilon
+\]
+
+<p>For stable stratification with negative buoyancy flux:</p>
+
+\[
+\boxed{
+P=\varepsilon+(-B)
+}
+\]
+
+<p>Shear production must supply both viscous dissipation and the energy transferred out of turbulent kinetic energy by buoyancy.</p>
+
+<p>In general, buoyancy flux is not identical to irreversible mixing because reversible energy exchanges may also occur.</p>
+
+<h2>12.10 Gradient Richardson number</h2>
+
+<p>Recall:</p>
+
+\[
+N^2=
+\frac{d\overline b}{dz}
+\]
+
+<p>Define mean vertical shear:</p>
+
+\[
+S=\frac{dU}{dz}
+\]
+
+<p>The gradient Richardson number is:</p>
+
+\[
+\boxed{
+Ri_g=\frac{N^2}{S^2}
+}
+\]
+
+<p>It compares stable stratification with velocity shear.</p>
+
+<p>The classical Miles–Howard sufficient condition for linear inviscid normal-mode stability is that the gradient Richardson number exceeds one quarter everywhere, under the theorem's assumptions.</p>
+
+<p>It does not directly prescribe the turbulent mixing rate.</p>
+
+<h2>12.11 Flux Richardson number</h2>
+
+<p>For stable stratification and positive shear production, define:</p>
+
+\[
+\boxed{
+Ri_f=\frac{-B}{P}
+}
+\]
+
+<p>This is the fraction of shear production transferred through negative buoyancy flux.</p>
+
+<p>Under the simplified equilibrium budget:</p>
+
+\[
+P=\varepsilon+(-B)
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+Ri_f=
+\frac{-B}{\varepsilon+(-B)}
+}
+\]
+
+<h2>12.12 Turbulent flux coefficient</h2>
+
+<p>Define:</p>
+
+\[
+\boxed{
+\Gamma_f=\frac{-B}{\varepsilon}
+}
+\]
+
+<p>Using the equilibrium energy balance:</p>
+
+\[
+Ri_f=
+\frac{\Gamma_f\varepsilon}
+{\varepsilon+\Gamma_f\varepsilon}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+Ri_f=\frac{\Gamma_f}{1+\Gamma_f}
+}
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+\Gamma_f=\frac{Ri_f}{1-Ri_f}
+}
+\]
+
+<div class="warning">
+<p>The flux coefficient Gamma-f is not automatically an irreversible mixing coefficient. They can be identified only under additional assumptions concerning the available potential-energy budget and averaging.</p>
+</div>
+
+<h2>12.13 Potential energy of a stratified fluid</h2>
+
+<p>The gravitational potential energy is:</p>
+
+\[
+\boxed{
+PE=\int_V\rho gz\,dV
+}
+\]
+
+<p>Stirring a stable density distribution can increase its gravitational potential energy.</p>
+
+<p>However, some of this increase may be reversible.</p>
+
+<p>To distinguish reversible rearrangement from irreversible mixing, introduce background and available potential energy.</p>
+
+<h2>12.14 Background potential energy</h2>
+
+<p>Imagine adiabatically rearranging all fluid parcels into the minimum gravitational potential-energy configuration.</p>
+
+<p>For a simple closed Boussinesq domain, this corresponds to sorting the fluid so that the densest parcels lie at the bottom and the lightest parcels lie at the top.</p>
+
+<p>The gravitational potential energy of this sorted reference state is the background potential energy:</p>
+
+\[
+\boxed{
+BPE=
+\int_V\rho gz_*\,dV
+}
+\]
+
+<p>Here z-star is the elevation of a parcel in the sorted reference state.</p>
+
+<h2>12.15 Available potential energy</h2>
+
+<p>Available potential energy is the difference between the actual and minimum potential energy:</p>
+
+\[
+\boxed{APE=PE-BPE}
+\]
+
+<p>Adiabatic stirring can exchange kinetic energy and available potential energy without changing the sorted reference state.</p>
+
+<p>Irreversible molecular mixing changes the density distribution and can change background potential energy.</p>
+
+<p>For small vertical displacements in uniform stable stratification, the available potential energy per unit reference mass is:</p>
+
+\[
+\boxed{
+E_A=\frac12N^2\zeta^2
+}
+\]
+
+<p>Using:</p>
+
+\[
+b'=-N^2\zeta
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+E_A=\frac{b'^2}{2N^2}
+}
+\]
+
+<h2>12.16 Linear kinetic and potential-energy exchange</h2>
+
+<div class="derivation">
+
+<p>For a small displacement:</p>
+
+\[
+\frac{db'}{dt}=-N^2w'
+\]
+
+<p>Differentiate available potential energy:</p>
+
+\[
+\frac{dE_A}{dt}
+=
+\frac{b'}{N^2}
+\frac{db'}{dt}
+\]
+
+<p>Substitute:</p>
+
+\[
+\frac{dE_A}{dt}
+=
+-b'w'
+\]
+
+<p>Average:</p>
+
+\[
+\boxed{
+\frac{d\overline E_A}{dt}=-B
+}
+\]
+
+<p>The corresponding buoyancy contribution to kinetic energy is:</p>
+
+\[
+\frac{dk_t}{dt}\bigg|_{\mathrm{buoyancy}}=B
+\]
+
+<p>Adding the two contributions:</p>
+
+\[
+B-B=0
+\]
+
+<p>Thus buoyancy can transfer energy reversibly between kinetic and available potential energy.</p>
+
+</div>
+
+<h2>12.17 Irreversible mixing efficiency</h2>
+
+<p>Let M represent the irreversible mixing rate, with the appropriate background diffusive contribution removed when required by the energy framework.</p>
+
+<p>Define the irreversible mixing efficiency:</p>
+
+\[
+\boxed{
+\eta_m=\frac{M}{M+\varepsilon}
+}
+\]
+
+<p>Define the irreversible mixing coefficient:</p>
+
+\[
+\boxed{
+\Gamma_m=\frac{M}{\varepsilon}
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\eta_m=\frac{\Gamma_m}{1+\Gamma_m}
+}
+\]
+
+<p>If:</p>
+
+\[
+\Gamma_m=0.2
+\]
+
+<p>Then:</p>
+
+\[
+\eta_m=\frac{0.2}{1.2}
+\]
+
+\[
+\boxed{\eta_m\approx0.1667}
+\]
+
+<p>A mixing coefficient of 0.2 corresponds to an efficiency of approximately 16.7 percent, not 20 percent under this definition.</p>
+
+<h2>12.18 Turbulent diffusivity</h2>
+
+<p>Use a downgradient turbulent buoyancy-flux closure:</p>
+
+\[
+\boxed{
+\overline{w'b'}
+=
+-K_\rho\frac{d\overline b}{dz}
+}
+\]
+
+<p>Since:</p>
+
+\[
+\frac{d\overline b}{dz}=N^2
+\]
+
+<p>We obtain:</p>
+
+\[
+B=-K_\rho N^2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+K_\rho=\frac{-B}{N^2}
+}
+\]
+
+<p>For stable stratification, a positive diffusivity corresponds to a negative buoyancy flux.</p>
+
+<h2>12.19 Osborn diffusivity relationship</h2>
+
+<p>Using the flux coefficient:</p>
+
+\[
+-B=\Gamma_f\varepsilon
+\]
+
+<p>Substitute into the diffusivity relationship:</p>
+
+\[
+\boxed{
+K_\rho=
+\Gamma_f\frac{\varepsilon}{N^2}
+}
+\]
+
+<p>This is the commonly used Osborn-type turbulent diffusivity estimate.</p>
+
+<p>A frequently used illustrative coefficient is:</p>
+
+\[
+\Gamma_f=0.2
+\]
+
+<p>However, the coefficient is not universal. It depends on turbulence dynamics, stratification, averaging and the assumptions used to relate buoyancy flux to irreversible mixing.</p>
+
+<h2>12.20 Turbulent viscosity and Prandtl number</h2>
+
+<p>Apply an eddy-viscosity closure:</p>
+
+\[
+-\overline{u'w'}=
+\nu_t\frac{dU}{dz}
+\]
+
+<p>Then:</p>
+
+\[
+P=\nu_tS^2
+\]
+
+<p>Using:</p>
+
+\[
+-B=K_\rho N^2
+\]
+
+<p>The flux Richardson number is:</p>
+
+\[
+Ri_f=
+\frac{K_\rho N^2}{\nu_tS^2}
+\]
+
+<p>Define turbulent Prandtl number:</p>
+
+\[
+\boxed{
+Pr_t=\frac{\nu_t}{K_\rho}
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+Ri_f=\frac{Ri_g}{Pr_t}
+}
+\]
+
+<p>This relationship follows from the selected local gradient-diffusion closures. It is not an exact identity for arbitrary turbulent flows.</p>
+
+<h2>12.21 Turbulent overturning timescale</h2>
+
+<p>For an inertial-range eddy of size l, the characteristic velocity is:</p>
+
+\[
+u_l\sim(\varepsilon l)^{1/3}
+\]
+
+<p>The eddy turnover time is:</p>
+
+\[
+t_l\sim\frac l{u_l}
+\]
+
+<p>Substitute:</p>
+
+\[
+\boxed{
+t_l\sim
+\frac{l^{2/3}}{\varepsilon^{1/3}}
+}
+\]
+
+<p>The characteristic buoyancy timescale is:</p>
+
+\[
+t_N\sim\frac1N
+\]
+
+<h2>12.22 Derivation of the Ozmidov scale</h2>
+
+<div class="derivation">
+
+<p>At the Ozmidov scale, the eddy turnover time is comparable to the buoyancy timescale:</p>
+
+\[
+\frac{L_O^{2/3}}{\varepsilon^{1/3}}
+\sim\frac1N
+\]
+
+<p>Rearrange:</p>
+
+\[
+L_O^{2/3}
+\sim\frac{\varepsilon^{1/3}}N
+\]
+
+<p>Raise both sides to the power three halves:</p>
+
+\[
+\boxed{
+L_O=
+\left(
+\frac{\varepsilon}{N^3}
+\right)^{1/2}
+}
+\]
+
+</div>
+
+<p>The Ozmidov scale estimates the largest scale at which turbulent overturning can be relatively unaffected by stable stratification under the assumed inertial-range scaling.</p>
+
+<h2>12.23 Kolmogorov scale</h2>
+
+<p>The Kolmogorov length scale characterises the smallest dynamically active velocity scales in classical turbulence:</p>
+
+\[
+\boxed{
+\eta_K=
+\left(
+\frac{\nu^3}{\varepsilon}
+\right)^{1/4}
+}
+\]
+
+<p>At this scale, viscous effects become important.</p>
+
+<h2>12.24 Buoyancy Reynolds number</h2>
+
+<p>Define:</p>
+
+\[
+\boxed{
+Re_b=\frac{\varepsilon}{\nu N^2}
+}
+\]
+
+<p>Consider the ratio of Ozmidov and Kolmogorov scales:</p>
+
+\[
+\frac{L_O}{\eta_K}
+=
+\frac{
+\varepsilon^{1/2}N^{-3/2}
+}{
+\nu^{3/4}\varepsilon^{-1/4}
+}
+\]
+
+<p>Simplify:</p>
+
+\[
+\frac{L_O}{\eta_K}
+=
+\frac{
+\varepsilon^{3/4}
+}{
+\nu^{3/4}N^{3/2}
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{L_O}{\eta_K}=Re_b^{3/4}
+}
+\]
+
+<p>A large buoyancy Reynolds number permits greater separation between the stratification-controlled and viscous scales.</p>
+
+<p>A small buoyancy Reynolds number indicates limited separation between those scales.</p>
+
+<h2>12.25 Batchelor scale</h2>
+
+<p>For a scalar with molecular diffusivity kappa, define the Schmidt number:</p>
+
+\[
+Sc=\frac{\nu}{\kappa}
+\]
+
+<p>For large Schmidt numbers, the Batchelor scalar scale is:</p>
+
+\[
+\boxed{
+\eta_B=
+\frac{\eta_K}{\sqrt{Sc}}
+}
+\]
+
+<p>Equivalently:</p>
+
+\[
+\boxed{
+\eta_B=
+\left(
+\frac{\nu\kappa^2}{\varepsilon}
+\right)^{1/4}
+}
+\]
+
+<p>Scalar gradients can exist at scales smaller than the smallest dynamically active velocity eddies.</p>
+
+<p>For temperature, the corresponding diffusivity ratio is the Prandtl number.</p>
+
+<h2>12.26 Thorpe scale</h2>
+
+<p>Observed density profiles sometimes contain overturns.</p>
+
+<p>The Thorpe method sorts the measured density profile into a stable profile and calculates the vertical displacement required for each sample.</p>
+
+<p>Define the root-mean-square displacement:</p>
+
+\[
+\boxed{
+L_T=
+\sqrt{\overline{d_T^2}}
+}
+\]
+
+<p>An empirical relationship between Ozmidov and Thorpe scales is sometimes used:</p>
+
+\[
+L_O=C_TL_T
+\]
+
+<p>Then:</p>
+
+\[
+\varepsilon=L_O^2N^3
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\varepsilon\approx C_T^2L_T^2N^3
+}
+\]
+
+<p>The coefficient must be justified for the observed flow. Density noise, sampling resolution and non-turbulent overturns can compromise the estimate.</p>
+
+<h2>12.27 Worked example: Stratified ocean turbulence</h2>
+
+<div class="worked-example">
+
+<p>Consider:</p>
+
+\[
+N=0.02\ \mathrm{s^{-1}}
+\]
+
+\[
+\varepsilon=10^{-6}\ \mathrm{m^2/s^3}
+\]
+
+\[
+\nu=10^{-6}\ \mathrm{m^2/s}
+\]
+
+\[
+\Gamma_f=0.2
+\]
+
+<h3>Step 1: Buoyancy frequency squared</h3>
+
+\[
+N^2=0.0004\ \mathrm{s^{-2}}
+\]
+
+<h3>Step 2: Turbulent diffusivity</h3>
+
+\[
+K_\rho=
+0.2\frac{10^{-6}}{0.0004}
+\]
+
+\[
+\boxed{
+K_\rho=5\times10^{-4}\ \mathrm{m^2/s}
+}
+\]
+
+<h3>Step 3: Ozmidov scale</h3>
+
+\[
+L_O=
+\sqrt{
+\frac{10^{-6}}{(0.02)^3}
+}
+\]
+
+\[
+\boxed{L_O\approx0.3536\ \mathrm m}
+\]
+
+<h3>Step 4: Kolmogorov scale</h3>
+
+\[
+\eta_K=
+\left(
+\frac{10^{-18}}{10^{-6}}
+\right)^{1/4}
+\]
+
+\[
+\boxed{\eta_K=0.001\ \mathrm m}
+\]
+
+<h3>Step 5: Buoyancy Reynolds number</h3>
+
+\[
+Re_b=
+\frac{10^{-6}}
+{10^{-6}(0.02)^2}
+\]
+
+\[
+\boxed{Re_b=2500}
+\]
+
+<h3>Step 6: Scale separation</h3>
+
+\[
+\frac{L_O}{\eta_K}
+=
+\frac{0.3536}{0.001}
+\]
+
+\[
+\boxed{L_O/\eta_K\approx353.6}
+\]
+
+<p>The relatively large scale separation suggests a range of turbulent scales between buoyancy-controlled overturning and viscous dissipation.</p>
+
+</div>
+
+<h2>12.28 Worked example: Turbulent energy budget</h2>
+
+<div class="worked-example">
+
+<p>Suppose the mean shear is:</p>
+
+\[
+S=0.1\ \mathrm{s^{-1}}
+\]
+
+<p>The Reynolds shear stress is:</p>
+
+\[
+-\overline{u'w'}=
+2\times10^{-4}\ \mathrm{m^2/s^2}
+\]
+
+<p>The buoyancy flux is:</p>
+
+\[
+B=-4\times10^{-6}\ \mathrm{m^2/s^3}
+\]
+
+<h3>Step 1: Shear production</h3>
+
+\[
+P=
+(2\times10^{-4})(0.1)
+\]
+
+\[
+P=2\times10^{-5}\ \mathrm{m^2/s^3}
+\]
+
+<h3>Step 2: Equilibrium dissipation</h3>
+
+\[
+\varepsilon=P+B
+\]
+
+\[
+\boxed{
+\varepsilon=1.6\times10^{-5}\ \mathrm{m^2/s^3}
+}
+\]
+
+<h3>Step 3: Flux Richardson number</h3>
+
+\[
+Ri_f=
+\frac{4\times10^{-6}}{2\times10^{-5}}
+\]
+
+\[
+\boxed{Ri_f=0.2}
+\]
+
+<h3>Step 4: Flux coefficient</h3>
+
+\[
+\Gamma_f=
+\frac{4\times10^{-6}}{1.6\times10^{-5}}
+\]
+
+\[
+\boxed{\Gamma_f=0.25}
+\]
+
+<p>The two quantities are different despite both describing the role of buoyancy in the energy budget.</p>
+
+</div>
+
+<h2>12.29 Interactive stratified turbulence laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Buoyancy frequency N (1/s)
+<input id="st-N" type="number" value="0.02" step="0.001">
+</label>
+
+<label>Dissipation rate (m²/s³)
+<input id="st-e" type="number" value="0.000001" step="any">
+</label>
+
+<label>Kinematic viscosity (m²/s)
+<input id="st-nu" type="number" value="0.000001" step="any">
+</label>
+
+<label>Flux coefficient
+<input id="st-G" type="number" value="0.2" step="0.01">
+</label>
+
+<label>Scalar molecular diffusivity (m²/s)
+<input id="st-k" type="number" value="0.000000001" step="any">
+</label>
+
+<button onclick="
+var N=Number(document.getElementById('st-N').value);
+var e=Number(document.getElementById('st-e').value);
+var nu=Number(document.getElementById('st-nu').value);
+var G=Number(document.getElementById('st-G').value);
+var k=Number(document.getElementById('st-k').value);
+var out=document.getElementById('st-result');
+if(![N,e,nu,G,k].every(Number.isFinite)||Math.min(N,e,nu,k)&lt;=0||G&lt;0){
+out.textContent='Invalid turbulence parameters.';
+return;
+}
+var LO=Math.sqrt(e/N**3);
+var eta=Math.pow(nu**3/e,0.25);
+var Reb=e/(nu*N*N);
+var Sc=nu/k;
+var etaB=eta/Math.sqrt(Sc);
+var Kr=G*e/(N*N);
+var Rif=G/(1+G);
+out.textContent=
+'Ozmidov scale = '+LO.toExponential(4)+' m | '+
+'Kolmogorov scale = '+eta.toExponential(4)+' m | '+
+'Buoyancy Reynolds number = '+Reb.toFixed(3)+' | '+
+'Turbulent diffusivity = '+Kr.toExponential(4)+' m²/s | '+
+'Equilibrium flux Richardson number = '+Rif.toFixed(4)+' | '+
+'Schmidt number = '+Sc.toFixed(2)+' | '+
+(Sc&gt;=1?'Batchelor estimate = '+etaB.toExponential(4)+' m':'High-Schmidt Batchelor scaling not applicable.');
+">Calculate turbulence scales</button>
+
+<p id="st-result">Enter stratification and turbulence properties.</p>
+
+<p>The Osborn-type diffusivity estimate assumes an appropriate positive flux coefficient and stable stratification.</p>
+
+</div>
+
+<h2>12.30 Python: Stratified turbulence calculator</h2>
+
+<pre><code class="language-python">import numpy as np
+
+def stratified_turbulence(
+    N,epsilon,nu,
+    gamma=0.2
+):
+
+    values = [N,epsilon,nu,gamma]
+
+    if not np.all(np.isfinite(values)):
+        raise ValueError("Nonfinite input")
+
+    if min(N,epsilon,nu) &lt;= 0:
+        raise ValueError("Positive parameters required")
+
+    if gamma &lt; 0:
+        raise ValueError("Negative flux coefficient")
+
+    LO = np.sqrt(
+        epsilon/N**3
+    )
+
+    eta = (
+        nu**3/epsilon
+    )**0.25
+
+    Reb = (
+        epsilon/(nu*N*N)
+    )
+
+    K = (
+        gamma*epsilon/N**2
+    )
+
+    Rif = gamma/(1+gamma)
+
+    return {
+        "ozmidov_scale":LO,
+        "kolmogorov_scale":eta,
+        "buoyancy_reynolds":Reb,
+        "diffusivity":K,
+        "flux_richardson_equilibrium":Rif
+    }
+
+
+result = stratified_turbulence(
+    N=0.02,
+    epsilon=1e-6,
+    nu=1e-6
+)
+
+for key,value in result.items():
+
+    print(key,value)
+
+assert np.isclose(
+    result["ozmidov_scale"]
+    /result["kolmogorov_scale"],
+    result["buoyancy_reynolds"]**0.75
+)
+
+print("Scale relationship verified.")
+</code></pre>
+
+<h2>12.31 Python: Effect of increasing stratification</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+N = np.logspace(-3,-1,300)
+
+epsilon = 1e-6
+
+nu = 1e-6
+
+gamma = 0.2
+
+LO = np.sqrt(
+    epsilon/N**3
+)
+
+eta = (
+    nu**3/epsilon
+)**0.25
+
+Reb = epsilon/(nu*N*N)
+
+K = gamma*epsilon/N**2
+
+plt.loglog(
+    N,LO,
+    label="Ozmidov scale"
+)
+
+plt.axhline(
+    eta,
+    linestyle="--",
+    label="Kolmogorov scale"
+)
+
+plt.xlabel("Buoyancy frequency (1/s)")
+plt.ylabel("Length scale (m)")
+plt.legend()
+plt.grid(True,which="both",alpha=0.3)
+plt.show()
+
+plt.loglog(N,K)
+plt.xlabel("Buoyancy frequency (1/s)")
+plt.ylabel("Estimated diffusivity (m²/s)")
+plt.grid(True,which="both",alpha=0.3)
+plt.show()
+
+plt.loglog(N,Reb)
+plt.xlabel("Buoyancy frequency (1/s)")
+plt.ylabel("Buoyancy Reynolds number")
+plt.grid(True,which="both",alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>These curves hold dissipation and viscosity fixed. In a real flow, dissipation may itself change with stratification.</p>
+
+<h2>12.32 Python: Diffusion and irreversible mixing</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+H = 1.0
+
+nz = 200
+
+dz = H/nz
+
+z = (
+    np.arange(nz)+0.5
+)*dz
+
+K = 1e-4
+
+C = np.where(
+    z &lt; H/2,
+    1.0,
+    0.0
+)
+
+dt = 0.4*dz**2/K
+
+steps = 2000
+
+mass0 = np.sum(C)*dz
+
+variance0 = np.mean(
+    (C-C.mean())**2
+)
+
+for n in range(steps):
+
+    # Zero-flux boundaries.
+
+    flux = np.zeros(nz+1)
+
+    flux[1:-1] = (
+        -K*np.diff(C)/dz
+    )
+
+    C = C-dt*np.diff(flux)/dz
+
+mass = np.sum(C)*dz
+
+variance = np.mean(
+    (C-C.mean())**2
+)
+
+assert np.isclose(
+    mass,mass0
+)
+
+assert variance &lt;= variance0
+
+plt.plot(
+    C,z,
+    label="Final concentration"
+)
+
+plt.xlabel("Concentration")
+plt.ylabel("Elevation (m)")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+print("Initial scalar variance:",variance0)
+print("Final scalar variance:",variance)
+print("Scalar mass conserved:",mass)
+</code></pre>
+
+<p>This is a one-dimensional diffusion model. Using an effective diffusivity represents unresolved transport but does not explicitly resolve turbulent stirring.</p>
+
+<h2>12.33 Python: Thorpe displacement calculation</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# Illustrative equally spaced samples.
+
+z = np.arange(8,dtype=float)*0.1
+
+rho = np.array([
+    1025.0,
+    1024.8,
+    1024.5,
+    1024.7,
+    1024.3,
+    1024.4,
+    1024.1,
+    1024.0
+])
+
+# Stable density decreases upwards.
+
+order = np.argsort(
+    -rho,
+    kind="stable"
+)
+
+rho_sorted = rho[order]
+
+z_target = np.empty_like(z)
+
+z_target[order] = z
+
+displacement = z_target-z
+
+LT = np.sqrt(
+    np.mean(displacement**2)
+)
+
+print("Illustrative Thorpe scale:",LT)
+
+plt.plot(
+    rho,z,
+    "o-",
+    label="Measured profile"
+)
+
+plt.plot(
+    rho_sorted,z,
+    "s--",
+    label="Sorted profile"
+)
+
+plt.xlabel("Density (kg/m³)")
+plt.ylabel("Elevation (m)")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>For actual field measurements, identify physically meaningful overturn patches, remove sensor artefacts and account for vertical sampling resolution before interpreting the Thorpe scale.</p>
+
+<h2>12.34 CFD implications</h2>
+
+<p>Density stratification affects turbulence modelling through buoyancy production or destruction, anisotropy and scalar transport.</p>
+
+<p>For RANS simulations:</p>
+
+<ul>
+<li>Check whether the turbulence model includes buoyancy effects.</li>
+<li>Check the sign convention for buoyancy production.</li>
+<li>Assess the turbulent Prandtl or Schmidt number.</li>
+<li>Validate predicted mixing against suitable measurements.</li>
+</ul>
+
+<p>For LES and DNS:</p>
+
+<ul>
+<li>Assess whether the relevant overturning scales are resolved.</li>
+<li>Check the Ozmidov scale relative to grid spacing.</li>
+<li>Consider the smaller scalar scales at high Schmidt numbers.</li>
+<li>Evaluate kinetic and scalar dissipation budgets.</li>
+</ul>
+
+<p>Resolving the Ozmidov scale alone does not guarantee DNS-quality resolution. DNS must also resolve the relevant dissipative scales.</p>
+
+<h2>12.35 Engineering applications</h2>
+
+<ul>
+<li>Ocean circulation and vertical nutrient transport.</li>
+<li>Mixing of industrial discharges.</li>
+<li>Estuarine salinity transport.</li>
+<li>Thermal stratification in reservoirs.</li>
+<li>Internal-wave breaking.</li>
+<li>Environmental impact assessment.</li>
+<li>Buoyant plume dilution.</li>
+</ul>
+
+<h2>12.36 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Explain the difference between stirring and mixing.</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Stirring rearranges and deforms fluid parcels, producing smaller scalar structures and larger gradients. Irreversible mixing occurs when molecular diffusion reduces those gradients and changes the scalar distribution.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>Why does stable stratification usually reduce vertical turbulent transport?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Vertical displacement creates density anomalies that produce restoring buoyancy forces. Turbulence must expend energy against these forces, reducing the ability of eddies to overturn vertically.</p>
+</details>
+
+<h3>Question 3</h3>
+
+<p>Derive the relationship between flux Richardson number and flux coefficient under equilibrium conditions.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+P=\varepsilon-B
+\]
+
+\[
+\Gamma_f=-B/\varepsilon
+\]
+
+\[
+Ri_f=\frac{-B}{P}
+\]
+
+\[
+\boxed{
+Ri_f=\frac{\Gamma_f}{1+\Gamma_f}
+}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Derive the Ozmidov scale.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+t_l\sim l^{2/3}\varepsilon^{-1/3}
+\]
+
+<p>Equate to the buoyancy timescale:</p>
+
+\[
+L_O^{2/3}\varepsilon^{-1/3}
+\sim N^{-1}
+\]
+
+\[
+\boxed{
+L_O\sim(\varepsilon/N^3)^{1/2}
+}
+\]
+
+</details>
+
+<h3>Question 5</h3>
+
+<p>If buoyancy frequency doubles while dissipation remains constant, how do the Ozmidov scale and estimated diffusivity change?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+L_O\propto N^{-3/2}
+\]
+
+\[
+\boxed{
+L_{O,2}/L_{O,1}=2^{-3/2}
+\approx0.3536
+}
+\]
+
+\[
+K_\rho\propto N^{-2}
+\]
+
+\[
+\boxed{
+K_{\rho,2}/K_{\rho,1}=1/4
+}
+\]
+
+</details>
+
+<h3>Question 6</h3>
+
+<p>Why is negative buoyancy flux not necessarily equal to irreversible mixing?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Negative buoyancy flux transfers energy from kinetic energy into available potential energy. Some of this energy can return to kinetic energy through reversible motions such as internal waves. Irreversible mixing requires molecular processes that change the sorted density distribution.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+k_t=\frac12\overline{u_i'u_i'}
+\]
+
+\[
+\frac{Dk_t}{Dt}
+=P+B-\varepsilon-\nabla\cdot\mathbf T
+\]
+
+\[
+P=-\overline{u'w'}S
+\]
+
+\[
+B=\overline{w'b'}
+\]
+
+\[
+Ri_g=\frac{N^2}{S^2}
+\]
+
+\[
+Ri_f=-\frac BP
+\]
+
+\[
+\Gamma_f=-\frac B\varepsilon
+\]
+
+\[
+K_\rho=\Gamma_f\frac{\varepsilon}{N^2}
+\]
+
+\[
+L_O=\sqrt{\frac{\varepsilon}{N^3}}
+\]
+
+\[
+\eta_K=
+\left(\frac{\nu^3}{\varepsilon}\right)^{1/4}
+\]
+
+\[
+Re_b=\frac{\varepsilon}{\nu N^2}
+\]
+
+\[
+L_O/\eta_K=Re_b^{3/4}
+\]
+
+\[
+APE=PE-BPE
+\]
+
+</div>
+
+<h2>Module completion</h2>
+
+<p>You have now studied buoyancy-driven flows from fundamental density differences and natural ventilation through turbulent plumes, thermals, convection, internal waves, gravity currents and stratified turbulence.</p>
+
+<p>The next module applies fluid-mechanics and wave-mechanics principles to hydrodynamic forces acting on coastal and offshore structures.</p>
+
+`);
