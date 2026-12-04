@@ -11220,3 +11220,4850 @@ Q_b=bq_b
 </div>
 
 `);
+registerLesson(
+"Sediment Transport · CIVE70075",
+"Suspended load and Rouse profile",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the mechanisms of suspended sediment transport.</li>
+<li>Explain the balance between gravitational settling and turbulent diffusion.</li>
+<li>Derive the vertical sediment diffusivity distribution.</li>
+<li>Derive the Rouse concentration profile step by step.</li>
+<li>Calculate and interpret the Rouse parameter.</li>
+<li>Determine reference sediment concentration.</li>
+<li>Calculate suspended sediment transport rate.</li>
+<li>Combine suspended load and bedload transport.</li>
+<li>Implement concentration profiles and transport calculations in Python.</li>
+</ul>
+</div>
+
+<h2>9.1 Introduction to suspended sediment</h2>
+
+<p>When sediment particles are entrained from
+the bed, turbulence can transport them upwards
+into the water column.</p>
+
+<p>Gravity simultaneously causes particles
+to settle towards the bed.</p>
+
+<p>Suspended sediment transport therefore
+depends on competition between two mechanisms:</p>
+
+<ul>
+<li>Downward gravitational settling.</li>
+<li>Upward turbulent sediment diffusion.</li>
+</ul>
+
+<p>Fine particles generally remain suspended
+more easily than coarse particles because
+their settling velocities are smaller.</p>
+
+<svg viewBox="0 0 700 340" width="100%">
+<rect x="30" y="40" width="640" height="250"
+fill="#3b82f6" fill-opacity=".12"/>
+
+<path d="M30 40H670"
+stroke="#2563eb" stroke-width="3"/>
+
+<rect x="30" y="290" width="640" height="30"
+fill="#a68b6a" fill-opacity=".5"/>
+
+<g fill="#92734f">
+<circle cx="70" cy="275" r="5"/>
+<circle cx="100" cy="265" r="4"/>
+<circle cx="125" cy="240" r="4"/>
+<circle cx="155" cy="280" r="5"/>
+<circle cx="185" cy="210" r="3"/>
+<circle cx="210" cy="260" r="4"/>
+<circle cx="250" cy="170" r="3"/>
+<circle cx="280" cy="275" r="5"/>
+<circle cx="310" cy="230" r="4"/>
+<circle cx="350" cy="130" r="3"/>
+<circle cx="380" cy="260" r="4"/>
+<circle cx="410" cy="190" r="3"/>
+<circle cx="450" cy="280" r="5"/>
+<circle cx="480" cy="220" r="4"/>
+<circle cx="520" cy="150" r="3"/>
+<circle cx="560" cy="270" r="5"/>
+<circle cx="590" cy="100" r="3"/>
+<circle cx="630" cy="240" r="4"/>
+</g>
+
+<g fill="none" stroke-width="3">
+<path d="M200 245V100L193 112M200 100L207 112"
+stroke="#0d9488"/>
+
+<path d="M470 100V245L463 233M470 245L477 233"
+stroke="#dc2626"/>
+
+<path d="M60 65H300L288 58M300 65L288 72"
+stroke="#2563eb"/>
+</g>
+
+<g fill="currentColor" font-size="15">
+<text x="180" y="90" fill="#0d9488">Turbulent diffusion</text>
+<text x="480" y="175" fill="#dc2626">Settling</text>
+<text x="100" y="25">Mean flow direction</text>
+<text x="530" y="35">Free surface</text>
+<text x="350" y="335" text-anchor="middle">
+Sediment bed
+</text>
+</g>
+</svg>
+
+<h2>9.2 Bedload versus suspended load</h2>
+
+<table>
+<tr><th>Bedload</th><th>Suspended load</th></tr>
+<tr>
+<td>Particles move close to the bed.</td>
+<td>Particles are distributed through the water column.</td>
+</tr>
+<tr>
+<td>Rolling, sliding and saltation.</td>
+<td>Turbulent suspension and settling.</td>
+</tr>
+<tr>
+<td>Strongly dependent on excess Shields stress.</td>
+<td>Strongly dependent on settling velocity and turbulent mixing.</td>
+</tr>
+<tr>
+<td>Transport rate denoted by q_b.</td>
+<td>Transport rate denoted by q_s.</td>
+</tr>
+</table>
+
+<p>A river may transport both bedload and
+suspended load simultaneously.</p>
+
+<h2>9.3 Coordinate system and notation</h2>
+
+<p>Let z represent vertical elevation
+measured upwards from the sediment bed.</p>
+
+\[
+z=0\quad\text{at the bed}
+\]
+
+\[
+z=h\quad\text{at the free surface}
+\]
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>SI unit</th></tr>
+<tr><td>\(h\)</td><td>Water depth</td><td>m</td></tr>
+<tr><td>\(z\)</td><td>Elevation above bed</td><td>m</td></tr>
+<tr><td>\(C\)</td><td>Volumetric sediment concentration</td><td>m³/m³</td></tr>
+<tr><td>\(w_s\)</td><td>Positive settling speed</td><td>m/s</td></tr>
+<tr><td>\(u_*\)</td><td>Shear velocity</td><td>m/s</td></tr>
+<tr><td>\(D_t\)</td><td>Turbulent sediment diffusivity</td><td>m²/s</td></tr>
+<tr><td>\(\kappa\)</td><td>Von Kármán constant</td><td>Dimensionless</td></tr>
+<tr><td>\(z_a\)</td><td>Reference elevation</td><td>m</td></tr>
+<tr><td>\(C_a\)</td><td>Reference concentration</td><td>m³/m³</td></tr>
+<tr><td>\(P\)</td><td>Rouse parameter</td><td>Dimensionless</td></tr>
+</table>
+
+<h2>9.4 Sediment concentration</h2>
+
+<p>Volumetric concentration is defined as:</p>
+
+\[
+\boxed{
+C=\frac{V_{\mathrm{sediment}}}{V_{\mathrm{mixture}}}
+}
+\]
+
+<p>For a dilute suspension, the corresponding
+dry sediment mass concentration is:</p>
+
+\[
+\boxed{C_m=\rho_p C}
+\]
+
+<p>where rho-p is the sediment particle density.</p>
+
+<p>For example, if:</p>
+
+\[
+C=10^{-4},
+\qquad
+\rho_p=2650\ \mathrm{kg/m^3},
+\]
+
+<p>then:</p>
+
+\[
+C_m=2650(10^{-4})
+=0.265\ \mathrm{kg/m^3}.
+\]
+
+<p>Since one kilogram per cubic metre equals
+1000 milligrams per litre:</p>
+
+\[
+\boxed{C_m=265\ \mathrm{mg/L}}
+\]
+
+<h2>9.5 Governing advection-diffusion equation</h2>
+
+<p>For dilute suspended sediment in an
+incompressible two-dimensional flow:</p>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
++
+\frac{\partial(uC)}{\partial x}
++
+\frac{\partial[(w-w_s)C]}{\partial z}
+=
+\frac{\partial}{\partial x}
+\left(
+D_x\frac{\partial C}{\partial x}
+\right)
++
+\frac{\partial}{\partial z}
+\left(
+D_t\frac{\partial C}{\partial z}
+\right)
+}
+\]
+
+<p>The vertical particle velocity is
+approximated by:</p>
+
+\[
+w_p=w-w_s.
+\]
+
+<p>Settling speed is defined as a positive
+quantity, so gravitational settling appears
+with a negative sign in the upward coordinate.</p>
+
+<p>The equation assumes a prescribed settling
+speed and a gradient-diffusion closure.</p>
+
+<h2>9.6 Assumptions for the Rouse profile</h2>
+
+<p>To derive the equilibrium concentration
+profile, assume:</p>
+
+<ol>
+<li>Steady sediment concentration.</li>
+<li>Streamwise-uniform concentration.</li>
+<li>Negligible mean vertical fluid velocity.</li>
+<li>Constant particle settling speed.</li>
+<li>Dilute suspended sediment.</li>
+<li>No net vertical sediment flux.</li>
+<li>Suitable turbulent diffusivity closure.</li>
+</ol>
+
+<p>Mathematically:</p>
+
+\[
+\frac{\partial C}{\partial t}=0,
+\qquad
+\frac{\partial C}{\partial x}=0,
+\qquad
+w=0.
+\]
+
+<p>The governing equation reduces to:</p>
+
+\[
+-w_s\frac{dC}{dz}
+=
+\frac{d}{dz}
+\left(
+D_t\frac{dC}{dz}
+\right).
+\]
+
+<p>The diffusivity remains inside the derivative
+because it varies with elevation.</p>
+
+<h2>9.7 Vertical sediment flux balance</h2>
+
+<p>The upward-positive settling flux is:</p>
+
+\[
+J_{\mathrm{settling}}=-w_sC.
+\]
+
+<p>The turbulent diffusive flux is:</p>
+
+\[
+J_{\mathrm{diffusion}}
+=-D_t\frac{dC}{dz}.
+\]
+
+<p>Total vertical sediment flux:</p>
+
+\[
+J_z=-w_sC-D_t\frac{dC}{dz}.
+\]
+
+<p>At equilibrium with zero net vertical flux:</p>
+
+\[
+J_z=0.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+w_sC=-D_t\frac{dC}{dz}
+}
+\]
+
+<p>This is the fundamental balance used in
+the Rouse concentration derivation.</p>
+
+<div class="definition">
+<p>Because sediment concentration generally
+decreases with elevation, its vertical
+gradient is negative.</p>
+
+\[
+\frac{dC}{dz}&lt;0.
+\]
+
+<p>Consequently, turbulent diffusion produces
+an upward sediment flux that balances
+downward gravitational settling.</p>
+</div>
+
+<h2>9.8 Turbulent momentum diffusivity</h2>
+
+<p>For steady uniform wide-channel flow,
+the total shear stress distribution is:</p>
+
+\[
+\tau(z)=\rho_wu_*^2
+\left(1-\frac zh\right).
+\]
+
+<p>Neglecting molecular shear stress in the
+turbulent region:</p>
+
+\[
+\tau(z)\approx
+\rho_w\nu_t\frac{d\overline u}{dz}.
+\]
+
+<p>Using the logarithmic velocity gradient:</p>
+
+\[
+\frac{d\overline u}{dz}
+=
+\frac{u_*}{\kappa z}.
+\]
+
+<p>Substitute into the stress equation:</p>
+
+\[
+\rho_wu_*^2
+\left(1-\frac zh\right)
+=
+\rho_w\nu_t
+\frac{u_*}{\kappa z}.
+\]
+
+<p>Cancel density and one factor of shear velocity:</p>
+
+\[
+u_*
+\left(1-\frac zh\right)
+=
+\frac{\nu_t}{\kappa z}.
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+\nu_t=\kappa u_*z
+\left(1-\frac zh\right)
+}
+\]
+
+<p>This is an idealised parabolic eddy-viscosity
+distribution.</p>
+
+<h2>9.9 Sediment diffusivity</h2>
+
+<p>In the classical Rouse approximation,
+sediment diffusivity is assumed equal
+to turbulent momentum diffusivity:</p>
+
+\[
+D_t=\nu_t.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+D_t=\kappa u_*z
+\left(1-\frac zh\right)
+}
+\]
+
+<p>A more general supplementary formulation
+introduces a diffusivity ratio beta:</p>
+
+\[
+D_t=\beta\nu_t.
+\]
+
+\[
+\boxed{
+D_t=\beta\kappa u_*z
+\left(1-\frac zh\right)
+}
+\]
+
+<p>The classical course formulation corresponds
+to beta equal to one.</p>
+
+<h2>9.10 Maximum turbulent diffusivity</h2>
+
+<p>Differentiate the parabolic diffusivity:</p>
+
+\[
+D_t=\beta\kappa u_*
+\left(z-\frac{z^2}{h}\right).
+\]
+
+\[
+\frac{dD_t}{dz}
+=
+\beta\kappa u_*
+\left(1-\frac{2z}{h}\right).
+\]
+
+<p>Set the derivative equal to zero:</p>
+
+\[
+1-\frac{2z}{h}=0.
+\]
+
+\[
+\boxed{z_{\max}=\frac h2}
+\]
+
+<p>Substituting into the diffusivity equation:</p>
+
+\[
+D_{t,\max}
+=
+\beta\kappa u_*
+\frac h2
+\left(1-\frac12\right).
+\]
+
+\[
+\boxed{
+D_{t,\max}=\frac{\beta\kappa u_*h}{4}
+}
+\]
+
+<svg viewBox="0 0 700 330" width="100%">
+<path d="M100 30V280H620"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+<path d="M100 280Q1050 155 100 30"
+stroke="#0d9488" stroke-width="3" fill="none"/>
+
+<path d="M100 155H575V280"
+stroke="currentColor" stroke-dasharray="5 5"
+opacity=".5" fill="none"/>
+
+<circle cx="575" cy="155" r="5" fill="#0d9488"/>
+
+<g fill="currentColor" font-size="15">
+<text x="65" y="35">h</text>
+<text x="50" y="160">h/2</text>
+<text x="75" y="285">0</text>
+<text x="530" y="305">Dₜ,max</text>
+<text x="350" y="325" text-anchor="middle">
+Turbulent sediment diffusivity
+</text>
+<text x="300" y="90">Parabolic diffusivity profile</text>
+</g>
+</svg>
+
+<p>The idealised diffusivity vanishes at the
+bed and free surface and reaches its maximum
+at mid-depth.</p>
+
+<h2>9.11 Full derivation of the Rouse equation</h2>
+
+<div class="derivation">
+
+<h3>Step 1: Begin with vertical equilibrium</h3>
+
+\[
+w_sC=-D_t\frac{dC}{dz}.
+\]
+
+<h3>Step 2: Substitute turbulent diffusivity</h3>
+
+\[
+w_sC=
+-\beta\kappa u_*z
+\left(1-\frac zh\right)
+\frac{dC}{dz}.
+\]
+
+<h3>Step 3: Separate concentration and elevation</h3>
+
+\[
+\frac{dC}{C}
+=
+-\frac{w_s}{\beta\kappa u_*}
+\frac{dz}{z(1-z/h)}.
+\]
+
+<h3>Step 4: Define the Rouse parameter</h3>
+
+\[
+\boxed{
+P=\frac{w_s}{\beta\kappa u_*}
+}
+\]
+
+<p>For the classical formulation:</p>
+
+\[
+\boxed{P=\frac{w_s}{\kappa u_*}}
+\]
+
+<h3>Step 5: Simplify the denominator</h3>
+
+\[
+z\left(1-\frac zh\right)
+=
+\frac{z(h-z)}{h}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\frac{dC}{C}
+=
+-P\frac{h}{z(h-z)}dz.
+\]
+
+<h3>Step 6: Apply partial fractions</h3>
+
+<p>Observe that:</p>
+
+\[
+\frac1z+\frac1{h-z}
+=
+\frac{h-z+z}{z(h-z)}.
+\]
+
+\[
+\frac1z+\frac1{h-z}
+=
+\frac{h}{z(h-z)}.
+\]
+
+<p>Thus:</p>
+
+\[
+\frac{dC}{C}
+=
+-P\left(
+\frac1z+\frac1{h-z}
+\right)dz.
+\]
+
+<h3>Step 7: Integrate</h3>
+
+\[
+\int\frac{dC}{C}
+=
+-P\int
+\left(
+\frac1z+\frac1{h-z}
+\right)dz.
+\]
+
+<p>Recall:</p>
+
+\[
+\int\frac{dz}{z}=\ln z.
+\]
+
+<p>Also:</p>
+
+\[
+\int\frac{dz}{h-z}=-\ln(h-z).
+\]
+
+<p>Therefore:</p>
+
+\[
+\ln C
+=
+-P[\ln z-\ln(h-z)]+K.
+\]
+
+<p>Using logarithmic identities:</p>
+
+\[
+\ln C=
+P\ln\left(\frac{h-z}{z}\right)+K.
+\]
+
+<h3>Step 8: Remove the logarithm</h3>
+
+\[
+C=
+A\left(\frac{h-z}{z}\right)^P.
+\]
+
+<h3>Step 9: Apply reference concentration</h3>
+
+<p>At reference elevation za:</p>
+
+\[
+C(z_a)=C_a.
+\]
+
+<p>Hence:</p>
+
+\[
+C_a=
+A\left(\frac{h-z_a}{z_a}\right)^P.
+\]
+
+<p>Solving for A:</p>
+
+\[
+A=C_a
+\left(\frac{z_a}{h-z_a}\right)^P.
+\]
+
+<h3>Step 10: Final Rouse concentration profile</h3>
+
+\[
+\boxed{
+C(z)=C_a
+\left[
+\frac{z_a}{z}
+\frac{h-z}{h-z_a}
+\right]^P
+}
+\]
+
+<p>Equivalently:</p>
+
+\[
+\boxed{
+\frac{C(z)}{C_a}
+=
+\left[
+\frac{h-z}{z}
+\frac{z_a}{h-z_a}
+\right]^P
+}
+\]
+
+</div>
+
+<h2>9.12 Mathematical verification</h2>
+
+<h3>At the reference elevation</h3>
+
+<p>Set z equal to za:</p>
+
+\[
+C(z_a)=C_a
+\left[
+\frac{z_a}{z_a}
+\frac{h-z_a}{h-z_a}
+\right]^P.
+\]
+
+\[
+\boxed{C(z_a)=C_a}
+\]
+
+<h3>At the free surface</h3>
+
+<p>For a positive Rouse parameter:</p>
+
+\[
+\lim_{z\to h}C(z)=0.
+\]
+
+<p>This is a prediction of the idealised model,
+not a universal property of natural rivers.</p>
+
+<h3>Near the bed</h3>
+
+<p>For positive P:</p>
+
+\[
+\lim_{z\to0^+}C(z)=\infty.
+\]
+
+<p>This singularity is physically unrealistic.</p>
+
+<div class="warning">
+<p>The Rouse profile should be applied from
+a positive reference elevation above the bed.</p>
+
+\[
+\boxed{0&lt;z_a\le z\le h}
+\]
+
+<p>Do not evaluate the formula at z = 0.</p>
+</div>
+
+<h2>9.13 Physical meaning of the Rouse parameter</h2>
+
+\[
+P=\frac{w_s}{\beta\kappa u_*}.
+\]
+
+<p>The numerator represents gravitational
+settling speed.</p>
+
+<p>The denominator represents a characteristic
+turbulent mixing velocity scale.</p>
+
+<h3>Small Rouse parameter</h3>
+
+<p>Turbulent mixing dominates settling.</p>
+
+<p>Sediment is distributed more widely
+through the water column.</p>
+
+<h3>Large Rouse parameter</h3>
+
+<p>Gravitational settling dominates mixing.</p>
+
+<p>Sediment concentration becomes strongly
+concentrated near the bed.</p>
+
+<table>
+<tr><th>Change</th><th>Effect on P</th><th>Physical consequence</th></tr>
+<tr><td>Increase settling speed</td><td>Increases</td><td>Stronger near-bed concentration.</td></tr>
+<tr><td>Increase shear velocity</td><td>Decreases</td><td>Greater relative suspension.</td></tr>
+<tr><td>Increase sediment diffusivity ratio</td><td>Decreases</td><td>More effective vertical mixing.</td></tr>
+</table>
+
+<h2>9.14 Approximate sediment transport regimes</h2>
+
+<p>The following ranges are supplementary
+engineering guidelines rather than exact
+universal transport boundaries.</p>
+
+<table>
+<tr><th>Rouse parameter</th><th>Typical interpretation</th></tr>
+<tr><td>Above 2.5</td><td>Predominantly near-bed transport.</td></tr>
+<tr><td>1.2 to 2.5</td><td>Strongly bottom-concentrated suspension.</td></tr>
+<tr><td>0.8 to 1.2</td><td>Substantial suspended transport.</td></tr>
+<tr><td>Below 0.8</td><td>Relatively well-distributed suspension.</td></tr>
+</table>
+
+<p>Wash load also depends on sediment supply
+and whether the material is represented
+in the bed sediment distribution.</p>
+
+<p>It cannot be identified from the Rouse
+parameter alone.</p>
+
+<h2>9.15 Reference elevation</h2>
+
+<p>The Rouse profile determines the shape
+of the concentration distribution.</p>
+
+<p>It does not independently determine
+the absolute concentration.</p>
+
+<p>A reference elevation and corresponding
+concentration must be specified.</p>
+
+<p>The Zyserman-Fredsoe formulation presented
+in the course uses:</p>
+
+\[
+\boxed{z_a=2d_{50}}
+\]
+
+<p>This reference height is an empirical
+modelling choice.</p>
+
+<p>Other reference concentration models
+may use different reference elevations.</p>
+
+<h2>9.16 Reference sediment concentration</h2>
+
+<p>Define the excess Shields parameter:</p>
+
+\[
+\theta_e=
+\max(\theta-\theta_{\mathrm{crit}},0).
+\]
+
+<p>The Zyserman-Fredsoe reference concentration
+correlation is:</p>
+
+\[
+\boxed{
+C_a=
+\frac{
+0.331\theta_e^{1.75}
+}{
+1+0.72\theta_e^{1.75}
+}
+}
+\]
+
+<p>The concentration is expressed as a
+volumetric solid fraction.</p>
+
+<p>The empirical correlation gives zero
+reference concentration below its
+selected threshold of sediment movement.</p>
+
+<p>This does not imply that externally
+supplied sediment cannot remain suspended
+above a locally stable bed.</p>
+
+<h2>9.17 Worked example from Lecture 8</h2>
+
+<div class="worked-example">
+
+<h3>Given information</h3>
+
+\[
+u_*=0.023\ \mathrm{m/s},
+\]
+
+\[
+h=0.8\ \mathrm m,
+\]
+
+\[
+w_s=0.005\ \mathrm{m/s},
+\]
+
+\[
+d_{50}=0.32\ \mathrm{mm}.
+\]
+
+<p>Determine the Rouse parameter and sediment
+concentration at elevation:</p>
+
+\[
+z=0.25\ \mathrm m.
+\]
+
+<h3>Step 1: Convert grain diameter</h3>
+
+\[
+d_{50}=0.32\times10^{-3}\ \mathrm m.
+\]
+
+<h3>Step 2: Calculate the Rouse parameter</h3>
+
+\[
+P=\frac{w_s}{\kappa u_*}.
+\]
+
+\[
+P=
+\frac{0.005}{0.41(0.023)}.
+\]
+
+\[
+\boxed{P\approx0.5302}
+\]
+
+<h3>Step 3: Calculate reference elevation</h3>
+
+\[
+z_a=2d_{50}.
+\]
+
+\[
+z_a=2(0.32\times10^{-3}).
+\]
+
+\[
+\boxed{z_a=6.4\times10^{-4}\ \mathrm m}
+\]
+
+<h3>Step 4: Calculate Shields parameter</h3>
+
+<p>Assume quartz sediment with relative
+density 2.65.</p>
+
+\[
+\theta=
+\frac{u_*^2}{(s-1)gd_{50}}.
+\]
+
+\[
+\theta=
+\frac{0.023^2}
+{1.65(9.81)(0.00032)}.
+\]
+
+\[
+\boxed{\theta\approx0.1021}
+\]
+
+<h3>Step 5: Reference concentration</h3>
+
+<p>The lecture's worked example obtains:</p>
+
+\[
+\boxed{C_a=2.68\times10^{-3}}
+\]
+
+<p>This reference concentration is retained
+for consistency with the lecture solution.</p>
+
+<h3>Step 6: Calculate the geometric ratio</h3>
+
+\[
+R_z=
+\frac{z_a}{z}
+\frac{h-z}{h-z_a}.
+\]
+
+\[
+R_z=
+\frac{0.00064}{0.25}
+\frac{0.8-0.25}{0.8-0.00064}.
+\]
+
+\[
+\boxed{R_z\approx0.0017614}
+\]
+
+<h3>Step 7: Calculate concentration</h3>
+
+\[
+C=C_aR_z^P.
+\]
+
+\[
+C=
+2.68\times10^{-3}
+(0.0017614)^{0.5302}.
+\]
+
+\[
+\boxed{C\approx9.3\times10^{-5}}
+\]
+
+<h3>Step 8: Convert to mass concentration</h3>
+
+\[
+C_m=2650(9.3\times10^{-5}).
+\]
+
+\[
+C_m\approx0.246\ \mathrm{kg/m^3}.
+\]
+
+\[
+\boxed{C_m\approx246\ \mathrm{mg/L}}
+\]
+
+<p>The result is a local concentration at
+the specified elevation, not the depth-averaged
+concentration.</p>
+
+</div>
+
+<h2>9.18 Concentration gradient</h2>
+
+<p>The equilibrium flux balance gives:</p>
+
+\[
+\frac{dC}{dz}
+=
+-\frac{w_sC}{D_t}.
+\]
+
+<p>Substituting the parabolic diffusivity:</p>
+
+\[
+\boxed{
+\frac{dC}{dz}
+=
+-\frac{PC}{z(1-z/h)}
+}
+\]
+
+<p>For positive concentration and positive P,
+the gradient is negative throughout
+the interior of the water column.</p>
+
+<h2>9.19 Estimating settling velocity from measurements</h2>
+
+<p>Suppose concentrations are measured at
+two elevations z1 and z2.</p>
+
+\[
+C_1=A
+\left(\frac{h-z_1}{z_1}\right)^P,
+\]
+
+\[
+C_2=A
+\left(\frac{h-z_2}{z_2}\right)^P.
+\]
+
+<p>Divide the two expressions:</p>
+
+\[
+\frac{C_2}{C_1}
+=
+\left[
+\frac{(h-z_2)z_1}
+{(h-z_1)z_2}
+\right]^P.
+\]
+
+<p>Taking natural logarithms:</p>
+
+\[
+\ln(C_2/C_1)
+=
+P\ln\left[
+\frac{(h-z_2)z_1}
+{(h-z_1)z_2}
+\right].
+\]
+
+<p>Solving:</p>
+
+\[
+\boxed{
+P=
+\frac{\ln(C_2/C_1)}
+{\ln\left[
+\frac{(h-z_2)z_1}
+{(h-z_1)z_2}
+\right]}
+}
+\]
+
+<p>Then:</p>
+
+\[
+\boxed{
+w_s=P\beta\kappa u_*
+}
+\]
+
+<p>This inverse calculation requires the
+equilibrium Rouse assumptions to be
+approximately satisfied.</p>
+
+<h2>9.20 Depth-averaged suspended concentration</h2>
+
+<p>Define the mean concentration over
+the suspended transport region:</p>
+
+\[
+\boxed{
+\overline C_s=
+\frac1{h-z_a}
+\int_{z_a}^{h}C(z)\,dz
+}
+\]
+
+<p>This differs from the reference concentration
+and the concentration measured at a
+single elevation.</p>
+
+<p>The integral can be evaluated numerically.</p>
+
+<h2>9.21 Suspended sediment transport rate</h2>
+
+<p>Consider a horizontal layer of thickness dz
+and unit channel width.</p>
+
+<p>The volume of water crossing the layer
+per unit time is approximately:</p>
+
+\[
+dQ=\overline u(z)\,dz.
+\]
+
+<p>The corresponding solid sediment volume
+transport rate is:</p>
+
+\[
+dq_s=\overline u(z)C(z)\,dz.
+\]
+
+<p>Integrating through the suspended region:</p>
+
+\[
+\boxed{
+q_s=
+\int_{z_a}^{h}
+\overline u(z)C(z)\,dz
+}
+\]
+
+<p>Units:</p>
+
+\[
+[q_s]
+=
+(\mathrm{m/s})(1)(\mathrm m).
+\]
+
+\[
+\boxed{[q_s]=\mathrm{m^2/s}}
+\]
+
+<p>The calculation approximates the mean
+horizontal sediment velocity by the mean
+fluid velocity and neglects additional
+streamwise turbulent sediment flux.</p>
+
+<h2>9.22 Combining velocity and concentration profiles</h2>
+
+<p>For a fully rough logarithmic velocity
+profile:</p>
+
+\[
+\overline u(z)=
+u_*
+\left[
+\frac1\kappa\ln(z/k_s)+B
+\right].
+\]
+
+<p>For the Rouse concentration profile:</p>
+
+\[
+C(z)=
+C_a
+\left[
+\frac{z_a(h-z)}
+{z(h-z_a)}
+\right]^P.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+q_s=
+u_*C_a
+\int_{z_a}^{h}
+\left[
+\frac1\kappa\ln(z/k_s)+B
+\right]
+\left[
+\frac{z_a(h-z)}
+{z(h-z_a)}
+\right]^P
+dz
+}
+\]
+
+<p>This integral is normally evaluated
+numerically for engineering calculations.</p>
+
+<p>The chosen velocity law must be suitable
+for the roughness regime and elevations
+being considered.</p>
+
+<svg viewBox="0 0 720 310" width="100%">
+
+<g stroke="currentColor" stroke-width="1.5" fill="none">
+<path d="M40 30V250H200"/>
+<path d="M280 30V250H440"/>
+<path d="M520 30V250H680"/>
+</g>
+
+<path d="M55 245Q150 215 180 30"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<path d="M430 245Q290 215 280 30"
+stroke="#b45309" stroke-width="3" fill="none"/>
+
+<path d="M550 245Q670 220 615 150Q535 70 520 30"
+stroke="#0d9488" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="14">
+<text x="120" y="275" text-anchor="middle">Velocity u(z)</text>
+<text x="360" y="275" text-anchor="middle">Concentration C(z)</text>
+<text x="600" y="275" text-anchor="middle">Flux u(z)C(z)</text>
+<text x="235" y="145" font-size="25">×</text>
+<text x="475" y="145" font-size="25">=</text>
+<text x="10" y="35">h</text>
+<text x="10" y="250">zₐ</text>
+<text x="360" y="305" text-anchor="middle">
+Conceptual suspended transport profiles
+</text>
+</g>
+</svg>
+
+<h2>9.23 Total sediment transport</h2>
+
+<p>The total unit-width sediment transport
+rate is:</p>
+
+\[
+\boxed{q_t=q_b+q_s}
+\]
+
+<p>For uniform transport across width b:</p>
+
+\[
+\boxed{Q_t=b(q_b+q_s)}
+\]
+
+<p>The dry sediment mass transport rate is:</p>
+
+\[
+\boxed{
+\dot M_t=\rho_pb(q_b+q_s)
+}
+\]
+
+<p>Ensure that bedload and suspended-load
+regions are defined consistently to
+avoid double-counting sediment transport.</p>
+
+<h2>9.24 Numerical integration</h2>
+
+<p>Divide the suspended region into N
+vertical intervals.</p>
+
+\[
+\Delta z=\frac{h-z_a}{N}.
+\]
+
+<p>Define the sediment flux profile:</p>
+
+\[
+f(z)=\overline u(z)C(z).
+\]
+
+<p>The trapezoidal approximation is:</p>
+
+\[
+\boxed{
+q_s\approx
+\sum_{i=0}^{N-1}
+\frac{f(z_i)+f(z_{i+1})}{2}
+(z_{i+1}-z_i)
+}
+\]
+
+<p>The concentration gradient may be steep
+near the reference elevation.</p>
+
+<p>A geometrically spaced vertical grid
+can improve near-bed resolution.</p>
+
+<h2>9.25 Interactive Rouse profile laboratory</h2>
+
+<div class="worked-example">
+
+<label>Water depth (m)</label>
+<input id="rouseH" type="number" value="0.8" step="0.1">
+
+<label>Shear velocity (m/s)</label>
+<input id="rouseUs" type="number" value="0.023" step="0.001">
+
+<label>Settling velocity (m/s)</label>
+<input id="rouseWs" type="number" value="0.005" step="0.001">
+
+<label>Grain diameter (mm)</label>
+<input id="rouseD" type="number" value="0.32" step="0.01">
+
+<label>Reference concentration</label>
+<input id="rouseCa" type="number" value="0.00268" step="0.0001">
+
+<label>Evaluation elevation (m)</label>
+<input id="rouseZ" type="number" value="0.25" step="0.01">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const h=get('rouseH');
+const us=get('rouseUs');
+const ws=get('rouseWs');
+const d=get('rouseD')/1000;
+const Ca=get('rouseCa');
+const z=get('rouseZ');
+const za=2*d;
+const out=document.getElementById('rouseResult');
+
+if(!(h&gt;za &amp;&amp; za&gt;0 &amp;&amp; us&gt;0
+&amp;&amp; ws&gt;0 &amp;&amp; Ca&gt;0 &amp;&amp; Ca&lt;=1
+&amp;&amp; z&gt;=za &amp;&amp; z&lt;=h)){
+out.textContent='Enter valid parameters with za ≤ z ≤ h.';
+return;
+}
+
+const P=ws/(0.41*us);
+const concentration=y=>Ca*Math.pow(
+za/y*(h-y)/(h-za),P
+);
+
+const C=concentration(z);
+
+out.textContent=[
+'Rouse parameter: '+P.toFixed(6),
+'Reference elevation: '+za.toExponential(5)+' m',
+'Local concentration: '+C.toExponential(6),
+'Mass concentration (quartz): '+(2650*C*1000).toFixed(4)+' mg/L',
+'Maximum diffusivity: '+(0.41*us*h/4).toExponential(5)+' m²/s'
+].join('\n');
+
+const points=[];
+
+for(let i=0;i&lt;=400;i++){
+const y=za*Math.pow(h/za,i/400);
+const c=concentration(Math.min(y,h));
+const X=70+560*c/Ca;
+const Y=280-240*y/h;
+points.push(X.toFixed(3)+','+Y.toFixed(3));
+}
+
+document.getElementById('rouseCurve')
+.setAttribute('points',points.join(' '));
+
+document.getElementById('rousePoint')
+.setAttribute('cx',70+560*C/Ca);
+
+document.getElementById('rousePoint')
+.setAttribute('cy',280-240*z/h);
+">Calculate and plot concentration</button>
+
+<pre id="rouseResult">Results appear here.</pre>
+
+<svg viewBox="0 0 700 330" width="100%">
+
+<g stroke="currentColor" opacity=".12">
+<path d="M70 40H630 M70 100H630
+M70 160H630 M70 220H630 M70 280H630"/>
+<path d="M70 40V280 M210 40V280
+M350 40V280 M490 40V280 M630 40V280"/>
+</g>
+
+<path d="M70 40V280H630"
+stroke="currentColor" stroke-width="2" fill="none"/>
+
+<polyline id="rouseCurve" points=""
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<circle id="rousePoint" cx="70" cy="280"
+r="5" fill="#dc2626"/>
+
+<g fill="currentColor" font-size="13">
+<text x="30" y="45">1.0</text>
+<text x="30" y="105">0.75</text>
+<text x="30" y="165">0.50</text>
+<text x="30" y="225">0.25</text>
+<text x="40" y="285">0</text>
+
+<text x="70" y="300" text-anchor="middle">0</text>
+<text x="210" y="300" text-anchor="middle">0.25</text>
+<text x="350" y="300" text-anchor="middle">0.50</text>
+<text x="490" y="300" text-anchor="middle">0.75</text>
+<text x="630" y="300" text-anchor="middle">1.0</text>
+
+<text x="350" y="325" text-anchor="middle">
+Normalised concentration C/Cₐ
+</text>
+
+<text x="15" y="20">z/h</text>
+</g>
+</svg>
+
+<p>Change settling velocity or shear velocity
+to investigate the resulting concentration
+distribution.</p>
+
+</div>
+
+<h2>9.26 Python: reusable Rouse profile</h2>
+
+<p>This implementation makes water depth
+an explicit function argument rather than
+a global variable.</p>
+
+<pre><code class="language-python">
+import numpy as np
+
+
+def rouse_number(
+    ws,
+    u_star,
+    kappa=0.41,
+    beta=1.0
+):
+
+    if min(ws, u_star, kappa, beta) &lt;= 0:
+        raise ValueError("Positive parameters required")
+
+    return ws/(beta*kappa*u_star)
+
+
+def rouse_profile(z, h, za, Ca, P):
+
+    if not 0 &lt; za &lt; h:
+        raise ValueError("Require 0 &lt; za &lt; h")
+
+    if not 0 &lt;= Ca &lt;= 1:
+        raise ValueError("Invalid concentration")
+
+    if P &lt;= 0:
+        raise ValueError("Positive Rouse number required")
+
+    z = np.asarray(z, dtype=float)
+
+    if np.any((z &lt; za) | (z &gt; h)):
+        raise ValueError("Elevation outside profile domain")
+
+    ratio = (za/z)*(h-z)/(h-za)
+
+    return Ca*ratio**P
+
+
+h = 0.8
+za = 6.4e-4
+Ca = 2.68e-3
+
+P = rouse_number(
+    ws=0.005,
+    u_star=0.023
+)
+
+C = rouse_profile(
+    0.25, h, za, Ca, P
+)
+
+print("Rouse number:", P)
+print("Concentration:", C)
+print("Mass concentration:", 2650*C*1000, "mg/L")
+
+assert np.isclose(
+    rouse_profile(za, h, za, Ca, P),
+    Ca
+)
+
+assert rouse_profile(
+    h, h, za, Ca, P
+) == 0
+</code></pre>
+
+<h2>9.27 Python: comparison of Rouse profiles</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+h = 0.8
+za = 6.4e-4
+Ca = 0.00268
+
+z = np.geomspace(za, h, 2000)
+
+for P in [0.2, 0.53, 1.0, 2.0, 4.0]:
+
+    C = Ca*(
+        (za/z)*(h-z)/(h-za)
+    )**P
+
+    plt.plot(
+        C/Ca,
+        z/h,
+        label=f"P = {P}"
+    )
+
+plt.xlabel("Normalised concentration C/Ca")
+plt.ylabel("Normalised elevation z/h")
+plt.title("Effect of the Rouse parameter")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>9.28 Python: reference concentration model</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+
+def reference_concentration(theta, theta_c):
+
+    if theta_c &lt; 0:
+        raise ValueError("Invalid critical stress")
+
+    theta = np.asarray(theta, dtype=float)
+
+    if np.any(theta &lt; 0):
+        raise ValueError("Nonnegative stress required")
+
+    excess = np.maximum(
+        theta-theta_c,
+        0
+    )
+
+    power = excess**1.75
+
+    return (
+        0.331*power
+        /(1+0.72*power)
+    )
+
+
+theta = 0.1021
+
+# Illustrative threshold.
+# Use the prescribed threshold in an examination.
+
+theta_c = 0.038
+
+Ca = reference_concentration(
+    theta, theta_c
+)
+
+print("Reference concentration:", Ca)
+
+assert reference_concentration(
+    0.01, 0.038
+) == 0
+</code></pre>
+
+<h2>9.29 Python: suspended sediment discharge</h2>
+
+<pre><code class="language-python">
+import numpy as np
+from scipy.integrate import quad
+
+h = 0.8
+za = 6.4e-4
+Ca = 2.68e-3
+
+us = 0.023
+ws = 0.005
+
+kappa = 0.41
+P = ws/(kappa*us)
+
+# Supplementary illustrative velocity model.
+# This regularised profile is not a calibrated
+# velocity law for the lecture example.
+
+z0 = 2.5e-5
+
+
+def velocity(z):
+
+    return us/kappa*np.log1p(z/z0)
+
+
+def concentration(z):
+
+    return Ca*(
+        za/z*(h-z)/(h-za)
+    )**P
+
+
+def sediment_flux(z):
+
+    return velocity(z)*concentration(z)
+
+
+qs, error = quad(
+    sediment_flux,
+    za,
+    h,
+    epsabs=1e-12,
+    epsrel=1e-9
+)
+
+C_integral, _ = quad(
+    concentration,
+    za,
+    h
+)
+
+C_mean = C_integral/(h-za)
+
+width = 20.0
+rho_p = 2650
+
+Qs = width*qs
+mass_rate = rho_p*Qs
+
+print("Unit-width suspended load:", qs, "m²/s")
+print("Mean concentration:", C_mean)
+print("Total suspended load:", Qs, "m³/s")
+print("Dry mass transport:", mass_rate, "kg/s")
+print("Estimated integration error:", error)
+</code></pre>
+
+<h2>9.30 Python: integration convergence</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+h = 0.8
+za = 6.4e-4
+Ca = 2.68e-3
+
+us = 0.023
+P = 0.005/(0.41*us)
+
+z0 = 2.5e-5
+
+for N in [50, 100, 200, 500, 1000, 5000]:
+
+    z = np.geomspace(za, h, N)
+
+    C = Ca*(
+        za/z*(h-z)/(h-za)
+    )**P
+
+    u = us/0.41*np.log1p(z/z0)
+
+    qs = np.trapezoid(u*C, z)
+
+    print(N, qs)
+</code></pre>
+
+<p>Check that the predicted suspended
+transport rate approaches a stable value
+as vertical resolution increases.</p>
+
+<h2>9.31 Limitations of the Rouse model</h2>
+
+<ul>
+<li>It assumes approximate vertical equilibrium.</li>
+<li>It does not resolve individual turbulent eddies.</li>
+<li>It assumes an idealised diffusivity distribution.</li>
+<li>It requires a reference concentration closure.</li>
+<li>It neglects strong sediment feedback on turbulence.</li>
+<li>It is not valid at the bed singularity.</li>
+<li>It may be unsuitable for cohesive or flocculating sediment.</li>
+<li>It does not independently predict sediment supply.</li>
+</ul>
+
+<p>High sediment concentrations can modify
+settling velocity, mixture density and
+turbulent mixing.</p>
+
+<p>Such conditions require more advanced
+multiphase or concentration-dependent models.</p>
+
+<h2>9.32 Examination practice</h2>
+
+<details>
+<summary>Question 1: Derive the Rouse concentration
+profile from the vertical flux balance.</summary>
+
+<p>Start with:</p>
+
+\[
+w_sC=-D_t\frac{dC}{dz}.
+\]
+
+<p>Substitute:</p>
+
+\[
+D_t=\kappa u_*z(1-z/h).
+\]
+
+<p>Separate variables, apply partial fractions,
+integrate and impose C(za) = Ca.</p>
+
+\[
+\boxed{
+C=C_a
+\left[
+\frac{z_a(h-z)}
+{z(h-z_a)}
+\right]^P
+}
+\]
+
+</details>
+
+<details>
+<summary>Question 2: Calculate P for settling
+velocity 0.02 m/s and shear velocity 0.05 m/s.</summary>
+
+\[
+P=\frac{0.02}{0.41(0.05)}.
+\]
+
+\[
+\boxed{P=0.9756}
+\]
+
+</details>
+
+<details>
+<summary>Question 3: What happens to P if
+shear velocity doubles?</summary>
+
+\[
+P=\frac{w_s}{\kappa u_*}.
+\]
+
+<p>For constant settling velocity, the
+Rouse parameter decreases by a factor of two.</p>
+
+</details>
+
+<details>
+<summary>Question 4: Why is the reference
+concentration required?</summary>
+
+<p>The governing equilibrium equation
+determines the relative concentration
+distribution but contains an integration
+constant.</p>
+
+<p>The reference concentration supplies
+the boundary condition needed to determine
+the absolute concentration.</p>
+
+</details>
+
+<details>
+<summary>Question 5: Derive the elevation
+of maximum turbulent diffusivity.</summary>
+
+\[
+D_t=\kappa u_*z(1-z/h).
+\]
+
+\[
+\frac{dD_t}{dz}
+=\kappa u_*(1-2z/h).
+\]
+
+\[
+\boxed{z=h/2}
+\]
+
+</details>
+
+<details>
+<summary>Question 6: Why should suspended
+transport not generally be calculated using
+a single concentration measurement?</summary>
+
+<p>Both velocity and concentration vary
+vertically. Their product must be integrated
+through the suspended transport region.</p>
+
+\[
+q_s=\int_{z_a}^{h}u(z)C(z)\,dz.
+\]
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+w_sC=-D_t\frac{dC}{dz}
+\]
+
+\[
+D_t=\kappa u_*z(1-z/h)
+\]
+
+\[
+P=\frac{w_s}{\kappa u_*}
+\]
+
+\[
+C=C_a
+\left[
+\frac{z_a(h-z)}
+{z(h-z_a)}
+\right]^P
+\]
+
+\[
+z_a=2d_{50}
+\]
+
+\[
+C_a=
+\frac{0.331\theta_e^{1.75}}
+{1+0.72\theta_e^{1.75}}
+\]
+
+\[
+q_s=\int_{z_a}^{h}u(z)C(z)\,dz
+\]
+
+\[
+q_t=q_b+q_s
+\]
+
+\[
+Q_t=bq_t
+\]
+
+</div>
+
+`);
+registerLesson(
+"Sediment Transport · CIVE70075",
+"Morphodynamics",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand morphological evolution of sedimentary systems.</li>
+<li>Explain feedback between hydrodynamics and sediment transport.</li>
+<li>Identify erosion, deposition and sediment equilibrium.</li>
+<li>Understand bedforms and their migration.</li>
+<li>Derive the Exner equation from sediment conservation.</li>
+<li>Predict bed-level changes from sediment flux gradients.</li>
+<li>Apply morphodynamic theory to rivers and coastal environments.</li>
+<li>Implement a conservative numerical bed-evolution model.</li>
+<li>Understand limitations of engineering morphodynamic models.</li>
+</ul>
+</div>
+
+<h2>10.1 Introduction to morphodynamics</h2>
+
+<p>Morphodynamics describes the evolution
+of sedimentary environments through
+interactions between fluid motion,
+sediment transport and movable boundaries.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>River channel evolution.</li>
+<li>Coastal erosion and accretion.</li>
+<li>Estuarine sedimentation.</li>
+<li>Seabed evolution.</li>
+<li>Scour around offshore structures.</li>
+<li>Migration of sediment bedforms.</li>
+<li>Reservoir sedimentation.</li>
+</ul>
+
+<p>Unlike flow over a rigid boundary,
+flow over a movable sediment bed can
+change the geometry of its own domain.</p>
+
+<h2>10.2 Morphodynamic feedback</h2>
+
+<p>Hydrodynamic forces mobilise sediment.</p>
+
+<p>Sediment transport changes bed elevation.</p>
+
+<p>The modified bed geometry changes
+water depth, velocity, turbulence and
+bed shear stress.</p>
+
+<p>These modified hydraulic conditions
+produce further changes in sediment transport.</p>
+
+<svg viewBox="0 0 700 400" width="100%">
+
+<rect x="220" y="25" width="260" height="65"
+rx="12" fill="#2563eb" fill-opacity=".12"
+stroke="#2563eb"/>
+
+<rect x="435" y="165" width="240" height="65"
+rx="12" fill="#0d9488" fill-opacity=".12"
+stroke="#0d9488"/>
+
+<rect x="220" y="305" width="260" height="65"
+rx="12" fill="#b45309" fill-opacity=".12"
+stroke="#b45309"/>
+
+<rect x="25" y="165" width="240" height="65"
+rx="12" fill="#7c3aed" fill-opacity=".12"
+stroke="#7c3aed"/>
+
+<g stroke="currentColor" stroke-width="2.5" fill="none">
+
+<path d="M480 57Q555 57 555 165
+L548 153M555 165L562 153"/>
+
+<path d="M555 230Q555 337 480 337
+L492 330M480 337L492 344"/>
+
+<path d="M220 337Q145 337 145 230
+L138 242M145 230L152 242"/>
+
+<path d="M145 165Q145 57 220 57
+L208 50M220 57L208 64"/>
+
+</g>
+
+<g fill="currentColor" font-size="16" text-anchor="middle">
+
+<text x="350" y="52">Hydrodynamics</text>
+<text x="350" y="73" font-size="12">Velocity, depth and shear stress</text>
+
+<text x="555" y="192">Sediment transport</text>
+<text x="555" y="213" font-size="12">Bedload and suspended load</text>
+
+<text x="350" y="332">Bed evolution</text>
+<text x="350" y="353" font-size="12">Erosion and deposition</text>
+
+<text x="145" y="192">Modified geometry</text>
+<text x="145" y="213" font-size="12">Changing flow boundaries</text>
+
+<text x="350" y="190" font-size="19">Morphodynamic</text>
+<text x="350" y="215" font-size="19">feedback</text>
+
+</g>
+
+</svg>
+
+<p>This feedback is fundamental to
+river and coastal engineering.</p>
+
+<h2>10.3 Hydrodynamics versus morphodynamics</h2>
+
+<table>
+<tr><th>Hydrodynamics</th><th>Morphodynamics</th></tr>
+<tr>
+<td>Studies fluid motion and forces.</td>
+<td>Studies evolving sedimentary geometry.</td>
+</tr>
+<tr>
+<td>May assume a fixed bed.</td>
+<td>Requires a movable sediment bed.</td>
+</tr>
+<tr>
+<td>Solves fluid conservation equations.</td>
+<td>Combines fluid and sediment conservation.</td>
+</tr>
+<tr>
+<td>Often involves shorter flow timescales.</td>
+<td>Can involve longer bed-evolution timescales.</td>
+</tr>
+</table>
+
+<p>The timescale separation is useful in
+many engineering problems, but rapid scour
+and extreme events can produce significant
+bed changes over short periods.</p>
+
+<h2>10.4 Erosion, deposition and equilibrium</h2>
+
+<h3>Erosion</h3>
+
+<p>Erosion occurs when sediment is removed
+from the bed faster than it is deposited.</p>
+
+<p>The bed elevation decreases.</p>
+
+\[
+\frac{\partial z_b}{\partial t}&lt;0.
+\]
+
+<h3>Deposition</h3>
+
+<p>Deposition occurs when sediment accumulates
+within the bed.</p>
+
+<p>The bed elevation increases.</p>
+
+\[
+\frac{\partial z_b}{\partial t}&gt;0.
+\]
+
+<h3>Morphological equilibrium</h3>
+
+<p>Under local morphological equilibrium,
+there is no net bed elevation change.</p>
+
+\[
+\frac{\partial z_b}{\partial t}=0.
+\]
+
+<div class="definition">
+<p>Morphological equilibrium does not
+necessarily mean that sediment is stationary.</p>
+
+<p>A river can transport substantial quantities
+of sediment without changing its bed elevation
+if incoming and outgoing sediment fluxes
+are balanced.</p>
+</div>
+
+<h2>10.5 Sediment transport divergence</h2>
+
+<p>Consider a river reach receiving
+sediment transport from upstream.</p>
+
+<p>Define:</p>
+
+\[
+q_{\mathrm{in}}=
+\text{incoming unit-width sediment flux},
+\]
+
+\[
+q_{\mathrm{out}}=
+\text{outgoing unit-width sediment flux}.
+\]
+
+<p>If incoming transport exceeds outgoing
+transport, sediment accumulates within
+the reach, provided changes in suspended
+storage are negligible.</p>
+
+<p>If outgoing transport exceeds incoming
+transport, sediment must be supplied
+from local storage, potentially causing erosion.</p>
+
+<svg viewBox="0 0 700 330" width="100%">
+
+<rect x="20" y="20" width="320" height="280"
+rx="10" fill="#0d9488" fill-opacity=".05"
+stroke="#0d9488" stroke-opacity=".4"/>
+
+<rect x="360" y="20" width="320" height="280"
+rx="10" fill="#dc2626" fill-opacity=".05"
+stroke="#dc2626" stroke-opacity=".4"/>
+
+<path d="M40 210H320M380 210H660"
+stroke="currentColor" stroke-dasharray="6 5"
+opacity=".6"/>
+
+<path d="M40 210Q180 120 320 210V260H40Z"
+fill="#a68b6a" fill-opacity=".5"/>
+
+<path d="M380 210Q520 280 660 210V280H380Z"
+fill="#a68b6a" fill-opacity=".5"/>
+
+<g fill="none" stroke="#2563eb" stroke-width="3">
+
+<path d="M40 90H160L150 84M160 90L150 96"/>
+
+<path d="M250 90H310L300 84M310 90L300 96"/>
+
+<path d="M380 90H440L430 84M440 90L430 96"/>
+
+<path d="M530 90H650L640 84M650 90L640 96"/>
+
+</g>
+
+<g fill="currentColor" font-size="14" text-anchor="middle">
+
+<text x="180" y="45" fill="#0d9488">Deposition</text>
+<text x="520" y="45" fill="#dc2626">Erosion</text>
+
+<text x="100" y="78">Large inflow</text>
+<text x="280" y="78">Small outflow</text>
+
+<text x="410" y="78">Small inflow</text>
+<text x="590" y="78">Large outflow</text>
+
+<text x="180" y="185">Bed rises</text>
+<text x="520" y="195">Bed lowers</text>
+
+<text x="180" y="290">q in &gt; q out</text>
+<text x="520" y="290">q out &gt; q in</text>
+
+<text x="350" y="325">Sediment conservation</text>
+
+</g>
+
+</svg>
+
+<h2>10.6 Bed porosity</h2>
+
+<p>A sediment bed contains solid particles
+and pore spaces between particles.</p>
+
+<p>The total bulk bed volume is:</p>
+
+\[
+V_{\mathrm{bulk}}=V_s+V_v.
+\]
+
+<p>Define porosity:</p>
+
+\[
+\boxed{
+p=\frac{V_v}{V_{\mathrm{bulk}}}
+}
+\]
+
+<p>The solid volume fraction is:</p>
+
+\[
+1-p.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+V_s=(1-p)V_{\mathrm{bulk}}
+}
+\]
+
+<p>For the course's illustrative
+sediment bed:</p>
+
+\[
+p\approx0.40.
+\]
+
+<p>Consequently, approximately 60 percent
+of the bulk bed volume consists of
+solid sediment.</p>
+
+<p>Actual porosity depends on grain shape,
+packing, sediment grading and consolidation.</p>
+
+<h2>10.7 Worked example: solid and bulk volume</h2>
+
+<div class="worked-example">
+
+<p>Suppose 120 cubic metres of solid
+sediment is deposited.</p>
+
+\[
+V_s=120\ \mathrm{m^3}.
+\]
+
+\[
+p=0.40.
+\]
+
+<p>Bulk deposited volume:</p>
+
+\[
+V_{\mathrm{bulk}}
+=
+\frac{V_s}{1-p}.
+\]
+
+\[
+V_{\mathrm{bulk}}
+=
+\frac{120}{0.60}.
+\]
+
+\[
+\boxed{
+V_{\mathrm{bulk}}=200\ \mathrm{m^3}
+}
+\]
+
+<p>If the deposition is uniform over
+an area of 1000 square metres:</p>
+
+\[
+\Delta z_b=
+\frac{V_{\mathrm{bulk}}}{A}.
+\]
+
+\[
+\boxed{\Delta z_b=0.20\ \mathrm m}
+\]
+
+</div>
+
+<h2>10.8 Coordinate system</h2>
+
+<p>Let x represent the downstream coordinate.</p>
+
+<p>Let z represent the upward vertical coordinate.</p>
+
+<p>Define bed elevation relative to a
+fixed vertical datum:</p>
+
+\[
+z_b=z_b(x,t).
+\]
+
+<p>Define free-surface elevation:</p>
+
+\[
+\eta=\eta(x,t).
+\]
+
+<p>Local water depth is:</p>
+
+\[
+\boxed{h=\eta-z_b}
+\]
+
+<p>When the bed rises at a fixed
+free-surface elevation, water depth decreases.</p>
+
+<p>However, the free surface may also
+respond to changes in bed geometry.</p>
+
+<h2>10.9 Derivation of the Exner equation</h2>
+
+<div class="derivation">
+
+<h3>Step 1: Define a control volume</h3>
+
+<p>Consider a sediment control volume
+with streamwise length delta-x and
+unit transverse width.</p>
+
+<p>Let total unit-width sediment transport
+rate be:</p>
+
+\[
+q_t=q_b+q_s.
+\]
+
+<p>Its units are:</p>
+
+\[
+[q_t]=\mathrm{m^2/s}.
+\]
+
+<h3>Step 2: Incoming sediment volume</h3>
+
+<p>Over time interval delta-t:</p>
+
+\[
+V_{\mathrm{in}}=q_t(x)\Delta t.
+\]
+
+<p>Unit transverse width is implicit.</p>
+
+<h3>Step 3: Outgoing sediment volume</h3>
+
+\[
+V_{\mathrm{out}}
+=
+q_t(x+\Delta x)\Delta t.
+\]
+
+<h3>Step 4: Sediment storage change</h3>
+
+<p>Assume bed porosity remains constant
+and changes in suspended sediment storage
+are negligible.</p>
+
+<p>The bulk bed volume change is:</p>
+
+\[
+\Delta V_{\mathrm{bulk}}
+=
+\Delta x\Delta z_b.
+\]
+
+<p>The solid sediment volume change is:</p>
+
+\[
+\Delta V_s=
+(1-p)\Delta x\Delta z_b.
+\]
+
+<h3>Step 5: Apply conservation of sediment</h3>
+
+\[
+V_{\mathrm{in}}-V_{\mathrm{out}}
+=
+\Delta V_s.
+\]
+
+<p>Substituting:</p>
+
+\[
+q_t(x)\Delta t
+-
+q_t(x+\Delta x)\Delta t
+=
+(1-p)\Delta x\Delta z_b.
+\]
+
+<h3>Step 6: Rearrange</h3>
+
+\[
+(1-p)\Delta x\Delta z_b
++
+[q_t(x+\Delta x)-q_t(x)]\Delta t
+=0.
+\]
+
+<p>Divide by delta-x times delta-t:</p>
+
+\[
+(1-p)\frac{\Delta z_b}{\Delta t}
++
+\frac{q_t(x+\Delta x)-q_t(x)}
+{\Delta x}
+=0.
+\]
+
+<h3>Step 7: Take the differential limit</h3>
+
+\[
+\Delta x\to0,
+\qquad
+\Delta t\to0.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_t}{\partial x}
+=0
+}
+\]
+
+<p>This is the one-dimensional Exner
+sediment conservation equation under
+the stated assumptions.</p>
+
+</div>
+
+<h2>10.10 Physical interpretation of Exner</h2>
+
+<p>Rearrange the Exner equation:</p>
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}
+=
+-\frac1{1-p}
+\frac{\partial q_t}{\partial x}
+}
+\]
+
+<table>
+<tr><th>Sediment flux gradient</th><th>Bed response</th></tr>
+<tr>
+<td>\(\partial q_t/\partial x&gt;0\)</td>
+<td>Erosion.</td>
+</tr>
+<tr>
+<td>\(\partial q_t/\partial x&lt;0\)</td>
+<td>Deposition.</td>
+</tr>
+<tr>
+<td>\(\partial q_t/\partial x=0\)</td>
+<td>No local bed-level change.</td>
+</tr>
+</table>
+
+<div class="exam-tip">
+<p>The magnitude of sediment transport alone
+does not determine whether erosion or
+deposition occurs.</p>
+
+<p>The spatial gradient of sediment transport
+determines bed evolution in the simplified
+Exner framework.</p>
+</div>
+
+<h2>10.11 Dimensional verification</h2>
+
+<p>Consider the bed evolution term:</p>
+
+\[
+\left[
+(1-p)\frac{\partial z_b}{\partial t}
+\right]
+=
+\mathrm{m/s}.
+\]
+
+<p>The sediment flux gradient has units:</p>
+
+\[
+\left[
+\frac{\partial q_t}{\partial x}
+\right]
+=
+\frac{\mathrm{m^2/s}}{\mathrm m}.
+\]
+
+\[
+=\mathrm{m/s}.
+\]
+
+<p>Both terms are dimensionally consistent.</p>
+
+<h2>10.12 Worked example: deposition</h2>
+
+<div class="worked-example">
+
+<p>Consider a river reach:</p>
+
+\[
+L=100\ \mathrm m.
+\]
+
+\[
+q_{\mathrm{in}}
+=
+2.0\times10^{-4}\ \mathrm{m^2/s}.
+\]
+
+\[
+q_{\mathrm{out}}
+=
+1.0\times10^{-4}\ \mathrm{m^2/s}.
+\]
+
+\[
+p=0.40.
+\]
+
+<p>Determine the average bed elevation
+change after 24 hours, assuming constant
+sediment fluxes.</p>
+
+<h3>Step 1: Sediment flux gradient</h3>
+
+\[
+\frac{\partial q_t}{\partial x}
+\approx
+\frac{q_{\mathrm{out}}-q_{\mathrm{in}}}{L}.
+\]
+
+\[
+=
+\frac{10^{-4}-2\times10^{-4}}{100}.
+\]
+
+\[
+\boxed{
+\frac{\partial q_t}{\partial x}
+=-10^{-6}\ \mathrm{m/s}
+}
+\]
+
+<h3>Step 2: Bed elevation rate</h3>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+-\frac{-10^{-6}}{0.60}.
+\]
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}
+=
+1.6667\times10^{-6}\ \mathrm{m/s}
+}
+\]
+
+<h3>Step 3: Convert time</h3>
+
+\[
+\Delta t=24(3600)=86400\ \mathrm s.
+\]
+
+<h3>Step 4: Calculate bed elevation change</h3>
+
+\[
+\Delta z_b=
+1.6667\times10^{-6}(86400).
+\]
+
+\[
+\boxed{\Delta z_b=0.144\ \mathrm m}
+\]
+
+<p>The bed rises by an average of
+14.4 centimetres.</p>
+
+<p>This is a constant-flux estimate.
+It neglects feedback from the evolving bed.</p>
+
+</div>
+
+<h2>10.13 Worked example: erosion</h2>
+
+<div class="worked-example">
+
+\[
+L=200\ \mathrm m,
+\]
+
+\[
+q_{\mathrm{in}}=3\times10^{-5}\ \mathrm{m^2/s},
+\]
+
+\[
+q_{\mathrm{out}}=9\times10^{-5}\ \mathrm{m^2/s},
+\]
+
+\[
+p=0.35.
+\]
+
+<p>Determine the average bed change
+after six hours.</p>
+
+\[
+\frac{\partial q_t}{\partial x}
+=
+\frac{6\times10^{-5}}{200}.
+\]
+
+\[
+=3\times10^{-7}\ \mathrm{m/s}.
+\]
+
+<p>Using Exner:</p>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+-\frac{3\times10^{-7}}{0.65}.
+\]
+
+\[
+=-4.6154\times10^{-7}\ \mathrm{m/s}.
+\]
+
+<p>Over six hours:</p>
+
+\[
+\Delta z_b=
+-4.6154\times10^{-7}(21600).
+\]
+
+\[
+\boxed{\Delta z_b\approx-0.00997\ \mathrm m}
+\]
+
+<p>The bed lowers by approximately
+one centimetre.</p>
+
+</div>
+
+<h2>10.14 Effect of porosity on bed evolution</h2>
+
+<p>From Exner:</p>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+-\frac1{1-p}
+\frac{\partial q_t}{\partial x}.
+\]
+
+<p>For a prescribed sediment flux gradient,
+increasing porosity increases the magnitude
+of bed elevation change.</p>
+
+<p>This occurs because a given solid
+sediment volume occupies a larger
+bulk volume when pore space increases.</p>
+
+<p>Compare two beds:</p>
+
+\[
+p_1=0.30,
+\qquad
+p_2=0.45.
+\]
+
+<p>The ratio of bed elevation rates is:</p>
+
+\[
+\frac{
+|\partial z_{b,2}/\partial t|
+}{
+|\partial z_{b,1}/\partial t|
+}
+=
+\frac{1-p_1}{1-p_2}.
+\]
+
+\[
+=\frac{0.70}{0.55}.
+\]
+
+\[
+\boxed{\text{Ratio}\approx1.273}
+\]
+
+<p>The more porous bed experiences
+approximately 27.3 percent greater
+elevation change for the same solid
+sediment flux imbalance.</p>
+
+<h2>10.15 Exner equation using the chain rule</h2>
+
+<p>The lecture introduces sediment transport
+as a function of flow velocity:</p>
+
+\[
+q_t=q_t(U).
+\]
+
+<p>Using the chain rule:</p>
+
+\[
+\frac{\partial q_t}{\partial x}
+=
+\frac{dq_t}{dU}
+\frac{\partial U}{\partial x}.
+\]
+
+<p>Substituting into Exner:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{dq_t}{dU}
+\frac{\partial U}{\partial x}
+=0
+}
+\]
+
+<p>If sediment transport capacity increases
+with velocity:</p>
+
+\[
+\frac{dq_t}{dU}&gt;0,
+\]
+
+<p>then flow acceleration tends to
+promote erosion, while flow deceleration
+tends to promote deposition.</p>
+
+<p>This conclusion assumes that other
+controlling quantities remain fixed
+or are represented consistently in
+the velocity-dependent transport closure.</p>
+
+<h2>10.16 General transport dependence</h2>
+
+<p>In real sediment transport problems,
+the transport rate may depend on
+several hydraulic and sediment properties:</p>
+
+\[
+q_t=q_t(U,h,d_{50},S,\ldots).
+\]
+
+<p>The full spatial derivative can therefore
+contain several contributions:</p>
+
+\[
+\frac{\partial q_t}{\partial x}
+=
+\frac{\partial q_t}{\partial U}
+\frac{\partial U}{\partial x}
++
+\frac{\partial q_t}{\partial h}
+\frac{\partial h}{\partial x}
++
+\frac{\partial q_t}{\partial d_{50}}
+\frac{\partial d_{50}}{\partial x}
++
+\cdots.
+\]
+
+<p>Velocity alone may not determine
+sediment transport gradients.</p>
+
+<h2>10.17 Course example: river widening</h2>
+
+<p>Consider a river that widens and then
+returns to its original width.</p>
+
+<p>Assume approximately constant discharge,
+similar flow depth and a transport
+capacity that increases with mean velocity.</p>
+
+<svg viewBox="0 0 700 380" width="100%">
+
+<path d="M30 90H170
+Q230 90 280 45
+H440
+Q490 45 540 90
+H670
+V170
+H540
+Q490 170 440 215
+H280
+Q230 215 170 170
+H30Z"
+fill="#3b82f6" fill-opacity=".14"
+stroke="#2563eb" stroke-width="2"/>
+
+<g stroke="#2563eb" stroke-width="2.5" fill="none">
+
+<path d="M50 130H145L135 124M145 130L135 136"/>
+
+<path d="M320 130H375L365 124M375 130L365 136"/>
+
+<path d="M550 130H650L640 124M650 130L640 136"/>
+
+</g>
+
+<path d="M30 300H670"
+stroke="currentColor" stroke-dasharray="6 5"
+opacity=".5"/>
+
+<path d="M30 300H150
+Q220 300 280 270
+Q360 270 420 285
+Q480 335 540 310
+Q600 300 670 300
+V350H30Z"
+fill="#a68b6a" fill-opacity=".45"
+stroke="#92734f" stroke-width="2"/>
+
+<g fill="currentColor" font-size="14" text-anchor="middle">
+
+<text x="350" y="20">Plan view</text>
+
+<text x="100" y="75">Narrow</text>
+<text x="350" y="35">Wide</text>
+<text x="600" y="75">Narrow</text>
+
+<text x="220" y="240" fill="#0d9488">Deceleration</text>
+<text x="500" y="240" fill="#dc2626">Acceleration</text>
+
+<text x="280" y="260" fill="#0d9488">Deposition</text>
+<text x="490" y="345" fill="#dc2626">Erosion</text>
+
+<text x="350" y="375">Conceptual longitudinal bed response</text>
+
+</g>
+
+</svg>
+
+<h3>Step 1: Apply continuity</h3>
+
+\[
+Q=Ubh.
+\]
+
+<p>For constant discharge and approximately
+constant water depth:</p>
+
+\[
+U=\frac Q{bh}.
+\]
+
+<p>Therefore:</p>
+
+\[
+U\propto\frac1b.
+\]
+
+<h3>Step 2: Entering the wider reach</h3>
+
+<p>Channel width increases and mean
+velocity decreases.</p>
+
+\[
+\frac{\partial U}{\partial x}&lt;0.
+\]
+
+<p>Under the lecture's simplified
+unit-width transport interpretation:</p>
+
+\[
+\frac{dq_t}{dU}&gt;0.
+\]
+
+<p>Hence:</p>
+
+\[
+\frac{\partial q_t}{\partial x}&lt;0.
+\]
+
+<p>Exner predicts:</p>
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}&gt;0
+}
+\]
+
+<p>Deposition is expected.</p>
+
+<h3>Step 3: Uniform wider reach</h3>
+
+<p>If velocity and transport remain
+approximately constant:</p>
+
+\[
+\frac{\partial q_t}{\partial x}\approx0.
+\]
+
+<p>The simplified model predicts little
+local bed elevation change.</p>
+
+<h3>Step 4: Leaving the wider reach</h3>
+
+<p>Channel width decreases and flow accelerates.</p>
+
+\[
+\frac{\partial U}{\partial x}&gt;0.
+\]
+
+<p>The sediment transport capacity increases.</p>
+
+<p>Exner predicts:</p>
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}&lt;0
+}
+\]
+
+<p>Erosion is expected.</p>
+
+<div class="warning">
+<p>This is a qualitative illustration.</p>
+
+<p>A quantitative variable-width channel
+calculation must conserve total sediment
+discharge rather than simply applying
+the constant-width equation to unit-width
+transport gradients.</p>
+
+<p>Water depth, secondary circulation,
+flow separation and sediment supply
+may also affect the actual pattern.</p>
+</div>
+
+<h2>10.18 Exner equation for variable channel width</h2>
+
+<p>Let channel width be a prescribed,
+time-independent function b(x).</p>
+
+<p>Total sediment transport rate is:</p>
+
+\[
+Q_t=bq_t.
+\]
+
+<p>For laterally uniform bed evolution,
+sediment conservation gives:</p>
+
+\[
+\boxed{
+(1-p)b\frac{\partial z_b}{\partial t}
++
+\frac{\partial(bq_t)}{\partial x}
+=0
+}
+\]
+
+<p>Expanding the product derivative:</p>
+
+\[
+(1-p)b\frac{\partial z_b}{\partial t}
++
+b\frac{\partial q_t}{\partial x}
++
+q_t\frac{\partial b}{\partial x}
+=0.
+\]
+
+<p>Dividing by width:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_t}{\partial x}
++
+\frac{q_t}{b}\frac{\partial b}{\partial x}
+=0
+}
+\]
+
+<p>The final term accounts for
+the streamwise variation of channel width.</p>
+
+<p>Additional terms may be required when
+channel banks migrate or width changes
+with time.</p>
+
+<h2>10.19 Two-dimensional Exner equation</h2>
+
+<p>In coastal and river environments,
+sediment can move in both horizontal
+directions.</p>
+
+<p>Define the sediment transport vector:</p>
+
+\[
+\mathbf q_t=
+(q_{tx},q_{ty}).
+\]
+
+<p>For constant bed porosity and negligible
+changes in suspended storage:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\nabla_h\cdot\mathbf q_t=0
+}
+\]
+
+<p>Expanding the horizontal divergence:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_{tx}}{\partial x}
++
+\frac{\partial q_{ty}}{\partial y}
+=0
+}
+\]
+
+<p>This equation forms a basis for
+depth-averaged coastal morphodynamic models.</p>
+
+<h2>10.20 Suspended sediment storage</h2>
+
+<p>The simplified Exner equation using
+total sediment transport assumes that
+changes in suspended sediment storage
+are negligible.</p>
+
+<p>Define suspended sediment volume
+per unit horizontal area:</p>
+
+\[
+M_s=\int_{z_b}^{\eta}C\,dz.
+\]
+
+<p>Its units are metres of solid sediment
+volume per unit horizontal area.</p>
+
+<p>For a constant-width system without
+external sediment sources:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial M_s}{\partial t}
++
+\frac{\partial(q_b+q_s)}{\partial x}
+=0
+}
+\]
+
+<p>When suspended storage changes slowly:</p>
+
+\[
+\frac{\partial M_s}{\partial t}\approx0,
+\]
+
+<p>the simpler total-load Exner equation
+is recovered.</p>
+
+<h2>10.21 Erosion and deposition exchange</h2>
+
+<p>Define erosion flux E as the solid
+sediment volume transferred from the
+bed into suspension per unit area per
+unit time.</p>
+
+<p>Define deposition flux D as the reverse
+transfer from suspension to the bed.</p>
+
+<p>Both fluxes have units of metres per second.</p>
+
+<p>The bed conservation equation becomes:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_b}{\partial x}
+=
+D-E
+}
+\]
+
+<p>The suspended sediment balance is:</p>
+
+\[
+\boxed{
+\frac{\partial M_s}{\partial t}
++
+\frac{\partial q_s}{\partial x}
+=
+E-D
+}
+\]
+
+<p>Adding these equations eliminates
+the internal exchange terms:</p>
+
+\[
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial M_s}{\partial t}
++
+\frac{\partial(q_b+q_s)}{\partial x}
+=0.
+\]
+
+<p>This verifies conservation of total
+sediment within the combined system.</p>
+
+<h2>10.22 Deposition flux</h2>
+
+<p>A simple dilute-suspension deposition
+closure is:</p>
+
+\[
+\boxed{D=w_sC_b}
+\]
+
+<p>Here Cb represents an appropriate
+near-bed concentration.</p>
+
+<p>The units are:</p>
+
+\[
+[D]=(\mathrm{m/s})(1)=\mathrm{m/s}.
+\]
+
+<p>For cohesive sediment, additional
+deposition efficiency or stress-dependent
+closures may be necessary.</p>
+
+<h2>10.23 Erosion flux</h2>
+
+<p>A supplementary illustrative erosion
+closure is:</p>
+
+\[
+E=
+M_e
+\max\left(
+\frac{\tau_b}{\tau_{ce}}-1,0
+\right).
+\]
+
+<p>Here:</p>
+
+<ul>
+<li>Me is an empirical volumetric erosion coefficient in m/s.</li>
+<li>Tau-b is the applied bed shear stress.</li>
+<li>Tau-ce is a critical erosion stress.</li>
+</ul>
+
+<p>This is a simplified threshold-based
+exchange model, not a universal erosion law.</p>
+
+<p>When using a mass-based erosion coefficient,
+convert mass flux to solid volume flux
+before combining it with Exner.</p>
+
+<h2>10.24 Bedforms</h2>
+
+<p>Bedforms are spatial variations in
+sediment bed elevation produced through
+interaction between flow and sediment transport.</p>
+
+<p>Common bedforms include ripples,
+dunes, plane beds and antidunes.</p>
+
+<svg viewBox="0 0 700 420" width="100%">
+
+<g fill="#a68b6a" fill-opacity=".35"
+stroke="#92734f" stroke-width="2">
+
+<path d="M30 90
+Q50 70 70 90
+Q90 70 110 90
+Q130 70 150 90
+Q170 70 190 90
+Q210 70 230 90
+Q250 70 270 90
+Q290 70 310 90
+Q330 70 350 90
+V120H30Z"/>
+
+<path d="M370 90
+Q420 30 460 50
+L490 90
+Q540 30 580 50
+L610 90H670V120H370Z"/>
+
+<path d="M30 270H350V310H30Z"/>
+
+<path d="M370 270
+Q410 210 450 270
+Q490 330 530 270
+Q570 210 610 270
+Q640 300 670 270
+V330H370Z"/>
+
+</g>
+
+<g stroke="#2563eb" stroke-width="2" fill="none">
+
+<path d="M30 35H350"/>
+
+<path d="M370 20H670"/>
+
+<path d="M30 200H350"/>
+
+<path d="M370 210
+Q410 150 450 210
+Q490 270 530 210
+Q570 150 610 210
+Q640 240 670 210"/>
+
+</g>
+
+<g fill="currentColor" font-size="15" text-anchor="middle">
+
+<text x="190" y="145">Ripples</text>
+<text x="520" y="145">Dunes</text>
+
+<text x="190" y="350">Plane bed</text>
+<text x="520" y="350">Antidunes</text>
+
+<text x="350" y="395">Conceptual bedform geometries</text>
+<text x="350" y="415" font-size="12">Not drawn to scale</text>
+
+</g>
+
+</svg>
+
+<h3>Ripples</h3>
+
+<p>Relatively small bed undulations
+associated with sediment movement
+and near-bed flow interactions.</p>
+
+<h3>Dunes</h3>
+
+<p>Larger bedforms often associated with
+subcritical open-channel flow.</p>
+
+<p>Dunes can generate flow separation
+and additional form resistance.</p>
+
+<h3>Plane bed</h3>
+
+<p>A comparatively flat sediment bed.</p>
+
+<p>Plane-bed conditions can occur under
+different transport intensities.</p>
+
+<h3>Antidunes</h3>
+
+<p>Bedforms associated with strong
+free-surface interaction, commonly
+under near-critical or supercritical flow.</p>
+
+<p>They can exhibit upstream migration.</p>
+
+<h2>10.25 Froude number and bedforms</h2>
+
+<p>The Froude number is:</p>
+
+\[
+\boxed{
+Fr=\frac U{\sqrt{gh}}
+}
+\]
+
+<p>It measures the ratio of mean flow
+velocity to shallow-water gravity-wave speed.</p>
+
+<p>For subcritical flow:</p>
+
+\[
+Fr&lt;1.
+\]
+
+<p>Gravity-wave disturbances can propagate
+upstream relative to the bed.</p>
+
+<p>For supercritical flow:</p>
+
+\[
+Fr&gt;1.
+\]
+
+<p>Small shallow-water disturbances
+cannot propagate upstream against
+the mean flow.</p>
+
+<p>Bedform classification depends on
+Froude number, sediment size, transport
+intensity and hydraulic conditions.</p>
+
+<p>Froude number alone is not sufficient
+to uniquely identify a bedform regime.</p>
+
+<h2>10.26 Bedform migration</h2>
+
+<p>Consider a travelling bedform:</p>
+
+\[
+z_b(x,t)=f(x-c_bt).
+\]
+
+<p>Here cb is the bedform migration speed.</p>
+
+<p>Differentiate with respect to time:</p>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+-c_bf'(x-c_bt).
+\]
+
+<p>Differentiate with respect to position:</p>
+
+\[
+\frac{\partial z_b}{\partial x}
+=
+f'(x-c_bt).
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}
+=
+-c_b\frac{\partial z_b}{\partial x}
+}
+\]
+
+<p>Substitute into Exner:</p>
+
+\[
+-(1-p)c_b
+\frac{\partial z_b}{\partial x}
++
+\frac{\partial q_t}{\partial x}
+=0.
+\]
+
+<p>Rearranging:</p>
+
+\[
+\frac{\partial q_t}{\partial x}
+=
+(1-p)c_b
+\frac{\partial z_b}{\partial x}.
+\]
+
+<p>Integrating with respect to x:</p>
+
+\[
+\boxed{
+q_t=(1-p)c_bz_b+K
+}
+\]
+
+<p>This relationship applies to an idealised
+bedform migrating without changing shape.</p>
+
+<h2>10.27 Estimating bedform migration speed</h2>
+
+<p>For two locations within a steadily
+migrating bedform:</p>
+
+\[
+q_{t,2}-q_{t,1}
+=
+(1-p)c_b(z_{b,2}-z_{b,1}).
+\]
+
+<p>Solving for migration speed:</p>
+
+\[
+\boxed{
+c_b=
+\frac{q_{t,2}-q_{t,1}}
+{(1-p)(z_{b,2}-z_{b,1})}
+}
+\]
+
+<div class="worked-example">
+
+\[
+\Delta q_t=3\times10^{-5}\ \mathrm{m^2/s},
+\]
+
+\[
+\Delta z_b=0.15\ \mathrm m,
+\qquad
+p=0.40.
+\]
+
+\[
+c_b=
+\frac{3\times10^{-5}}
+{0.60(0.15)}.
+\]
+
+\[
+\boxed{
+c_b=3.333\times10^{-4}\ \mathrm{m/s}
+}
+\]
+
+<p>Converting to metres per day:</p>
+
+\[
+c_b=3.333\times10^{-4}(86400).
+\]
+
+\[
+\boxed{c_b=28.8\ \mathrm{m/day}}
+\]
+
+<p>This is an illustrative calculation
+using a prescribed transport difference,
+not a general prediction of dune speed.</p>
+
+</div>
+
+<h2>10.28 Bed slope effects</h2>
+
+<p>Gravity tends to promote sediment
+movement down a sloping bed.</p>
+
+<p>A simplified supplementary transport
+closure can represent this tendency as:</p>
+
+\[
+\boxed{
+q_t=q_{\mathrm{hyd}}
+-K_s\frac{\partial z_b}{\partial x}
+}
+\]
+
+<p>Here Ks is a positive sediment
+slope-transport coefficient with
+units of square metres per second.</p>
+
+<p>Substitute into Exner:</p>
+
+\[
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_{\mathrm{hyd}}}{\partial x}
+-
+K_s\frac{\partial^2z_b}{\partial x^2}
+=0.
+\]
+
+<p>Assuming Ks is spatially constant:</p>
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}
+=
+-\frac1{1-p}
+\frac{\partial q_{\mathrm{hyd}}}{\partial x}
++
+\frac{K_s}{1-p}
+\frac{\partial^2z_b}{\partial x^2}
+}
+\]
+
+<p>The final term has the mathematical
+form of a diffusion equation.</p>
+
+<p>It tends to smooth sharp bed-elevation
+variations in this idealised model.</p>
+
+<h2>10.29 Morphological diffusion</h2>
+
+<p>Define morphological diffusivity:</p>
+
+\[
+\boxed{
+D_m=\frac{K_s}{1-p}
+}
+\]
+
+<p>If hydrodynamic sediment transport
+is spatially uniform:</p>
+
+\[
+\frac{\partial q_{\mathrm{hyd}}}{\partial x}=0.
+\]
+
+<p>The simplified bed evolution equation is:</p>
+
+\[
+\boxed{
+\frac{\partial z_b}{\partial t}
+=
+D_m\frac{\partial^2z_b}{\partial x^2}
+}
+\]
+
+<p>This demonstrates how a slope-dependent
+transport closure can lead to smoothing
+of bed disturbances.</p>
+
+<p>It does not describe every bedform
+instability or real sediment transport process.</p>
+
+<h2>10.30 Hydraulic and morphological timescales</h2>
+
+<p>A characteristic hydraulic timescale is:</p>
+
+\[
+T_h=\frac LU.
+\]
+
+<p>For a representative bed elevation
+change Z and sediment flux variation
+delta-q:</p>
+
+\[
+\frac{Z}{T_m}
+\sim
+\frac{\Delta q_t}{(1-p)L}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+T_m\sim
+\frac{(1-p)LZ}{\Delta q_t}
+}
+\]
+
+<p>When the morphological timescale is
+much greater than the hydraulic timescale,
+a quasi-steady hydraulic approximation
+may be appropriate.</p>
+
+<p>However, the validity of this assumption
+must be assessed for each problem.</p>
+
+<h2>10.31 Numerical discretisation of Exner</h2>
+
+<p>Divide the streamwise domain into
+finite-volume cells of width delta-x.</p>
+
+<p>Let the cell-averaged bed elevation be:</p>
+
+\[
+z_{b,i}^{n}.
+\]
+
+<p>Let sediment fluxes at the left and
+right cell faces be:</p>
+
+\[
+q_{i-1/2}^{n},
+\qquad
+q_{i+1/2}^{n}.
+\]
+
+<p>Integrate Exner over cell i:</p>
+
+\[
+(1-p)\Delta x
+\frac{dz_{b,i}}{dt}
++
+q_{i+1/2}-q_{i-1/2}
+=0.
+\]
+
+<p>Using forward Euler time integration:</p>
+
+\[
+(1-p)\Delta x
+\frac{z_{b,i}^{n+1}-z_{b,i}^{n}}
+{\Delta t}
++
+q_{i+1/2}^{n}-q_{i-1/2}^{n}
+=0.
+\]
+
+<p>Rearranging:</p>
+
+\[
+\boxed{
+z_{b,i}^{n+1}
+=
+z_{b,i}^{n}
+-
+\frac{\Delta t}
+{(1-p)\Delta x}
+\left(
+q_{i+1/2}^{n}-q_{i-1/2}^{n}
+\right)
+}
+\]
+
+<p>This conservative finite-volume update
+is a fundamental numerical approach
+to sediment bed evolution.</p>
+
+<h2>10.32 Discrete sediment conservation</h2>
+
+<p>Multiply the numerical update by
+the solid fraction and cell width:</p>
+
+\[
+(1-p)\Delta x
+(z_{b,i}^{n+1}-z_{b,i}^{n})
+=
+-\Delta t
+(q_{i+1/2}^{n}-q_{i-1/2}^{n}).
+\]
+
+<p>Sum over all cells:</p>
+
+\[
+(1-p)\Delta x
+\sum_i
+(z_{b,i}^{n+1}-z_{b,i}^{n})
+=
+-\Delta t
+\sum_i
+(q_{i+1/2}^{n}-q_{i-1/2}^{n}).
+\]
+
+<p>All internal face fluxes cancel
+because neighbouring cells share
+the same face flux.</p>
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\Delta V_s
+=
+\Delta t
+(q_{\mathrm{in}}-q_{\mathrm{out}})
+}
+\]
+
+<p>The equation is expressed per unit
+transverse width.</p>
+
+<p>Conservation requires using a single
+consistent numerical flux at each
+shared cell face.</p>
+
+<h2>10.33 Numerical stability</h2>
+
+<p>For the simplified morphological
+diffusion equation:</p>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+D_m\frac{\partial^2z_b}{\partial x^2},
+\]
+
+<p>the explicit central-difference scheme
+has the diffusion stability parameter:</p>
+
+\[
+r=\frac{D_m\Delta t}{\Delta x^2}.
+\]
+
+<p>For the standard one-dimensional
+explicit diffusion scheme:</p>
+
+\[
+\boxed{r\le\frac12}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\Delta t\le
+\frac{\Delta x^2}{2D_m}
+}
+\]
+
+<p>This condition applies to the stated
+diffusion model and numerical scheme.</p>
+
+<p>General coupled hydrodynamic and
+morphodynamic models require additional
+stability considerations.</p>
+
+<h2>10.34 Morphological acceleration factor</h2>
+
+<p>Some morphodynamic simulations use
+an acceleration factor to represent
+longer bed-evolution periods with
+shorter hydraulic simulations.</p>
+
+<p>A simplified accelerated update is:</p>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+-\frac{M_f}{1-p}
+\frac{\partial q_t}{\partial x}.
+\]
+
+<p>Here Mf is the morphological factor.</p>
+
+<p>When Mf equals one, no acceleration
+is applied.</p>
+
+<p>Larger factors can reduce computational
+cost but may distort feedback, stability
+and the sequence of physical events.</p>
+
+<div class="warning">
+<p>A morphological acceleration factor
+must be justified through sensitivity
+analysis and physical validation.</p>
+
+<p>It is not simply a universal multiplier
+for predicting long-term bed evolution.</p>
+</div>
+
+<h2>10.35 Interactive Exner calculator</h2>
+
+<div class="worked-example">
+
+<label>Reach length (m)</label>
+<input id="exL" type="number" value="100">
+
+<label>Channel width (m)</label>
+<input id="exB" type="number" value="20">
+
+<label>Incoming sediment flux (m²/s)</label>
+<input id="exIn" type="number" value="0.0002" step="0.00001">
+
+<label>Outgoing sediment flux (m²/s)</label>
+<input id="exOut" type="number" value="0.0001" step="0.00001">
+
+<label>Bed porosity</label>
+<input id="exP" type="number" value="0.4" step="0.05">
+
+<label>Duration (hours)</label>
+<input id="exT" type="number" value="24">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const L=get('exL');
+const b=get('exB');
+const qi=get('exIn');
+const qo=get('exOut');
+const p=get('exP');
+const t=get('exT')*3600;
+const out=document.getElementById('exResult');
+
+if(!(L&gt;0 &amp;&amp; b&gt;0 &amp;&amp; p&gt;=0
+&amp;&amp; p&lt;1 &amp;&amp; t&gt;=0)){
+out.textContent='Invalid geometry, duration or porosity.';
+return;
+}
+
+const gradient=(qo-qi)/L;
+const rate=-gradient/(1-p);
+const dz=rate*t;
+const Vs=(qi-qo)*b*t;
+const Vbulk=Vs/(1-p);
+const mass=2650*Vs;
+
+const state=dz&gt;0?'Deposition':
+dz&lt;0?'Erosion':'No net bed change';
+
+out.textContent=[
+'Bed response: '+state,
+'Sediment flux gradient: '+gradient.toExponential(6)+' m/s',
+'Bed elevation rate: '+rate.toExponential(6)+' m/s',
+'Bed elevation change: '+dz.toFixed(6)+' m',
+'Solid sediment storage change: '+Vs.toFixed(4)+' m³',
+'Bulk bed volume change: '+Vbulk.toFixed(4)+' m³',
+'Dry sediment mass change (quartz): '+(mass/1000).toFixed(4)+' tonnes'
+].join('\n');
+
+const Y=180-Math.max(-70,Math.min(70,dz*300));
+
+document.getElementById('exBed')
+.setAttribute('d','M60 180 Q350 '+(2*Y-180)+' 640 180 V270 H60 Z');
+
+document.getElementById('exState')
+.textContent=state+' | Average bed change: '+dz.toFixed(4)+' m';
+">Calculate bed evolution</button>
+
+<pre id="exResult">Results appear here.</pre>
+
+<svg viewBox="0 0 700 320" width="100%">
+
+<rect x="60" y="35" width="580" height="235"
+fill="#3b82f6" fill-opacity=".10"/>
+
+<path d="M60 35H640"
+stroke="#2563eb" stroke-width="2"/>
+
+<path id="exBed"
+d="M60 180H640V270H60Z"
+fill="#a68b6a" fill-opacity=".5"
+stroke="#92734f" stroke-width="2"/>
+
+<path d="M60 180H640"
+stroke="currentColor" stroke-width="1.5"
+stroke-dasharray="6 5"/>
+
+<g stroke="#2563eb" stroke-width="2.5" fill="none">
+
+<path d="M75 90H200L190 84M200 90L190 96"/>
+
+<path d="M500 90H625L615 84M625 90L615 96"/>
+
+</g>
+
+<g fill="currentColor" font-size="14">
+
+<text x="80" y="75">Incoming sediment</text>
+<text x="480" y="75">Outgoing sediment</text>
+
+<text x="350" y="295" text-anchor="middle"
+id="exState">Calculate to update bed profile</text>
+
+<text x="350" y="315" text-anchor="middle"
+font-size="12">Conceptual bed shape, not a resolved spatial solution</text>
+
+</g>
+
+</svg>
+
+<p>The calculator assumes constant width,
+constant porosity and negligible changes
+in suspended sediment storage.</p>
+
+</div>
+
+<h2>10.36 Python: reusable Exner update</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+
+def exner_step(zb, q_faces, dx, dt, porosity):
+
+    zb = np.asarray(zb, dtype=float)
+
+    q_faces = np.asarray(
+        q_faces,
+        dtype=float
+    )
+
+    if zb.ndim != 1:
+        raise ValueError("Bed must be one-dimensional")
+
+    if q_faces.shape != (len(zb)+1,):
+        raise ValueError("N cells require N+1 face fluxes")
+
+    if not 0 &lt;= porosity &lt; 1:
+        raise ValueError("Invalid porosity")
+
+    if dx &lt;= 0 or dt &lt; 0:
+        raise ValueError("Invalid grid or time step")
+
+    if not np.all(np.isfinite(zb)):
+        raise ValueError("Invalid bed elevations")
+
+    if not np.all(np.isfinite(q_faces)):
+        raise ValueError("Invalid sediment fluxes")
+
+    divergence = np.diff(q_faces)/dx
+
+    return (
+        zb
+        -dt*divergence/(1-porosity)
+    )
+
+
+N = 100
+
+L = 100.0
+dx = L/N
+
+dt = 3600.0
+
+p = 0.4
+
+zb = np.zeros(N)
+
+q_faces = np.linspace(
+    2e-4,
+    1e-4,
+    N+1
+)
+
+zb_new = exner_step(
+    zb,
+    q_faces,
+    dx,
+    dt,
+    p
+)
+
+print("Average bed change:", zb_new.mean())
+
+actual_storage = (
+    (1-p)*dx
+    *np.sum(zb_new-zb)
+)
+
+expected_storage = (
+    dt*(q_faces[0]-q_faces[-1])
+)
+
+print("Actual storage:", actual_storage)
+print("Expected storage:", expected_storage)
+
+assert np.isclose(
+    actual_storage,
+    expected_storage
+)
+</code></pre>
+
+<h2>10.37 Python: river widening and narrowing</h2>
+
+<p>This supplementary numerical example
+uses variable-width sediment conservation
+and a prescribed hydraulic velocity field.</p>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+L = 1000.0
+N = 400
+
+dx = L/N
+
+xf = np.linspace(0, L, N+1)
+xc = 0.5*(xf[:-1]+xf[1:])
+
+p = 0.4
+
+Q = 120.0
+h = 3.0
+
+# Prescribed smooth channel widening.
+
+def width(x):
+
+    return (
+        20
+        +20*np.exp(
+            -((x-500)/160)**2
+        )
+    )
+
+
+bf = width(xf)
+bc = width(xc)
+
+U = Q/(bf*h)
+
+# Illustrative velocity-dependent
+# transport closure.
+#
+# A has units s²/m for m = 3.
+
+A = 1e-5
+m = 3
+
+qt = A*U**m
+
+# Total solid sediment discharge.
+
+Qt = bf*qt
+
+# Variable-width Exner equation.
+
+bed_rate = (
+    -np.diff(Qt)
+    /((1-p)*bc*dx)
+)
+
+duration = 6*3600
+
+zb = duration*bed_rate
+
+# Verify sediment conservation.
+
+storage = np.sum(
+    (1-p)*bc*dx*zb
+)
+
+boundary_balance = (
+    duration*(Qt[0]-Qt[-1])
+)
+
+assert np.isclose(
+    storage,
+    boundary_balance,
+    atol=1e-8
+)
+
+plt.plot(xf, bf)
+
+plt.xlabel("Distance (m)")
+plt.ylabel("Channel width (m)")
+plt.title("Prescribed channel geometry")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(xf, U)
+
+plt.xlabel("Distance (m)")
+plt.ylabel("Mean velocity (m/s)")
+plt.title("Flow velocity through widening")
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.plot(xc, zb)
+
+plt.axhline(0, linestyle="--")
+
+plt.fill_between(
+    xc,
+    0,
+    zb,
+    where=zb &gt;= 0,
+    alpha=0.25,
+    label="Deposition"
+)
+
+plt.fill_between(
+    xc,
+    0,
+    zb,
+    where=zb &lt; 0,
+    alpha=0.25,
+    label="Erosion"
+)
+
+plt.xlabel("Distance (m)")
+plt.ylabel("Bed elevation change (m)")
+plt.title("Predicted initial morphological response")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<p>The transport coefficient is illustrative,
+not calibrated to a particular river.</p>
+
+<p>The velocity field remains prescribed,
+so this is an initial-response model
+rather than a fully coupled simulation.</p>
+
+<h2>10.38 Python: morphological diffusion simulation</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+L = 100.0
+N = 400
+
+dx = L/N
+
+x = (np.arange(N)+0.5)*dx
+
+p = 0.4
+
+Dm = 0.02
+
+Ks = (1-p)*Dm
+
+# Explicit diffusion stability limit.
+
+dt = 0.4*dx**2/Dm
+
+duration = 1000.0
+
+steps = int(np.ceil(duration/dt))
+
+dt = duration/steps
+
+# Initial sediment mound.
+
+zb = np.exp(
+    -((x-50)/5)**2
+)
+
+initial = zb.copy()
+
+initial_storage = (
+    (1-p)*dx*np.sum(zb)
+)
+
+snapshots = [(0, zb.copy())]
+
+for n in range(steps):
+
+    q = np.zeros(N+1)
+
+    # Slope-driven sediment transport.
+
+    q[1:-1] = (
+        -Ks*np.diff(zb)/dx
+    )
+
+    # Zero sediment flux at boundaries.
+
+    q[0] = 0
+    q[-1] = 0
+
+    zb = (
+        zb
+        -dt*np.diff(q)
+        /((1-p)*dx)
+    )
+
+    if (n+1) % max(1, steps//4) == 0:
+
+        snapshots.append(
+            ((n+1)*dt, zb.copy())
+        )
+
+final_storage = (
+    (1-p)*dx*np.sum(zb)
+)
+
+assert np.isclose(
+    initial_storage,
+    final_storage,
+    rtol=1e-10,
+    atol=1e-10
+)
+
+print(
+    "Storage error:",
+    final_storage-initial_storage
+)
+
+for t, bed in snapshots:
+
+    plt.plot(
+        x,
+        bed,
+        label=f"t = {t:.0f} s"
+    )
+
+plt.xlabel("Distance (m)")
+plt.ylabel("Bed elevation (m)")
+plt.title("Conservative morphological diffusion")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<p>The sediment mound spreads and becomes
+smoother while its total solid volume
+is conserved.</p>
+
+<h2>10.39 Python: analytical verification</h2>
+
+<p>For an infinite-domain diffusion equation:</p>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+D_m\frac{\partial^2z_b}{\partial x^2},
+\]
+
+<p>consider an initial Gaussian bed:</p>
+
+\[
+z_b(x,0)
+=
+A_0
+\exp\left[
+-\frac{(x-x_0)^2}{2\sigma_0^2}
+\right].
+\]
+
+<p>The analytical solution is:</p>
+
+\[
+\sigma^2(t)=\sigma_0^2+2D_mt.
+\]
+
+\[
+\boxed{
+z_b(x,t)=
+A_0\frac{\sigma_0}{\sigma(t)}
+\exp\left[
+-\frac{(x-x_0)^2}{2\sigma^2(t)}
+\right]
+}
+\]
+
+<p>The amplitude decreases while
+the width increases.</p>
+
+<p>The integrated sediment mound
+volume remains constant.</p>
+
+<pre><code class="language-python">
+import numpy as np
+
+
+def analytical_bed(
+    x,
+    t,
+    A0=1.0,
+    x0=50.0,
+    sigma0=5/np.sqrt(2),
+    Dm=0.02
+):
+
+    sigma = np.sqrt(
+        sigma0**2+2*Dm*t
+    )
+
+    return (
+        A0*sigma0/sigma
+        *np.exp(
+            -(x-x0)**2/(2*sigma**2)
+        )
+    )
+
+
+# Run after the numerical simulation
+# in the previous section.
+
+exact = analytical_bed(
+    x,
+    duration
+)
+
+rmse = np.sqrt(
+    np.mean((zb-exact)**2)
+)
+
+print("RMSE:", rmse)
+
+plt.plot(
+    x,
+    zb,
+    label="Numerical solution"
+)
+
+plt.plot(
+    x,
+    exact,
+    "--",
+    label="Analytical solution"
+)
+
+plt.xlabel("Distance (m)")
+plt.ylabel("Bed elevation (m)")
+plt.title("Morphodynamic solver verification")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<p>The analytical solution assumes an
+infinite domain, while the numerical
+simulation uses finite no-flux boundaries.</p>
+
+<p>Agreement is expected when the boundaries
+remain sufficiently far from the spreading
+sediment mound.</p>
+
+<h2>10.40 Coupled hydrodynamic-morphodynamic modelling</h2>
+
+<p>A typical coupled modelling procedure is:</p>
+
+<ol>
+<li>Define the initial bed geometry.</li>
+<li>Generate the computational domain.</li>
+<li>Solve the hydrodynamic equations.</li>
+<li>Calculate bed shear stress.</li>
+<li>Evaluate sediment mobility.</li>
+<li>Calculate bedload transport.</li>
+<li>Calculate suspended sediment transport.</li>
+<li>Evaluate sediment flux divergence.</li>
+<li>Update the bed using sediment conservation.</li>
+<li>Update the flow domain and repeat.</li>
+</ol>
+
+<p>The hydraulic and morphological
+solutions must remain physically
+and numerically consistent.</p>
+
+<h2>10.41 Connection to shallow-water equations</h2>
+
+<p>For a simplified one-dimensional,
+constant-width shallow-water system,
+fluid mass conservation is:</p>
+
+\[
+\boxed{
+\frac{\partial h}{\partial t}
++
+\frac{\partial(hU)}{\partial x}
+=0
+}
+\]
+
+<p>A corresponding momentum equation is:</p>
+
+\[
+\boxed{
+\frac{\partial(hU)}{\partial t}
++
+\frac{\partial}{\partial x}
+\left(
+hU^2+\frac12gh^2
+\right)
+=
+-gh\frac{\partial z_b}{\partial x}
+-
+\frac{\tau_b}{\rho_w}
+}
+\]
+
+<p>For the simplified equilibrium
+sediment transport framework:</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_t}{\partial x}
+=0
+}
+\]
+
+<p>These equations illustrate a coupled
+shallow-water and sediment-bed system.</p>
+
+<p>Additional closures are required
+for friction, sediment transport and
+boundary conditions.</p>
+
+<p>More advanced models can include
+non-equilibrium suspended sediment,
+multiple grain sizes and sediment
+exchange between bed layers.</p>
+
+<h2>10.42 Morphodynamic modelling in CFD</h2>
+
+<p>A CFD-based sediment model may solve
+the Navier-Stokes equations together
+with a sediment concentration equation.</p>
+
+<p>The fluid equations determine:</p>
+
+<ul>
+<li>Velocity distribution.</li>
+<li>Pressure distribution.</li>
+<li>Near-bed turbulence.</li>
+<li>Bed shear stress.</li>
+</ul>
+
+<p>The sediment equations determine:</p>
+
+<ul>
+<li>Particle entrainment.</li>
+<li>Settling and suspension.</li>
+<li>Bedload and suspended transport.</li>
+<li>Erosion and deposition.</li>
+</ul>
+
+<p>Bed geometry can be updated using
+moving meshes, remeshing or suitable
+immersed-boundary approaches.</p>
+
+<p>Implementing Exner alone does not
+produce a complete sediment CFD solver.</p>
+
+<h2>10.43 Local scour around structures</h2>
+
+<p>Structures can modify the surrounding
+flow and produce local regions of
+enhanced sediment transport.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>Bridge piers.</li>
+<li>Offshore monopiles.</li>
+<li>Jacket structure foundations.</li>
+<li>Submarine pipelines.</li>
+<li>Coastal protection structures.</li>
+</ul>
+
+<svg viewBox="0 0 700 340" width="100%">
+
+<rect x="30" y="30" width="640" height="260"
+fill="#3b82f6" fill-opacity=".10"/>
+
+<path d="M30 30H670"
+stroke="#2563eb" stroke-width="2"/>
+
+<path d="M30 230H220
+Q270 230 310 285
+H390
+Q440 230 480 230
+H670V320H30Z"
+fill="#a68b6a" fill-opacity=".5"
+stroke="#92734f" stroke-width="2"/>
+
+<rect x="310" y="5" width="80" height="315"
+fill="#94a3b8" stroke="#64748b"
+stroke-width="2"/>
+
+<path d="M30 230H670"
+stroke="currentColor" stroke-dasharray="6 5"
+opacity=".6"/>
+
+<g stroke="#2563eb" stroke-width="2.5" fill="none">
+
+<path d="M60 80H250L240 74M250 80L240 86"/>
+
+<path d="M60 130H250L240 124M250 130L240 136"/>
+
+<path d="M270 100Q290 160 285 220
+L278 208M285 220L292 208"/>
+
+</g>
+
+<path d="M250 245
+C210 220 250 195 285 215
+C310 240 270 265 250 245"
+stroke="#dc2626" stroke-width="2.5" fill="none"/>
+
+<g fill="currentColor" font-size="14">
+
+<text x="80" y="65">Approaching flow</text>
+<text x="405" y="50">Structure</text>
+<text x="90" y="190">Downflow</text>
+<text x="100" y="270" fill="#dc2626">Horseshoe vortex region</text>
+<text x="430" y="280">Scour depression</text>
+<text x="490" y="220">Original bed level</text>
+
+<text x="350" y="335" text-anchor="middle">
+Conceptual local scour mechanism
+</text>
+
+</g>
+
+</svg>
+
+<p>Flow acceleration, downflow,
+horseshoe vortices and wake turbulence
+can increase sediment mobilisation.</p>
+
+<p>Scour changes the local geometry,
+which in turn modifies the surrounding flow.</p>
+
+<p>Predicting equilibrium scour depth
+requires appropriate empirical,
+experimental or numerical models.</p>
+
+<p>The Exner equation provides sediment
+conservation but does not independently
+determine the scour-generating flow field.</p>
+
+<h2>10.44 Coastal morphological evolution</h2>
+
+<p>Coastal sediment transport can be driven
+by waves, tides, currents and gravity.</p>
+
+<p>Define alongshore sediment transport
+rate Ql.</p>
+
+<p>If more sediment enters a coastal
+segment than leaves it, accumulation
+may occur.</p>
+
+<p>If more sediment leaves than enters,
+coastal erosion may occur.</p>
+
+<p>A simplified one-line shoreline model
+has the form:</p>
+
+\[
+\boxed{
+(1-p)H_a
+\frac{\partial y_s}{\partial t}
++
+\frac{\partial Q_l}{\partial x}
+=0
+}
+\]
+
+<p>Here ys is seaward-positive shoreline
+position, Ha is an effective active
+profile height, and Ql is the alongshore
+solid sediment volume transport rate.</p>
+
+<p>This supplementary model assumes
+a prescribed active profile shape
+and no additional sediment sources.</p>
+
+<h2>10.45 Sediment supply and transport capacity</h2>
+
+<p>Transport capacity describes how much
+sediment a flow could transport under
+a specified equilibrium closure.</p>
+
+<p>Actual transport also depends on
+the availability of mobile sediment.</p>
+
+<p>A sediment-starved flow can have
+transport capacity greater than its
+incoming sediment supply.</p>
+
+<p>If erodible bed material is available,
+the difference may be supplied by erosion.</p>
+
+<p>If the bed is nonerodible, actual
+transport may remain below capacity.</p>
+
+<p>This distinction is essential when
+modelling rivers downstream of dams,
+armoured beds and exposed rock surfaces.</p>
+
+<h2>10.46 Engineering modelling limitations</h2>
+
+<ul>
+<li>Empirical transport equations contain calibration uncertainty.</li>
+<li>Bed shear stress may be difficult to predict accurately.</li>
+<li>Bedforms modify hydraulic resistance.</li>
+<li>Graded sediment requires multiple grain-size fractions.</li>
+<li>Cohesive sediments require different erosion closures.</li>
+<li>Suspended transport may not remain in local equilibrium.</li>
+<li>Bed porosity may change through consolidation.</li>
+<li>Moving boundaries can introduce numerical difficulties.</li>
+<li>Long-term predictions are sensitive to boundary sediment supply.</li>
+</ul>
+
+<p>Conservation of sediment is necessary
+but does not guarantee that a model
+accurately represents natural morphology.</p>
+
+<h2>10.47 Verification and validation checklist</h2>
+
+<table>
+<tr><th>Test</th><th>Expected behaviour</th></tr>
+
+<tr>
+<td>Uniform sediment flux</td>
+<td>No bed elevation change.</td>
+</tr>
+
+<tr>
+<td>Increasing downstream sediment flux</td>
+<td>Erosion under simplified Exner assumptions.</td>
+</tr>
+
+<tr>
+<td>Decreasing downstream sediment flux</td>
+<td>Deposition under simplified Exner assumptions.</td>
+</tr>
+
+<tr>
+<td>Closed sediment boundaries</td>
+<td>Conservation of total solid sediment volume.</td>
+</tr>
+
+<tr>
+<td>Grid refinement</td>
+<td>Convergence towards a consistent numerical solution.</td>
+</tr>
+
+<tr>
+<td>Time-step refinement</td>
+<td>Reduced temporal discretisation error.</td>
+</tr>
+
+<tr>
+<td>Analytical diffusion benchmark</td>
+<td>Agreement within numerical and boundary approximation errors.</td>
+</tr>
+
+<tr>
+<td>Laboratory or field comparison</td>
+<td>Assessment of physical predictive accuracy.</td>
+</tr>
+
+</table>
+
+<h2>10.48 Python: basic conservation tests</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+# Run after defining exner_step.
+
+N = 100
+
+dx = 1.0
+dt = 10.0
+
+p = 0.4
+
+zb = np.zeros(N)
+
+# Test 1: uniform transport.
+
+q = np.full(N+1, 1e-4)
+
+result = exner_step(
+    zb, q, dx, dt, p
+)
+
+assert np.allclose(result, zb)
+
+# Test 2: erosion.
+
+q = np.linspace(
+    1e-4,
+    2e-4,
+    N+1
+)
+
+result = exner_step(
+    zb, q, dx, dt, p
+)
+
+assert np.all(result &lt; zb)
+
+# Test 3: deposition.
+
+q = np.linspace(
+    2e-4,
+    1e-4,
+    N+1
+)
+
+result = exner_step(
+    zb, q, dx, dt, p
+)
+
+assert np.all(result &gt; zb)
+
+# Test 4: global conservation.
+
+storage = (
+    (1-p)*dx
+    *np.sum(result-zb)
+)
+
+boundary = (
+    dt*(q[0]-q[-1])
+)
+
+assert np.isclose(
+    storage,
+    boundary
+)
+
+# Test 5: periodic transport flux.
+
+q = 1e-4*np.sin(
+    np.linspace(0, 2*np.pi, N+1)
+)
+
+q[-1] = q[0]
+
+result = exner_step(
+    zb, q, dx, dt, p
+)
+
+assert np.isclose(
+    np.sum(result-zb),
+    0,
+    atol=1e-12
+)
+
+print("All five conservation tests passed.")
+</code></pre>
+
+<h2>10.49 Examination practice</h2>
+
+<details>
+<summary>Question 1: Derive the Exner equation
+from sediment conservation.</summary>
+
+<p>Incoming sediment minus outgoing sediment
+equals the change in solid bed storage.</p>
+
+\[
+q_t(x)\Delta t
+-
+q_t(x+\Delta x)\Delta t
+=
+(1-p)\Delta x\Delta z_b.
+\]
+
+<p>Divide by delta-x times delta-t
+and take the differential limit.</p>
+
+\[
+\boxed{
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_t}{\partial x}
+=0
+}
+\]
+
+</details>
+
+<details>
+<summary>Question 2: Does a high sediment
+transport rate necessarily cause erosion?</summary>
+
+<p>No. Bed evolution depends on the
+sediment flux gradient rather than
+the transport magnitude alone.</p>
+
+<p>A spatially uniform transport rate
+can occur without net bed evolution.</p>
+
+</details>
+
+<details>
+<summary>Question 3: Determine bed change
+for a sediment flux gradient of
+minus 2 times 10 to the power minus 7 m/s,
+porosity 0.4 and duration 10 hours.</summary>
+
+\[
+\frac{\partial z_b}{\partial t}
+=
+-\frac{-2\times10^{-7}}{0.6}.
+\]
+
+\[
+\Delta z_b=
+\frac{2\times10^{-7}}{0.6}(36000).
+\]
+
+\[
+\boxed{\Delta z_b=0.012\ \mathrm m}
+\]
+
+<p>Deposition of 1.2 centimetres occurs.</p>
+
+</details>
+
+<details>
+<summary>Question 4: Explain the expected
+initial response of a river widening.</summary>
+
+<p>Under the simplified assumptions,
+flow decelerates when entering the
+wider reach and sediment transport
+capacity decreases.</p>
+
+<p>Deposition is therefore expected near
+the expansion.</p>
+
+<p>Acceleration near the downstream
+contraction can promote erosion.</p>
+
+<p>A quantitative solution must account
+for the variation in total sediment
+discharge and hydraulic conditions.</p>
+
+</details>
+
+<details>
+<summary>Question 5: Why is the porosity
+factor included in Exner?</summary>
+
+<p>Sediment transport rates represent
+solid sediment volume, whereas bed
+elevation changes represent bulk
+volume containing solids and pores.</p>
+
+<p>The factor 1-p converts bulk bed
+volume changes into solid sediment
+storage changes.</p>
+
+</details>
+
+<details>
+<summary>Question 6: What is the difference
+between verification and validation
+in a morphodynamic model?</summary>
+
+<p>Verification assesses whether the
+numerical implementation correctly
+solves the selected equations.</p>
+
+<p>Validation assesses whether the
+selected equations and closures
+represent the physical system accurately.</p>
+
+</details>
+
+<details>
+<summary>Question 7: Calculate the explicit
+diffusion time-step limit for grid
+spacing 0.5 m and morphological
+diffusivity 0.02 m²/s.</summary>
+
+\[
+\Delta t_{\max}
+=
+\frac{\Delta x^2}{2D_m}.
+\]
+
+\[
+=
+\frac{0.5^2}{2(0.02)}.
+\]
+
+\[
+\boxed{\Delta t_{\max}=6.25\ \mathrm s}
+\]
+
+</details>
+
+<details>
+<summary>Question 8: Explain the feedback
+between sediment transport and bedforms.</summary>
+
+<p>Hydrodynamic forces transport sediment
+and modify bed geometry.</p>
+
+<p>The evolving bedforms alter velocity,
+turbulence, flow separation and resistance.</p>
+
+<p>These hydraulic changes influence
+subsequent sediment transport and
+bedform development.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+<h3>Essential equations</h3>
+
+\[
+q_t=q_b+q_s
+\]
+
+\[
+V_s=(1-p)V_{\mathrm{bulk}}
+\]
+
+\[
+h=\eta-z_b
+\]
+
+\[
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_t}{\partial x}=0
+\]
+
+\[
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{dq_t}{dU}
+\frac{\partial U}{\partial x}=0
+\]
+
+\[
+(1-p)b\frac{\partial z_b}{\partial t}
++
+\frac{\partial(bq_t)}{\partial x}=0
+\]
+
+\[
+(1-p)\frac{\partial z_b}{\partial t}
++
+\nabla_h\cdot\mathbf q_t=0
+\]
+
+\[
+(1-p)\frac{\partial z_b}{\partial t}
++
+\frac{\partial q_b}{\partial x}
+=D-E
+\]
+
+\[
+D=w_sC_b
+\]
+
+\[
+z_{b,i}^{n+1}
+=
+z_{b,i}^{n}
+-
+\frac{\Delta t}{(1-p)\Delta x}
+(q_{i+1/2}-q_{i-1/2})
+\]
+
+<h3>Essential physical understanding</h3>
+
+<p>Increasing downstream sediment transport
+causes erosion under the simplified
+Exner assumptions.</p>
+
+<p>Decreasing downstream sediment transport
+causes deposition.</p>
+
+<p>Uniform sediment transport does not
+produce local bed elevation change.</p>
+
+<p>Morphodynamics requires consistent
+coupling between fluid motion,
+sediment transport and bed evolution.</p>
+
+</div>
+
+`);
