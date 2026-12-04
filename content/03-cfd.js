@@ -7105,3 +7105,3011 @@ D_{\mathrm{num}}
 </div>
 
 `);
+
+registerLesson(
+"Computational Fluid Dynamics · CIVE70074",
+"Turbulence models",
+String.raw`
+
+<h2>Chapter 9 — Computational Turbulence Modelling</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the turbulence closure problem.</li>
+<li>Distinguish DNS, LES, RANS and URANS.</li>
+<li>Derive the Reynolds-averaged momentum equations.</li>
+<li>Understand k-epsilon, k-omega and SST models.</li>
+<li>Select appropriate near-wall treatment.</li>
+<li>Evaluate turbulence models for engineering simulations.</li>
+</ul>
+</div>
+
+<h2>9.1 Why turbulence requires modelling</h2>
+
+<p>Turbulent flows contain irregular velocity fluctuations over a wide range of spatial and temporal scales. Resolving every scale becomes computationally expensive at high Reynolds numbers.</p>
+
+\[
+Re=\frac{UL}{\nu}
+\]
+
+<p>The Kolmogorov length scale is:</p>
+
+\[
+\eta=\left(\frac{\nu^3}{\varepsilon}\right)^{1/4}
+\]
+
+<p>Using the approximate high-Reynolds-number scaling:</p>
+
+\[
+\varepsilon\sim\frac{U^3}{L}
+\]
+
+<p>Substitution gives:</p>
+
+\[
+\eta\sim
+\left(\frac{\nu^3L}{U^3}\right)^{1/4}
+\]
+
+\[
+\boxed{\frac{L}{\eta}\sim Re^{3/4}}
+\]
+
+<p>For a three-dimensional domain, the approximate number of spatial degrees of freedom required to resolve the smallest scales therefore scales as:</p>
+
+\[
+N\sim\left(\frac{L}{\eta}\right)^3
+\]
+
+\[
+\boxed{N\sim Re^{9/4}}
+\]
+
+<p>This is an idealised scaling estimate rather than an exact mesh requirement for every turbulent flow.</p>
+
+<h2>9.2 DNS, LES and RANS</h2>
+
+<svg viewBox="0 0 700 320" width="100%"
+role="img" aria-label="Comparison of turbulence modelling approaches">
+
+<g fill="currentColor" font-size="16">
+<text x="20" y="45">DNS</text>
+<text x="20" y="125">LES</text>
+<text x="20" y="205">RANS</text>
+</g>
+
+<rect x="100" y="20" width="560" height="40"
+rx="5" fill="#0891b2"/>
+
+<rect x="100" y="100" width="350" height="40"
+rx="5" fill="#0891b2"/>
+
+<rect x="450" y="100" width="210" height="40"
+rx="5" fill="#94a3b8"/>
+
+<rect x="100" y="180" width="560" height="40"
+rx="5" fill="#94a3b8"/>
+
+<g fill="currentColor" font-size="14">
+<text x="100" y="250">Large turbulent scales</text>
+<text x="510" y="250">Small scales</text>
+<text x="130" y="295">Resolved turbulence</text>
+<text x="420" y="295">Modelled turbulence</text>
+</g>
+
+<rect x="100" y="280" width="20" height="20"
+fill="#0891b2"/>
+
+<rect x="390" y="280" width="20" height="20"
+fill="#94a3b8"/>
+
+</svg>
+
+<table>
+<tr><th>Method</th><th>Approach</th><th>Relative cost</th></tr>
+<tr><td>DNS</td><td>Resolve all dynamically relevant turbulent scales</td><td>Very high</td></tr>
+<tr><td>LES</td><td>Resolve large turbulent structures and model subgrid scales</td><td>High</td></tr>
+<tr><td>RANS</td><td>Model the effects of turbulent fluctuations on mean flow</td><td>Lower</td></tr>
+<tr><td>URANS</td><td>Time-dependent Reynolds-averaged modelling</td><td>Moderate</td></tr>
+<tr><td>Hybrid RANS-LES</td><td>Combine averaged and scale-resolving approaches</td><td>Moderate to high</td></tr>
+</table>
+
+<h2>9.3 Reynolds decomposition</h2>
+
+<p>Decompose instantaneous velocity and pressure into mean and fluctuating components:</p>
+
+\[
+u_i=\overline{u_i}+u_i'
+\]
+
+\[
+p=\overline p+p'
+\]
+
+<p>By definition:</p>
+
+\[
+\overline{u_i'}=0
+\]
+
+<p>However, the mean product of fluctuations is generally nonzero:</p>
+
+\[
+\overline{u_i'u_j'}\neq0
+\]
+
+<h2>9.4 Derivation of the RANS equations</h2>
+
+<div class="derivation">
+
+<p>Start with incompressible momentum conservation:</p>
+
+\[
+\frac{\partial u_i}{\partial t}
++
+u_j\frac{\partial u_i}{\partial x_j}
+=
+-\frac1\rho\frac{\partial p}{\partial x_i}
++
+\nu\frac{\partial^2u_i}{\partial x_j^2}
+\]
+
+<p>Apply Reynolds decomposition and averaging.</p>
+
+<p>The nonlinear convective term becomes:</p>
+
+\[
+\overline{u_iu_j}
+=
+\overline{u_i}\,\overline{u_j}
++
+\overline{u_i'u_j'}
+\]
+
+<p>Using incompressibility, the averaged momentum equation becomes:</p>
+
+\[
+\boxed{
+\frac{\partial\overline{u_i}}{\partial t}
++
+\overline{u_j}
+\frac{\partial\overline{u_i}}{\partial x_j}
+=
+-\frac1\rho
+\frac{\partial\overline p}{\partial x_i}
++
+\nu\nabla^2\overline{u_i}
+-
+\frac{\partial\overline{u_i'u_j'}}{\partial x_j}
+}
+\]
+
+<p>The additional unknown tensor is the Reynolds stress tensor:</p>
+
+\[
+\boxed{
+\tau_{ij}^{R}
+=
+-\rho\overline{u_i'u_j'}
+}
+\]
+
+</div>
+
+<p>The averaging process introduces new unknowns. This is the turbulence closure problem.</p>
+
+<h2>9.5 Turbulent kinetic energy</h2>
+
+\[
+\boxed{
+k=\frac12
+\left(
+\overline{u'^2}
++
+\overline{v'^2}
++
+\overline{w'^2}
+\right)
+}
+\]
+
+<p>Its units are square metres per square second.</p>
+
+<p>The dissipation rate represents the conversion of turbulent kinetic energy into internal energy through viscosity:</p>
+
+\[
+\varepsilon=2\nu\overline{s_{ij}'s_{ij}'}
+\]
+
+<p>Its units are square metres per cubic second.</p>
+
+<h2>9.6 Boussinesq eddy-viscosity hypothesis</h2>
+
+<p>The Reynolds stresses are related to the mean strain-rate tensor:</p>
+
+\[
+-\overline{u_i'u_j'}
+=
+2\nu_tS_{ij}
+-\frac23k\delta_{ij}
+\]
+
+\[
+S_{ij}
+=
+\frac12
+\left(
+\frac{\partial\overline{u_i}}{\partial x_j}
++
+\frac{\partial\overline{u_j}}{\partial x_i}
+\right)
+\]
+
+<p>The turbulent viscosity is a modelled quantity, not a molecular fluid property.</p>
+
+\[
+\nu_{\mathrm{eff}}=\nu+\nu_t
+\]
+
+<div class="warning">
+<p>The linear eddy-viscosity assumption may perform poorly for strongly anisotropic turbulence, streamline curvature, rotation and complex separated flows.</p>
+</div>
+
+<h2>9.7 Standard k-epsilon model</h2>
+
+<p>The model solves transport equations for turbulent kinetic energy and its dissipation rate.</p>
+
+\[
+\frac{Dk}{Dt}
+=
+P_k-\varepsilon+
+\nabla\cdot
+\left[
+\left(\nu+\frac{\nu_t}{\sigma_k}\right)
+\nabla k
+\right]
+\]
+
+\[
+\frac{D\varepsilon}{Dt}
+=
+C_{\varepsilon1}\frac{\varepsilon}{k}P_k
+-
+C_{\varepsilon2}\frac{\varepsilon^2}{k}
++
+\nabla\cdot
+\left[
+\left(\nu+\frac{\nu_t}{\sigma_\varepsilon}\right)
+\nabla\varepsilon
+\right]
+\]
+
+<p>For the standard model:</p>
+
+\[
+\boxed{\nu_t=C_\mu\frac{k^2}{\varepsilon}}
+\]
+
+<table>
+<tr><th>Constant</th><th>Typical standard value</th></tr>
+<tr><td>C_mu</td><td>0.09</td></tr>
+<tr><td>C_epsilon1</td><td>1.44</td></tr>
+<tr><td>C_epsilon2</td><td>1.92</td></tr>
+<tr><td>sigma_k</td><td>1.0</td></tr>
+<tr><td>sigma_epsilon</td><td>1.3</td></tr>
+</table>
+
+<p>These equations represent the basic constant-density model without additional buoyancy or compressibility corrections.</p>
+
+<h2>9.8 Standard k-omega model</h2>
+
+<p>The specific dissipation rate has dimensions of inverse time.</p>
+
+\[
+[\omega]=\mathrm{s^{-1}}
+\]
+
+<p>A basic k-omega eddy-viscosity relationship is:</p>
+
+\[
+\boxed{\nu_t=\frac{k}{\omega}}
+\]
+
+<p>The approximate relationship with dissipation is:</p>
+
+\[
+\varepsilon=\beta^*k\omega
+\]
+
+<p>The model is useful for near-wall flow but can be sensitive to free-stream omega values.</p>
+
+<h2>9.9 SST k-omega model</h2>
+
+<p>The shear-stress transport model combines k-omega behaviour near walls with transformed k-epsilon behaviour away from walls.</p>
+
+<p>Blending functions control the transition between formulations.</p>
+
+<p>A common SST turbulent-viscosity formulation is:</p>
+
+\[
+\boxed{
+\nu_t=
+\frac{a_1k}
+{\max(a_1\omega,SF_2)}
+}
+\]
+
+<p>The limiter restricts excessive turbulent shear stress and can improve predictions of adverse pressure gradients and separation.</p>
+
+<p>Exact coefficients and implementation details depend on the SST formulation.</p>
+
+<h2>9.10 Model selection</h2>
+
+<table>
+<tr><th>Flow</th><th>Possible starting model</th><th>Important limitation</th></tr>
+<tr><td>Fully developed pipe flow</td><td>k-epsilon or SST</td><td>Wall treatment</td></tr>
+<tr><td>External aerodynamic flow</td><td>SST</td><td>Transition and separation</td></tr>
+<tr><td>Bridge deck vortex shedding</td><td>URANS SST</td><td>Three-dimensional wake physics</td></tr>
+<tr><td>Complex anisotropic flow</td><td>Reynolds stress model</td><td>Higher cost and closure uncertainty</td></tr>
+<tr><td>Detailed transient wake</td><td>LES or hybrid RANS-LES</td><td>Mesh and sampling requirements</td></tr>
+</table>
+
+<p>No turbulence model is universally superior. Selection must be supported by validation for the relevant quantities of interest.</p>
+
+<h2>9.11 Near-wall modelling</h2>
+
+<p>Define friction velocity:</p>
+
+\[
+u_\tau=\sqrt{\frac{\tau_w}{\rho}}
+\]
+
+<p>The dimensionless wall distance is:</p>
+
+\[
+\boxed{y^+=\frac{u_\tau y}{\nu}}
+\]
+
+<p>The dimensionless velocity is:</p>
+
+\[
+u^+=\frac{u}{u_\tau}
+\]
+
+<p>In the viscous sublayer:</p>
+
+\[
+u^+=y^+
+\]
+
+<p>In an idealised logarithmic region:</p>
+
+\[
+u^+=\frac1\kappa\ln(y^+)+B
+\]
+
+<p>Typical values for smooth-wall equilibrium flow are kappa approximately 0.41 and B approximately 5.</p>
+
+<table>
+<tr><th>Wall region</th><th>Approximate y+</th></tr>
+<tr><td>Viscous sublayer</td><td>Below 5</td></tr>
+<tr><td>Buffer layer</td><td>5–30</td></tr>
+<tr><td>Logarithmic region</td><td>Above 30, subject to flow conditions</td></tr>
+</table>
+
+<p>Wall-resolved RANS commonly targets first-cell-centre y+ near one. Traditional high-Reynolds-number wall functions generally require the first cell centre in the logarithmic region.</p>
+
+<h2>9.12 Worked example: Turbulence inlet conditions</h2>
+
+<div class="worked-example">
+
+<p>Consider airflow approaching a bridge deck:</p>
+
+\[
+U=25\ \mathrm{m/s}
+\]
+
+\[
+I=0.05,\qquad \ell=0.07\ \mathrm{m}
+\]
+
+<p>Assuming approximately isotropic inlet turbulence:</p>
+
+\[
+k=\frac32(UI)^2
+\]
+
+\[
+k=\frac32(25\times0.05)^2
+\]
+
+\[
+\boxed{k=2.34375\ \mathrm{m^2/s^2}}
+\]
+
+<p>Estimate the dissipation rate:</p>
+
+\[
+\varepsilon=C_\mu^{3/4}
+\frac{k^{3/2}}{\ell}
+\]
+
+\[
+\boxed{\varepsilon\approx8.42\ \mathrm{m^2/s^3}}
+\]
+
+<p>Estimate the specific dissipation rate:</p>
+
+\[
+\omega=
+\frac{\sqrt{k}}{C_\mu^{1/4}\ell}
+\]
+
+\[
+\boxed{\omega\approx39.93\ \mathrm{s^{-1}}}
+\]
+
+<p>These are illustrative inlet estimates. Actual turbulence intensity and length scale should reflect the experimental or atmospheric conditions being simulated.</p>
+
+</div>
+
+<h2>9.13 Interactive turbulence inlet calculator</h2>
+
+<div class="engineering-application">
+
+<label>Velocity (m/s)
+<input id="tm-u" type="number" value="25" min="0">
+</label>
+
+<label>Turbulence intensity (%)
+<input id="tm-i" type="number" value="5" min="0">
+</label>
+
+<label>Length scale (m)
+<input id="tm-l" type="number" value="0.07"
+min="0.0001" step="0.01">
+</label>
+
+<button onclick="
+var u=Number(document.getElementById('tm-u').value);
+var i=Number(document.getElementById('tm-i').value)/100;
+var l=Number(document.getElementById('tm-l').value);
+var out=document.getElementById('tm-result');
+if(!Number.isFinite(u+i+l)||u&lt;=0||i&lt;=0||l&lt;=0){
+out.textContent='Enter positive finite inputs.';
+return;
+}
+var k=1.5*Math.pow(u*i,2);
+var e=Math.pow(0.09,0.75)*Math.pow(k,1.5)/l;
+var w=Math.sqrt(k)/(Math.pow(0.09,0.25)*l);
+out.textContent='k = '+k.toFixed(5)+' m²/s² | epsilon = '+e.toFixed(5)+' m²/s³ | omega = '+w.toFixed(5)+' 1/s';
+">Calculate turbulence quantities</button>
+
+<p id="tm-result">Enter conditions and calculate.</p>
+
+</div>
+
+<h2>9.14 Large eddy simulation</h2>
+
+<p>LES applies a spatial filter to the governing equations:</p>
+
+\[
+u_i=\widetilde u_i+u_i^{sgs}
+\]
+
+<p>The filtered momentum equation contains the subgrid-scale stress:</p>
+
+\[
+\tau_{ij}^{sgs}
+=
+\widetilde{u_iu_j}
+-
+\widetilde u_i\widetilde u_j
+\]
+
+<p>The Smagorinsky model estimates subgrid viscosity using:</p>
+
+\[
+\boxed{
+\nu_{sgs}=(C_s\Delta)^2|\widetilde S|
+}
+\]
+
+\[
+|\widetilde S|=
+\sqrt{2\widetilde S_{ij}\widetilde S_{ij}}
+\]
+
+<p>A common filter-width estimate is:</p>
+
+\[
+\Delta=V_{\mathrm{cell}}^{1/3}
+\]
+
+<p>LES accuracy depends on mesh resolution, numerical dissipation, inlet turbulence and adequate statistical sampling.</p>
+
+<h2>9.15 Python: Turbulence inlet and wall spacing</h2>
+
+<pre><code class="language-python">import math
+
+U = 25.0
+I = 0.05
+length_scale = 0.07
+nu = 1.5e-5
+C_mu = 0.09
+
+k = 1.5*(U*I)**2
+
+epsilon = (
+    C_mu**0.75
+    * k**1.5
+    / length_scale
+)
+
+omega = (
+    math.sqrt(k)
+    / (C_mu**0.25*length_scale)
+)
+
+nu_t = C_mu*k*k/epsilon
+
+# Illustrative skin-friction estimate
+Cf = 0.003
+
+u_tau = U*math.sqrt(Cf/2)
+
+for target_yplus in [1, 30, 100]:
+    y = target_yplus*nu/u_tau
+
+    print("Target y+:", target_yplus)
+    print("Cell-centre distance:", y, "m")
+
+print("k:", k)
+print("epsilon:", epsilon)
+print("omega:", omega)
+print("Eddy viscosity:", nu_t)
+print("Viscosity ratio:", nu_t/nu)
+</code></pre>
+
+<p>For a simple orthogonal first layer, the full first-layer thickness is approximately twice the cell-centre distance. Verify the actual y+ distribution after solving.</p>
+
+<h2>9.16 Practice questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Why does RANS require a turbulence model?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Averaging the nonlinear momentum equations introduces unknown Reynolds stresses. Additional closure relationships are required to determine them.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>Calculate k for U = 10 m/s and turbulence intensity of 10%.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+k=\frac32(10\times0.1)^2
+\]
+
+\[
+\boxed{k=1.5\ \mathrm{m^2/s^2}}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Calculate turbulent viscosity for k = 2 and epsilon = 4 using the standard k-epsilon model.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+\nu_t=0.09\frac{2^2}{4}
+\]
+
+\[
+\boxed{\nu_t=0.09\ \mathrm{m^2/s}}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Why might a two-dimensional URANS calculation produce different fluctuating lift coefficients from a three-dimensional simulation?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Two-dimensional simulations cannot represent spanwise turbulent structures, three-dimensional instabilities or spatial decorrelation of fluctuating forces. These omissions can affect wake dynamics and integrated loading.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+k=\frac12\overline{u_i'u_i'}
+\]
+
+\[
+\nu_t=C_\mu\frac{k^2}{\varepsilon}
+\]
+
+\[
+\nu_t=\frac{k}{\omega}
+\quad\text{(basic k-omega model)}
+\]
+
+\[
+y^+=\frac{u_\tau y}{\nu}
+\]
+
+\[
+k=\frac32(UI)^2
+\]
+
+\[
+\varepsilon=C_\mu^{3/4}\frac{k^{3/2}}{\ell}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Computational Fluid Dynamics · CIVE70074",
+"OpenFOAM",
+String.raw`
+
+<h2>Chapter 10 — Practical Computational Fluid Dynamics with OpenFOAM</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the OpenFOAM case structure.</li>
+<li>Translate governing equations into numerical operators.</li>
+<li>Create a computational mesh.</li>
+<li>Configure numerical schemes and linear solvers.</li>
+<li>Run steady and transient simulations.</li>
+<li>Extract engineering forces and coefficients.</li>
+<li>Understand reproducible CFD workflows.</li>
+</ul>
+</div>
+
+<h2>10.1 What is OpenFOAM?</h2>
+
+<p>OpenFOAM is an open-source computational continuum mechanics framework. It provides finite-volume discretisation, mesh utilities, field operations, linear solvers, turbulence models and post-processing tools.</p>
+
+<p>Unlike a purely graphical CFD package, OpenFOAM exposes much of the numerical configuration through editable dictionaries and source code.</p>
+
+<h2>10.2 CFD workflow</h2>
+
+<svg viewBox="0 0 700 590" width="100%"
+role="img" aria-label="OpenFOAM simulation workflow">
+
+<defs>
+<marker id="foamArrow" markerWidth="8"
+markerHeight="8" refX="7" refY="3" orient="auto">
+<path d="M0 0 L8 3 L0 6 Z" fill="#64748b"/>
+</marker>
+</defs>
+
+<g fill="#0891b2" fill-opacity=".08"
+stroke="#0891b2" stroke-width="2">
+
+<rect x="160" y="10" width="380" height="55" rx="8"/>
+<rect x="160" y="95" width="380" height="55" rx="8"/>
+<rect x="160" y="180" width="380" height="55" rx="8"/>
+<rect x="160" y="265" width="380" height="55" rx="8"/>
+<rect x="160" y="350" width="380" height="55" rx="8"/>
+<rect x="160" y="435" width="380" height="55" rx="8"/>
+<rect x="160" y="520" width="380" height="55" rx="8"/>
+
+</g>
+
+<g stroke="#64748b" stroke-width="2"
+marker-end="url(#foamArrow)">
+<path d="M350 65 V93"/>
+<path d="M350 150 V178"/>
+<path d="M350 235 V263"/>
+<path d="M350 320 V348"/>
+<path d="M350 405 V433"/>
+<path d="M350 490 V518"/>
+</g>
+
+<g fill="currentColor" font-size="16"
+text-anchor="middle">
+<text x="350" y="43">Define physical problem</text>
+<text x="350" y="128">Create geometry and mesh</text>
+<text x="350" y="213">Set material properties and fields</text>
+<text x="350" y="298">Select numerical schemes</text>
+<text x="350" y="383">Run CFD solver</text>
+<text x="350" y="468">Post-process engineering quantities</text>
+<text x="350" y="553">Verify and validate results</text>
+</g>
+
+</svg>
+
+<h2>10.3 Standard case directory</h2>
+
+<pre><code>myCase/
+|
+|-- 0/
+|   |-- U
+|   |-- p
+|   |-- k
+|   |-- omega
+|   |-- nut
+|
+|-- constant/
+|   |-- polyMesh/
+|   |-- physicalProperties
+|   |-- momentumTransport
+|
+|-- system/
+|   |-- blockMeshDict
+|   |-- controlDict
+|   |-- fvSchemes
+|   |-- fvSolution
+|   |-- decomposeParDict
+|
+|-- postProcessing/
+</code></pre>
+
+<p>The exact property dictionary names depend on the OpenFOAM distribution and release. Some versions use transportProperties and turbulenceProperties instead.</p>
+
+<table>
+<tr><th>Directory</th><th>Purpose</th></tr>
+<tr><td>0</td><td>Initial and boundary conditions</td></tr>
+<tr><td>constant</td><td>Mesh, physical properties and model configuration</td></tr>
+<tr><td>system</td><td>Numerical schemes and simulation controls</td></tr>
+<tr><td>Time directories</td><td>Computed solution fields</td></tr>
+<tr><td>postProcessing</td><td>Extracted forces, probes and other results</td></tr>
+</table>
+
+<h2>10.4 OpenFOAM dimensional system</h2>
+
+<p>OpenFOAM checks dimensional consistency using seven base-dimension exponents.</p>
+
+<table>
+<tr><th>Position</th><th>Dimension</th></tr>
+<tr><td>1</td><td>Mass</td></tr>
+<tr><td>2</td><td>Length</td></tr>
+<tr><td>3</td><td>Time</td></tr>
+<tr><td>4</td><td>Temperature</td></tr>
+<tr><td>5</td><td>Amount of substance</td></tr>
+<tr><td>6</td><td>Electric current</td></tr>
+<tr><td>7</td><td>Luminous intensity</td></tr>
+</table>
+
+<table>
+<tr><th>Quantity</th><th>Dimensions</th></tr>
+<tr><td>Velocity</td><td>[0 1 -1 0 0 0 0]</td></tr>
+<tr><td>Dynamic pressure</td><td>[1 -1 -2 0 0 0 0]</td></tr>
+<tr><td>Kinematic pressure</td><td>[0 2 -2 0 0 0 0]</td></tr>
+<tr><td>Density</td><td>[1 -3 0 0 0 0 0]</td></tr>
+<tr><td>Kinematic viscosity</td><td>[0 2 -1 0 0 0 0]</td></tr>
+<tr><td>Turbulent kinetic energy</td><td>[0 2 -2 0 0 0 0]</td></tr>
+<tr><td>Dissipation rate</td><td>[0 2 -3 0 0 0 0]</td></tr>
+<tr><td>Specific dissipation rate</td><td>[0 0 -1 0 0 0 0]</td></tr>
+</table>
+
+<div class="warning">
+<p>Many incompressible OpenFOAM solvers use kinematic pressure p/rho rather than pressure in pascals. Always inspect the field dimensions before calculating physical forces or pressure coefficients.</p>
+</div>
+
+<h2>10.5 Mesh generation using blockMesh</h2>
+
+<p>Consider a rectangular domain of length 2 m, height 1 m and thickness 0.1 m.</p>
+
+<pre><code class="language-cpp">FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object blockMeshDict;
+}
+
+convertToMeters 1;
+
+vertices
+(
+    (0 0 0)
+    (2 0 0)
+    (2 1 0)
+    (0 1 0)
+    (0 0 0.1)
+    (2 0 0.1)
+    (2 1 0.1)
+    (0 1 0.1)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)
+    (100 50 1)
+    simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ((0 4 7 3));
+    }
+
+    outlet
+    {
+        type patch;
+        faces ((1 2 6 5));
+    }
+
+    bottom
+    {
+        type wall;
+        faces ((0 1 5 4));
+    }
+
+    top
+    {
+        type wall;
+        faces ((3 7 6 2));
+    }
+
+    frontAndBack
+    {
+        type empty;
+        faces
+        (
+            (0 3 2 1)
+            (4 5 6 7)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+</code></pre>
+
+<p>The mesh contains:</p>
+
+\[
+N=100\times50\times1
+\]
+
+\[
+\boxed{N=5000\text{ cells}}
+\]
+
+<p>The in-plane cell dimensions are:</p>
+
+\[
+\Delta x=\frac2{100}=0.02\ \mathrm m
+\]
+
+\[
+\Delta y=\frac1{50}=0.02\ \mathrm m
+\]
+
+<p>Generate and inspect the mesh:</p>
+
+<pre><code class="language-bash">blockMesh
+checkMesh
+</code></pre>
+
+<h2>10.6 Mesh quality</h2>
+
+<p>Important mesh-quality indicators include:</p>
+
+<ul>
+<li>Cell volume and negative-volume detection.</li>
+<li>Non-orthogonality.</li>
+<li>Face skewness.</li>
+<li>Aspect ratio.</li>
+<li>Cell determinant and topology.</li>
+<li>Near-wall resolution.</li>
+</ul>
+
+<p>High aspect ratios can be appropriate in aligned boundary-layer meshes. Mesh quality must be assessed in relation to flow direction and numerical schemes.</p>
+
+<pre><code class="language-bash">checkMesh -allGeometry -allTopology
+</code></pre>
+
+<h2>10.7 Finite-volume operators</h2>
+
+<p>Consider incompressible momentum with kinematic pressure:</p>
+
+\[
+\frac{\partial\mathbf U}{\partial t}
++
+\nabla\cdot(\mathbf U\mathbf U)
+-
+\nu\nabla^2\mathbf U
+=
+-\nabla p
+\]
+
+<p>A simplified OpenFOAM-style momentum equation can be written as:</p>
+
+<pre><code class="language-cpp">fvVectorMatrix UEqn
+(
+    fvm::ddt(U)
+  + fvm::div(phi, U)
+  - fvm::laplacian(nu, U)
+);
+
+solve(UEqn == -fvc::grad(p));
+</code></pre>
+
+<table>
+<tr><th>Operator</th><th>Mathematical meaning</th></tr>
+<tr><td>fvm::ddt</td><td>Implicit time derivative</td></tr>
+<tr><td>fvm::div</td><td>Implicit divergence term</td></tr>
+<tr><td>fvm::laplacian</td><td>Implicit diffusion operator</td></tr>
+<tr><td>fvc::grad</td><td>Explicit gradient evaluation</td></tr>
+<tr><td>fvc::div</td><td>Explicit divergence evaluation</td></tr>
+</table>
+
+<p>This is a conceptual code fragment, not a standalone solver. Pressure correction, boundary conditions and flux consistency are also required.</p>
+
+<h2>10.8 Numerical schemes: fvSchemes</h2>
+
+<pre><code class="language-cpp">ddtSchemes
+{
+    default backward;
+}
+
+gradSchemes
+{
+    default Gauss linear;
+}
+
+divSchemes
+{
+    default none;
+
+    div(phi,U) Gauss linearUpwind grad(U);
+
+    div(phi,k) Gauss upwind;
+
+    div(phi,omega) Gauss upwind;
+}
+
+laplacianSchemes
+{
+    default Gauss linear corrected;
+}
+
+interpolationSchemes
+{
+    default linear;
+}
+
+snGradSchemes
+{
+    default corrected;
+}
+</code></pre>
+
+<p>This is an illustrative transient configuration. A complete solver-specific dictionary may require additional divergence and stress terms.</p>
+
+<p>Upwind interpolation generally improves robustness but introduces numerical diffusion. Higher-order schemes may improve accuracy but require appropriate boundedness and mesh quality.</p>
+
+<h2>10.9 Linear solvers: fvSolution</h2>
+
+<pre><code class="language-cpp">solvers
+{
+    p
+    {
+        solver GAMG;
+        tolerance 1e-7;
+        relTol 0.01;
+        smoother GaussSeidel;
+    }
+
+    pFinal
+    {
+        $p;
+        relTol 0;
+    }
+
+    U
+    {
+        solver smoothSolver;
+        smoother symGaussSeidel;
+        tolerance 1e-8;
+        relTol 0.1;
+    }
+
+    UFinal
+    {
+        $U;
+        relTol 0;
+    }
+
+    "(k|omega)"
+    {
+        solver smoothSolver;
+        smoother symGaussSeidel;
+        tolerance 1e-8;
+        relTol 0.1;
+    }
+}
+
+PIMPLE
+{
+    momentumPredictor yes;
+    nOuterCorrectors 3;
+    nCorrectors 2;
+    nNonOrthogonalCorrectors 1;
+}
+</code></pre>
+
+<p>Linear-solver tolerances control algebraic convergence, not the total discretisation error.</p>
+
+<h2>10.10 Solver selection</h2>
+
+<table>
+<tr><th>Application</th><th>Traditional solver example</th></tr>
+<tr><td>Steady incompressible flow</td><td>simpleFoam</td></tr>
+<tr><td>Transient incompressible flow</td><td>pimpleFoam</td></tr>
+<tr><td>Incompressible laminar flow</td><td>icoFoam</td></tr>
+<tr><td>Two-phase free-surface flow</td><td>interFoam</td></tr>
+<tr><td>Compressible transient flow</td><td>rhoPimpleFoam</td></tr>
+</table>
+
+<p>Solver names and invocation methods differ between OpenFOAM distributions and releases. Newer releases may use modular solver applications.</p>
+
+<h2>10.11 Engineering force calculations</h2>
+
+<p>The fluid force acting on a solid body is obtained by integrating pressure and viscous traction over its surface.</p>
+
+<p>Let the normal point outward from the solid into the fluid.</p>
+
+\[
+\boxed{
+\mathbf F
+=
+\int_S
+(-p\mathbf n+\boldsymbol{\tau}\cdot\mathbf n)
+\,dS
+}
+\]
+
+<p>The moment about reference point O is:</p>
+
+\[
+\boxed{
+\mathbf M_O=
+\int_S
+(\mathbf r-\mathbf r_O)
+\times d\mathbf F
+}
+\]
+
+<p>Drag and lift coefficients are:</p>
+
+\[
+C_D=
+\frac{F_D}{\frac12\rho U_{\mathrm{ref}}^2A_{\mathrm{ref}}}
+\]
+
+\[
+C_L=
+\frac{F_L}{\frac12\rho U_{\mathrm{ref}}^2A_{\mathrm{ref}}}
+\]
+
+<p>The moment coefficient is:</p>
+
+\[
+C_M=
+\frac{M}{\frac12\rho U_{\mathrm{ref}}^2
+A_{\mathrm{ref}}L_{\mathrm{ref}}}
+\]
+
+<h2>10.12 OpenFOAM force coefficients</h2>
+
+<p>Example function object for an external bridge-deck calculation with drag in x and lift in z.</p>
+
+<pre><code class="language-cpp">functions
+{
+    bridgeCoefficients
+    {
+        type forceCoeffs;
+
+        libs ("libforces.so");
+
+        patches (bridge);
+
+        rho rhoInf;
+        rhoInf 1.23;
+
+        CofR (0 0 0);
+
+        dragDir (1 0 0);
+        liftDir (0 0 1);
+        pitchAxis (0 1 0);
+
+        magUInf 25;
+
+        lRef 1;
+        Aref 1;
+
+        writeControl timeStep;
+        writeInterval 1;
+    }
+}
+</code></pre>
+
+<div class="warning">
+
+<p>The reference area and length above are illustrative. Replace them with the agreed engineering reference dimensions.</p>
+
+<p>For a two-dimensional bridge section, the reference area must account for the actual computational span. A one-metre reference span must not be confused with a mesh extrusion thickness of 0.1 m.</p>
+
+<p>The patch name, coordinate directions and density configuration must match the actual case.</p>
+
+</div>
+
+<h2>10.13 Worked example: Drag and lift coefficients</h2>
+
+<div class="worked-example">
+
+\[
+\rho=1.23\ \mathrm{kg/m^3}
+\]
+
+\[
+U=25\ \mathrm{m/s}
+\]
+
+\[
+A_{\mathrm{ref}}=1\ \mathrm{m^2}
+\]
+
+\[
+F_D=450\ \mathrm N,\qquad F_L=120\ \mathrm N
+\]
+
+<p>Calculate the reference dynamic pressure:</p>
+
+\[
+q=\frac12(1.23)(25)^2
+\]
+
+\[
+q=384.375\ \mathrm{Pa}
+\]
+
+<p>Drag coefficient:</p>
+
+\[
+C_D=\frac{450}{384.375}
+\]
+
+\[
+\boxed{C_D=1.171}
+\]
+
+<p>Lift coefficient:</p>
+
+\[
+C_L=\frac{120}{384.375}
+\]
+
+\[
+\boxed{C_L=0.312}
+\]
+
+</div>
+
+<h2>10.14 Interactive force coefficient calculator</h2>
+
+<div class="engineering-application">
+
+<label>Density (kg/m³)
+<input id="foam-rho" type="number" value="1.23" step="0.01">
+</label>
+
+<label>Reference velocity (m/s)
+<input id="foam-u" type="number" value="25">
+</label>
+
+<label>Reference area (m²)
+<input id="foam-a" type="number" value="1" step="0.1">
+</label>
+
+<label>Drag force (N)
+<input id="foam-d" type="number" value="450">
+</label>
+
+<label>Lift force (N)
+<input id="foam-l" type="number" value="120">
+</label>
+
+<button onclick="
+var r=Number(document.getElementById('foam-rho').value);
+var u=Number(document.getElementById('foam-u').value);
+var a=Number(document.getElementById('foam-a').value);
+var d=Number(document.getElementById('foam-d').value);
+var l=Number(document.getElementById('foam-l').value);
+var out=document.getElementById('foam-result');
+if(!Number.isFinite(r+u+a+d+l)||r&lt;=0||u&lt;=0||a&lt;=0){
+out.textContent='Density, velocity and area must be positive.';
+return;
+}
+var q=0.5*r*u*u;
+out.textContent='Dynamic pressure = '+q.toFixed(3)+' Pa | Cd = '+(d/(q*a)).toFixed(5)+' | Cl = '+(l/(q*a)).toFixed(5);
+">Calculate coefficients</button>
+
+<p id="foam-result">Cd = 1.171 | Cl = 0.312</p>
+
+</div>
+
+<h2>10.15 Running simulations</h2>
+
+<p>Inspect the installed environment:</p>
+
+<pre><code class="language-bash">foamVersion
+
+echo "$WM_PROJECT_DIR"
+
+which blockMesh
+
+which pimpleFoam
+</code></pre>
+
+<p>For a complete compatible transient case:</p>
+
+<pre><code class="language-bash">blockMesh
+
+checkMesh
+
+pimpleFoam 2&gt;&amp;1 | tee log.pimpleFoam
+</code></pre>
+
+<p>Open the results using ParaView:</p>
+
+<pre><code class="language-bash">paraFoam
+</code></pre>
+
+<h2>10.16 Parallel processing</h2>
+
+<p>OpenFOAM supports domain decomposition for distributed-memory calculations.</p>
+
+<p>Example decomposeParDict:</p>
+
+<pre><code class="language-cpp">numberOfSubdomains 4;
+
+method scotch;
+</code></pre>
+
+<pre><code class="language-bash">decomposePar
+
+mpirun -np 4 pimpleFoam -parallel
+
+reconstructPar
+</code></pre>
+
+<p>Parallel performance depends on cell count, decomposition quality, processor communication and memory bandwidth.</p>
+
+<h2>10.17 Post-processing unsteady forces</h2>
+
+<p>For a statistically stationary sampling interval:</p>
+
+\[
+\overline{C_D}
+=
+\frac1{t_2-t_1}
+\int_{t_1}^{t_2}C_D(t)\,dt
+\]
+
+<p>The fluctuating lift RMS is:</p>
+
+\[
+C_{L,\mathrm{rms}}
+=
+\sqrt{
+\frac1{t_2-t_1}
+\int_{t_1}^{t_2}
+(C_L-\overline{C_L})^2dt
+}
+\]
+
+<p>The Strouhal number is:</p>
+
+\[
+St=\frac{f_sD}{U}
+\]
+
+<p>The dominant shedding frequency can be estimated from the lift-coefficient spectrum.</p>
+
+<h2>10.18 Python: Force coefficient analysis</h2>
+
+<p>Prepare a CSV file with columns time, Cd and Cl. Remove startup transients before statistical analysis.</p>
+
+<pre><code class="language-python">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from scipy.signal import welch
+
+data = pd.read_csv("force_coefficients.csv")
+
+start_time = 2.0
+
+data = data.loc[
+    data["time"] &gt;= start_time
+].sort_values("time")
+
+t = data["time"].to_numpy()
+cd = data["Cd"].to_numpy()
+cl = data["Cl"].to_numpy()
+
+if len(t) &lt; 8:
+    raise ValueError("Insufficient samples")
+
+if np.any(np.diff(t) &lt;= 0):
+    raise ValueError("Time must increase")
+
+duration = t[-1]-t[0]
+
+mean_cd = np.trapezoid(cd,t)/duration
+mean_cl = np.trapezoid(cl,t)/duration
+
+rms_cl = np.sqrt(
+    np.trapezoid(
+        (cl-mean_cl)**2,t
+    )/duration
+)
+
+# Welch analysis requires uniform sampling.
+dt = np.median(np.diff(t))
+
+tu = np.linspace(
+    t[0],t[-1],
+    int(duration/dt)+1
+)
+
+clu = np.interp(tu,t,cl)
+
+fs = 1/(tu[1]-tu[0])
+
+frequency, psd = welch(
+    clu-np.mean(clu),
+    fs=fs,
+    nperseg=min(1024,len(clu))
+)
+
+peak = np.argmax(psd[1:])+1
+
+f_s = frequency[peak]
+
+U = 25.0
+D = 1.0
+
+St = f_s*D/U
+
+print("Mean Cd:",mean_cd)
+print("Mean Cl:",mean_cl)
+print("Lift RMS:",rms_cl)
+print("Peak frequency:",f_s)
+print("Strouhal number:",St)
+
+plt.plot(t,cd,label="Cd")
+plt.plot(t,cl,label="Cl")
+plt.xlabel("Time (s)")
+plt.ylabel("Force coefficient")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+plt.semilogy(frequency[1:],psd[1:])
+plt.xlabel("Frequency (Hz)")
+plt.ylabel("Power spectral density")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>Interpolation does not recover frequencies lost through insufficient sampling. Check sampling uniformity, frequency resolution and statistical convergence before interpreting the spectrum.</p>
+
+<h2>10.19 Reproducible CFD workflow</h2>
+
+<ul>
+<li>Record solver distribution and version.</li>
+<li>Preserve geometry and mesh-generation scripts.</li>
+<li>Version-control initial conditions and dictionaries.</li>
+<li>Document physical properties and reference quantities.</li>
+<li>Retain solver logs and convergence histories.</li>
+<li>Automate post-processing using Python.</li>
+<li>Record grid and time-step sensitivity studies.</li>
+<li>Document modelling limitations.</li>
+</ul>
+
+<h2>10.20 Practice questions</h2>
+
+<h3>Question 1</h3>
+
+<p>What is the difference between fvm and fvc operators?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>fvm operators construct implicit matrix contributions. fvc operators explicitly evaluate field quantities from available values.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>Why must the reference area remain consistent between CFD cases?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Force coefficients depend directly on reference area. Changing the normalisation can create apparent coefficient differences even when physical forces remain unchanged.</p>
+</details>
+
+<h3>Question 3</h3>
+
+<p>Why is a low pressure residual insufficient to demonstrate accurate drag prediction?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Residual convergence only indicates approximate satisfaction of the discrete equations. Drag may still contain spatial, temporal, turbulence-modelling and boundary-condition errors.</p>
+</details>
+
+<div class="chapter-summary">
+<p>A reliable OpenFOAM calculation requires consistent physical assumptions, appropriate mesh resolution, correct boundary conditions, suitable numerical schemes, converged solutions and independent verification and validation.</p>
+</div>
+
+`);
+
+registerLesson(
+"Computational Fluid Dynamics · CIVE70074",
+"Grid convergence",
+String.raw`
+
+<h2>Chapter 11 — Grid Convergence and Discretisation Uncertainty</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand spatial discretisation error.</li>
+<li>Calculate mesh refinement ratios.</li>
+<li>Determine observed order of convergence.</li>
+<li>Apply Richardson extrapolation.</li>
+<li>Calculate the Grid Convergence Index.</li>
+<li>Design a defensible mesh sensitivity study.</li>
+</ul>
+</div>
+
+<h2>11.1 Why mesh refinement matters</h2>
+
+<p>CFD replaces a continuous physical domain with a finite collection of computational cells.</p>
+
+<p>Consequently, numerical predictions depend on the discretisation scale.</p>
+
+\[
+\phi_h=\phi_{\mathrm{exact}}+E_h
+\]
+
+<p>For a sufficiently smooth solution in the asymptotic convergence range:</p>
+
+\[
+E_h=Ch^p+O(h^{p+1})
+\]
+
+<p>Here h is a representative mesh spacing, p is the leading convergence order and C is an approximately constant coefficient.</p>
+
+<h2>11.2 Mesh refinement</h2>
+
+<svg viewBox="0 0 720 250" width="100%"
+role="img" aria-label="Coarse medium and fine meshes">
+
+<g stroke="#64748b" fill="#0891b2" fill-opacity=".05">
+
+<rect x="20" y="30" width="200" height="160"/>
+<path d="M70 30 V190 M120 30 V190 M170 30 V190
+M20 70 H220 M20 110 H220 M20 150 H220"/>
+
+<rect x="260" y="30" width="200" height="160"/>
+<path d="M285 30 V190 M310 30 V190 M335 30 V190
+M360 30 V190 M385 30 V190 M410 30 V190 M435 30 V190
+M260 50 H460 M260 70 H460 M260 90 H460
+M260 110 H460 M260 130 H460 M260 150 H460 M260 170 H460"/>
+
+<rect x="500" y="30" width="200" height="160"/>
+<path d="M512.5 30 V190 M525 30 V190 M537.5 30 V190
+M550 30 V190 M562.5 30 V190 M575 30 V190
+M587.5 30 V190 M600 30 V190 M612.5 30 V190
+M625 30 V190 M637.5 30 V190 M650 30 V190
+M662.5 30 V190 M675 30 V190 M687.5 30 V190
+M500 40 H700 M500 50 H700 M500 60 H700
+M500 70 H700 M500 80 H700 M500 90 H700
+M500 100 H700 M500 110 H700 M500 120 H700
+M500 130 H700 M500 140 H700 M500 150 H700
+M500 160 H700 M500 170 H700 M500 180 H700"/>
+
+</g>
+
+<g fill="currentColor" font-size="15"
+text-anchor="middle">
+<text x="120" y="220">Coarse</text>
+<text x="360" y="220">Medium</text>
+<text x="600" y="220">Fine</text>
+</g>
+
+</svg>
+
+<p>Use the indexing convention:</p>
+
+\[
+h_1&lt;h_2&lt;h_3
+\]
+
+<p>Mesh 1 is the finest, mesh 2 is medium and mesh 3 is the coarsest.</p>
+
+<h2>11.3 Representative mesh spacing</h2>
+
+<p>For a uniform two-dimensional mesh:</p>
+
+\[
+h=\sqrt{\frac{A}{N}}
+\]
+
+<p>For a three-dimensional mesh:</p>
+
+\[
+h=\left(\frac{V}{N}\right)^{1/3}
+\]
+
+<p>For systematically refined meshes:</p>
+
+\[
+r_{21}=\frac{h_2}{h_1}
+\]
+
+\[
+r_{32}=\frac{h_3}{h_2}
+\]
+
+<p>For constant domain volume and uniform three-dimensional refinement:</p>
+
+\[
+r_{21}=
+\left(\frac{N_1}{N_2}\right)^{1/3}
+\]
+
+<p>These global estimates may not adequately describe strongly anisotropic or locally refined meshes.</p>
+
+<h2>11.4 Formal versus observed convergence order</h2>
+
+<p>A numerical scheme may be formally second-order accurate:</p>
+
+\[
+E_h\sim Ch^2
+\]
+
+<p>However, the observed convergence order can differ because of boundary conditions, mesh distortion, limiters, nonsmooth solutions, incomplete iterative convergence and temporal error.</p>
+
+<h2>11.5 Derivation of observed order</h2>
+
+<div class="derivation">
+
+<p>Assume three systematically refined grids with a constant refinement ratio r.</p>
+
+\[
+h_2=rh_1
+\]
+
+\[
+h_3=r^2h_1
+\]
+
+<p>Assume the leading-order error model:</p>
+
+\[
+\phi_1=\phi_0+Ch_1^p
+\]
+
+\[
+\phi_2=\phi_0+Cr^ph_1^p
+\]
+
+\[
+\phi_3=\phi_0+Cr^{2p}h_1^p
+\]
+
+<p>Subtract the fine result from the medium result:</p>
+
+\[
+\phi_2-\phi_1
+=
+Ch_1^p(r^p-1)
+\]
+
+<p>Subtract the medium result from the coarse result:</p>
+
+\[
+\phi_3-\phi_2
+=
+Ch_1^pr^p(r^p-1)
+\]
+
+<p>Divide the differences:</p>
+
+\[
+\frac{\phi_3-\phi_2}
+{\phi_2-\phi_1}=r^p
+\]
+
+<p>Take natural logarithms:</p>
+
+\[
+\ln\left|
+\frac{\phi_3-\phi_2}
+{\phi_2-\phi_1}
+\right|
+=p\ln r
+\]
+
+\[
+\boxed{
+p=
+\frac{
+\ln\left|
+\frac{\phi_3-\phi_2}
+{\phi_2-\phi_1}
+\right|
+}{\ln r}
+}
+\]
+
+</div>
+
+<p>This simplified expression assumes equal refinement ratios and meaningful asymptotic convergence. Oscillatory convergence requires additional treatment.</p>
+
+<h2>11.6 Richardson extrapolation</h2>
+
+<div class="derivation">
+
+<p>Using the fine and medium solutions:</p>
+
+\[
+\phi_1=\phi_0+Ch_1^p
+\]
+
+\[
+\phi_2=\phi_0+Cr^ph_1^p
+\]
+
+<p>Multiply the first equation by r to the power p:</p>
+
+\[
+r^p\phi_1=r^p\phi_0+Cr^ph_1^p
+\]
+
+<p>Subtract the second equation:</p>
+
+\[
+r^p\phi_1-\phi_2=(r^p-1)\phi_0
+\]
+
+<p>Rearrange:</p>
+
+\[
+\boxed{
+\phi_{\mathrm{ext}}
+=
+\frac{r^p\phi_1-\phi_2}{r^p-1}
+}
+\]
+
+<p>An equivalent expression is:</p>
+
+\[
+\boxed{
+\phi_{\mathrm{ext}}
+=
+\phi_1+
+\frac{\phi_1-\phi_2}{r^p-1}
+}
+\]
+
+</div>
+
+<p>The extrapolated value estimates the zero-grid-spacing solution of the mathematical model. It is not necessarily the true physical result.</p>
+
+<h2>11.7 Grid Convergence Index</h2>
+
+<p>The approximate relative difference between fine and medium grids is:</p>
+
+\[
+e_a^{21}
+=
+\left|
+\frac{\phi_1-\phi_2}{\phi_1}
+\right|
+\]
+
+<p>The fine-grid GCI is:</p>
+
+\[
+\boxed{
+GCI_{21}
+=
+F_s\frac{e_a^{21}}{r_{21}^p-1}
+\times100\%
+}
+\]
+
+<p>A commonly used safety factor for a suitable three-grid study is:</p>
+
+\[
+F_s=1.25
+\]
+
+<p>GCI estimates discretisation uncertainty under the assumptions of the method. It is not a statistical confidence interval.</p>
+
+<h2>11.8 Worked example: Bridge deck drag</h2>
+
+<div class="worked-example">
+
+<p>Consider three hypothetical systematically refined two-dimensional meshes.</p>
+
+<table>
+<tr><th>Mesh</th><th>Cells</th><th>Mean Cd</th></tr>
+<tr><td>Coarse</td><td>25000</td><td>1.30</td></tr>
+<tr><td>Medium</td><td>100000</td><td>1.18</td></tr>
+<tr><td>Fine</td><td>400000</td><td>1.15</td></tr>
+</table>
+
+<h3>Step 1: Refinement ratio</h3>
+
+\[
+r=\sqrt{\frac{400000}{100000}}=2
+\]
+
+<h3>Step 2: Solution differences</h3>
+
+\[
+\varepsilon_{32}=1.30-1.18=0.12
+\]
+
+\[
+\varepsilon_{21}=1.18-1.15=0.03
+\]
+
+<h3>Step 3: Observed order</h3>
+
+\[
+p=\frac{\ln(0.12/0.03)}{\ln2}
+\]
+
+\[
+\boxed{p=2}
+\]
+
+<h3>Step 4: Richardson extrapolation</h3>
+
+\[
+C_{D,\mathrm{ext}}
+=
+1.15+\frac{1.15-1.18}{2^2-1}
+\]
+
+\[
+\boxed{C_{D,\mathrm{ext}}=1.14}
+\]
+
+<h3>Step 5: Approximate relative error</h3>
+
+\[
+e_a=\frac{|1.15-1.18|}{1.15}
+\]
+
+\[
+e_a=0.026087
+\]
+
+<h3>Step 6: Fine-grid GCI</h3>
+
+\[
+GCI_{21}
+=
+1.25\frac{0.026087}{4-1}\times100
+\]
+
+\[
+\boxed{GCI_{21}=1.087\%}
+\]
+
+<p>The corresponding absolute discretisation uncertainty estimate is:</p>
+
+\[
+U_{\mathrm{grid}}
+=
+1.15\frac{1.087}{100}
+\]
+
+\[
+\boxed{U_{\mathrm{grid}}\approx0.0125}
+\]
+
+<p>The result can therefore be reported as a fine-grid drag coefficient of 1.15 with an estimated spatial discretisation uncertainty of 0.0125, subject to the convergence assumptions.</p>
+
+</div>
+
+<h2>11.9 Interactive grid convergence calculator</h2>
+
+<div class="engineering-application">
+
+<label>Fine-grid result
+<input id="gci-f" type="number" value="1.15" step="0.01">
+</label>
+
+<label>Medium-grid result
+<input id="gci-m" type="number" value="1.18" step="0.01">
+</label>
+
+<label>Coarse-grid result
+<input id="gci-c" type="number" value="1.30" step="0.01">
+</label>
+
+<label>Constant refinement ratio
+<input id="gci-r" type="number" value="2" min="1.01" step="0.1">
+</label>
+
+<button onclick="
+var f=Number(document.getElementById('gci-f').value);
+var m=Number(document.getElementById('gci-m').value);
+var c=Number(document.getElementById('gci-c').value);
+var r=Number(document.getElementById('gci-r').value);
+var out=document.getElementById('gci-result');
+var a=m-f;
+var b=c-m;
+if(!Number.isFinite(f+m+c+r)||r&lt;=1||f===0||a===0||b===0){
+out.textContent='Invalid or degenerate convergence inputs.';
+return;
+}
+if(a*b&lt;=0){
+out.textContent='Oscillatory convergence: simplified monotonic GCI method is inappropriate.';
+return;
+}
+var p=Math.log(Math.abs(b/a))/Math.log(r);
+if(p&lt;=0){
+out.textContent='Positive asymptotic convergence order not demonstrated.';
+return;
+}
+var den=Math.pow(r,p)-1;
+var ext=f+(f-m)/den;
+var gci=125*Math.abs((f-m)/f)/den;
+out.textContent='Observed order = '+p.toFixed(4)+' | Extrapolated value = '+ext.toFixed(5)+' | Fine-grid GCI = '+gci.toFixed(4)+'%';
+">Calculate convergence</button>
+
+<p id="gci-result">Observed order = 2 | Extrapolated Cd = 1.14 | GCI = 1.087%</p>
+
+</div>
+
+<h2>11.10 Asymptotic convergence check</h2>
+
+<p>For a constant refinement ratio, the relationship:</p>
+
+\[
+\frac{GCI_{32}}{r^pGCI_{21}}\approx1
+\]
+
+<p>is commonly used as an indicator of asymptotic convergence.</p>
+
+<p>Because relative GCI values use different reference solutions, this ratio is approximate. The results should also be inspected for monotonicity and consistency with the numerical method.</p>
+
+<h2>11.11 Convergence behaviour</h2>
+
+<p>Define the convergence ratio:</p>
+
+\[
+R=
+\frac{\phi_2-\phi_1}
+{\phi_3-\phi_2}
+\]
+
+<table>
+<tr><th>Range</th><th>Interpretation</th></tr>
+<tr><td>0 &lt; R &lt; 1</td><td>Monotonic convergence</td></tr>
+<tr><td>-1 &lt; R &lt; 0</td><td>Oscillatory convergence</td></tr>
+<tr><td>R &gt; 1</td><td>Monotonic divergence indicator</td></tr>
+<tr><td>R &lt; -1</td><td>Oscillatory divergence indicator</td></tr>
+</table>
+
+<p>Three results alone do not prove that the asymptotic regime has been reached.</p>
+
+<h2>11.12 Python: Richardson extrapolation and GCI</h2>
+
+<pre><code class="language-python">import math
+
+def grid_convergence(
+    fine,
+    medium,
+    coarse,
+    refinement_ratio,
+    safety_factor=1.25
+):
+    values = [
+        fine, medium, coarse,
+        refinement_ratio, safety_factor
+    ]
+
+    if not all(math.isfinite(x) for x in values):
+        raise ValueError("Inputs must be finite")
+
+    r = refinement_ratio
+
+    if r &lt;= 1 or safety_factor &lt;= 0:
+        raise ValueError("Invalid refinement parameters")
+
+    e21 = medium-fine
+    e32 = coarse-medium
+
+    if fine == 0 or medium == 0:
+        raise ValueError("Relative GCI undefined")
+
+    if e21 == 0 or e32 == 0:
+        raise ValueError("Degenerate differences")
+
+    if e21*e32 &lt;= 0:
+        raise ValueError("Non-monotonic convergence")
+
+    p = math.log(abs(e32/e21))/math.log(r)
+
+    if p &lt;= 0:
+        raise ValueError("Positive order not demonstrated")
+
+    denominator = r**p-1
+
+    extrapolated = fine+(fine-medium)/denominator
+
+    gci21 = (
+        safety_factor
+        * abs(e21/fine)
+        / denominator
+    )
+
+    gci32 = (
+        safety_factor
+        * abs(e32/medium)
+        / denominator
+    )
+
+    return {
+        "observed_order": p,
+        "extrapolated": extrapolated,
+        "fine_gci_percent": 100*gci21,
+        "medium_gci_percent": 100*gci32,
+        "absolute_grid_uncertainty": abs(fine)*gci21,
+        "asymptotic_ratio": gci32/(r**p*gci21)
+    }
+
+result = grid_convergence(
+    fine=1.15,
+    medium=1.18,
+    coarse=1.30,
+    refinement_ratio=2.0
+)
+
+for key,value in result.items():
+    print(key,round(value,6))
+
+assert math.isclose(
+    result["observed_order"],2.0,
+    rel_tol=1e-9
+)
+
+assert math.isclose(
+    result["extrapolated"],1.14,
+    rel_tol=1e-9
+)
+</code></pre>
+
+<h2>11.13 Visualising grid convergence</h2>
+
+<svg viewBox="0 0 700 340" width="100%"
+role="img" aria-label="Drag coefficient versus squared mesh spacing">
+
+<g stroke="#94a3b8" stroke-opacity=".3">
+<path d="M70 60 H650 M70 120 H650
+M70 180 H650 M70 240 H650"/>
+</g>
+
+<path d="M70 25 V270 H650"
+stroke="#64748b" stroke-width="2" fill="none"/>
+
+<path d="M70 250 L650 50"
+stroke="#0891b2" stroke-width="2.5" fill="none"/>
+
+<g fill="#2563eb">
+<circle cx="106.25" cy="237.5" r="6"/>
+<circle cx="215" cy="200" r="6"/>
+<circle cx="650" cy="50" r="6"/>
+</g>
+
+<circle cx="70" cy="250" r="6" fill="#059669"/>
+
+<g fill="currentColor" font-size="14">
+<text x="118" y="230">Fine: 1.15</text>
+<text x="225" y="190">Medium: 1.18</text>
+<text x="530" y="35">Coarse: 1.30</text>
+<text x="82" y="265">Extrapolated: 1.14</text>
+<text x="350" y="315" text-anchor="middle">Squared mesh spacing</text>
+<text x="20" y="20">Cd</text>
+<text x="65" y="290">0</text>
+</g>
+
+</svg>
+
+<p>For second-order convergence, plotting the quantity against squared mesh spacing should approximately produce a straight line in the asymptotic range.</p>
+
+<h2>11.14 Time-step convergence</h2>
+
+<p>The same leading-order error concept can be applied to temporal refinement:</p>
+
+\[
+\phi_{\Delta t}
+=
+\phi_0+C_t\Delta t^q
+\]
+
+<p>Here q is the observed temporal convergence order.</p>
+
+<p>Use three time steps on the same sufficiently resolved spatial mesh. Keep physical simulation duration and statistical sampling conditions consistent.</p>
+
+<p>Spatial and temporal errors can interact, so a grid study should not be interpreted independently of time-step sensitivity.</p>
+
+<h2>11.15 Engineering mesh study procedure</h2>
+
+<ol>
+<li>Define the quantities of interest.</li>
+<li>Generate at least three systematically refined meshes.</li>
+<li>Keep geometry, boundary conditions and turbulence modelling consistent.</li>
+<li>Check near-wall resolution and mesh quality.</li>
+<li>Reduce iterative and temporal errors sufficiently.</li>
+<li>Run each simulation for adequate physical duration.</li>
+<li>Calculate mean and fluctuating engineering quantities.</li>
+<li>Evaluate convergence behaviour and discretisation uncertainty.</li>
+<li>Document computational cost and modelling limitations.</li>
+</ol>
+
+<h2>11.16 Practice questions</h2>
+
+<h3>Question 1</h3>
+
+<p>A three-dimensional coarse mesh has 125000 cells. A refined mesh has 1000000 cells. Calculate the representative refinement ratio.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+r=\left(\frac{1000000}{125000}\right)^{1/3}
+\]
+
+\[
+\boxed{r=2}
+\]
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>Fine, medium and coarse solutions are 2.01, 2.04 and 2.16. The refinement ratio is 2. Determine the observed order.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+p=\frac{\ln(0.12/0.03)}{\ln2}
+\]
+
+\[
+\boxed{p=2}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Using the previous results, determine the Richardson extrapolated solution.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+\phi_{\mathrm{ext}}
+=
+2.01+\frac{2.01-2.04}{4-1}
+\]
+
+\[
+\boxed{\phi_{\mathrm{ext}}=2.00}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Does a grid-converged CFD result necessarily agree with experimental measurements?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>No. Grid convergence addresses numerical discretisation error. Physical modelling errors, uncertain inputs and experimental uncertainty may still produce disagreement.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+r=\frac{h_{\mathrm{coarse}}}{h_{\mathrm{fine}}}
+\]
+
+\[
+p=
+\frac{\ln|\varepsilon_{32}/\varepsilon_{21}|}{\ln r}
+\]
+
+\[
+\phi_{\mathrm{ext}}
+=
+\phi_1+\frac{\phi_1-\phi_2}{r^p-1}
+\]
+
+\[
+GCI_{21}
+=
+F_s\frac{|(\phi_1-\phi_2)/\phi_1|}{r^p-1}
+\times100\%
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Computational Fluid Dynamics · CIVE70074",
+"Verification and validation",
+String.raw`
+
+<h2>Chapter 12 — Verification, Validation and Uncertainty Quantification</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Distinguish verification from validation.</li>
+<li>Identify major sources of CFD uncertainty.</li>
+<li>Calculate numerical error norms.</li>
+<li>Understand the method of manufactured solutions.</li>
+<li>Compare CFD predictions against experimental data.</li>
+<li>Quantify validation uncertainty.</li>
+<li>Prepare credible engineering CFD reports.</li>
+</ul>
+</div>
+
+<h2>12.1 Verification versus validation</h2>
+
+<div class="definition">
+
+<h3>Verification</h3>
+
+<p>Determining whether the mathematical model has been implemented and solved correctly.</p>
+
+<h3>Validation</h3>
+
+<p>Determining how adequately the mathematical model represents the real physical system for its intended application.</p>
+
+</div>
+
+<table>
+<tr><th>Verification</th><th>Validation</th></tr>
+<tr><td>Mathematical correctness</td><td>Physical adequacy</td></tr>
+<tr><td>Analytical solutions</td><td>Experimental measurements</td></tr>
+<tr><td>Manufactured solutions</td><td>Physical benchmark experiments</td></tr>
+<tr><td>Grid and time-step convergence</td><td>Agreement within relevant uncertainty</td></tr>
+</table>
+
+<h2>12.2 Sources of error</h2>
+
+<svg viewBox="0 0 720 350" width="100%"
+role="img" aria-label="Sources of CFD prediction uncertainty">
+
+<g fill="#0891b2" fill-opacity=".08"
+stroke="#0891b2" stroke-width="2">
+
+<rect x="235" y="15" width="250" height="55" rx="8"/>
+
+<rect x="10" y="125" width="220" height="70" rx="8"/>
+<rect x="250" y="125" width="220" height="70" rx="8"/>
+<rect x="490" y="125" width="220" height="70" rx="8"/>
+
+</g>
+
+<g stroke="#64748b" stroke-width="2" fill="none">
+<path d="M360 70 V95 H120 V125"/>
+<path d="M360 95 V125"/>
+<path d="M360 95 H600 V125"/>
+</g>
+
+<g fill="currentColor" font-size="15" text-anchor="middle">
+<text x="360" y="48">Prediction uncertainty</text>
+<text x="120" y="155">Numerical error</text>
+<text x="360" y="155">Model-form error</text>
+<text x="600" y="155">Input uncertainty</text>
+
+<text x="120" y="230">Spatial discretisation</text>
+<text x="120" y="255">Temporal discretisation</text>
+<text x="120" y="280">Iterative convergence</text>
+<text x="120" y="305">Sampling error</text>
+
+<text x="360" y="230">Turbulence closure</text>
+<text x="360" y="255">Physical assumptions</text>
+<text x="360" y="280">Simplified geometry</text>
+
+<text x="600" y="230">Boundary conditions</text>
+<text x="600" y="255">Material properties</text>
+<text x="600" y="280">Experimental conditions</text>
+</g>
+
+</svg>
+
+<p>These categories interact. Reducing one source of error does not automatically eliminate the others.</p>
+
+<h2>12.3 Code verification</h2>
+
+<p>Code verification investigates whether the implemented numerical algorithm correctly represents the intended mathematical equations.</p>
+
+<p>Typical methods include:</p>
+
+<ul>
+<li>Unit tests.</li>
+<li>Analytical benchmark solutions.</li>
+<li>Manufactured solutions.</li>
+<li>Observed-order-of-accuracy studies.</li>
+<li>Regression tests.</li>
+<li>Conservation tests.</li>
+</ul>
+
+<h2>12.4 Solution verification</h2>
+
+<p>Solution verification estimates numerical error in a particular simulation.</p>
+
+<p>Important components include:</p>
+
+<ul>
+<li>Spatial discretisation uncertainty.</li>
+<li>Temporal discretisation uncertainty.</li>
+<li>Iterative solution error.</li>
+<li>Statistical sampling uncertainty for unsteady flows.</li>
+</ul>
+
+<h2>12.5 Error norms</h2>
+
+<p>For numerical and exact values at N locations:</p>
+
+\[
+e_i=\phi_i^{num}-\phi_i^{exact}
+\]
+
+<h3>Mean absolute error</h3>
+
+\[
+\boxed{
+MAE=\frac1N\sum_{i=1}^{N}|e_i|
+}
+\]
+
+<h3>Root mean square error</h3>
+
+\[
+\boxed{
+RMSE=
+\sqrt{\frac1N\sum_{i=1}^{N}e_i^2}
+}
+\]
+
+<h3>Maximum absolute error</h3>
+
+\[
+\boxed{
+L_\infty=\max_i|e_i|
+}
+\]
+
+<h3>Relative L2 error</h3>
+
+\[
+\boxed{
+E_{L_2}
+=
+\sqrt{
+\frac{\sum_i
+(\phi_i^{num}-\phi_i^{exact})^2}
+{\sum_i(\phi_i^{exact})^2}
+}
+}
+\]
+
+<p>For nonuniform finite-volume meshes, volume-weighted norms may be more appropriate.</p>
+
+\[
+E_{L_2,V}
+=
+\sqrt{
+\frac{\sum_iV_ie_i^2}
+{\sum_iV_i(\phi_i^{exact})^2}
+}
+\]
+
+<h2>12.6 Analytical benchmark: Plane Poiseuille flow</h2>
+
+<div class="derivation">
+
+<p>Consider steady, incompressible, fully developed laminar flow between stationary parallel plates at y = 0 and y = H.</p>
+
+<p>The x-momentum equation reduces to:</p>
+
+\[
+0=-\frac{dp}{dx}
++\mu\frac{d^2u}{dy^2}
+\]
+
+<p>Define a positive pressure-gradient magnitude:</p>
+
+\[
+G=-\frac{dp}{dx}
+\]
+
+\[
+\frac{d^2u}{dy^2}=-\frac G\mu
+\]
+
+<p>Integrate:</p>
+
+\[
+\frac{du}{dy}=-\frac G\mu y+C_1
+\]
+
+\[
+u=-\frac{G}{2\mu}y^2+C_1y+C_2
+\]
+
+<p>Apply no-slip at the lower wall:</p>
+
+\[
+u(0)=0\Rightarrow C_2=0
+\]
+
+<p>Apply no-slip at the upper wall:</p>
+
+\[
+u(H)=0
+\]
+
+\[
+C_1=\frac{GH}{2\mu}
+\]
+
+<p>The analytical solution is:</p>
+
+\[
+\boxed{
+u(y)=\frac G{2\mu}y(H-y)
+}
+\]
+
+<p>The maximum velocity occurs at the centre:</p>
+
+\[
+u_{\max}=\frac{GH^2}{8\mu}
+\]
+
+<p>The mean velocity is:</p>
+
+\[
+\overline u=
+\frac1H\int_0^Hu(y)\,dy
+\]
+
+\[
+\boxed{
+\overline u=\frac{GH^2}{12\mu}
+}
+\]
+
+</div>
+
+<p>This solution can be used to verify velocity profiles, pressure-gradient treatment and wall shear stress.</p>
+
+<h2>12.7 Method of manufactured solutions</h2>
+
+<p>Instead of searching for an analytical solution to an existing physical problem, the method of manufactured solutions constructs a known smooth solution and derives the source term needed to make it satisfy the governing equation.</p>
+
+<p>Consider:</p>
+
+\[
+-D\frac{d^2\phi}{dx^2}=S(x)
+\]
+
+<p>Choose:</p>
+
+\[
+\phi_{\mathrm{exact}}(x)
+=
+\sin\left(\frac{\pi x}{L}\right)
+\]
+
+<p>Differentiate:</p>
+
+\[
+\frac{d\phi}{dx}
+=
+\frac{\pi}{L}
+\cos\left(\frac{\pi x}{L}\right)
+\]
+
+\[
+\frac{d^2\phi}{dx^2}
+=
+-\frac{\pi^2}{L^2}
+\sin\left(\frac{\pi x}{L}\right)
+\]
+
+<p>The required source term is:</p>
+
+\[
+\boxed{
+S(x)=
+D\frac{\pi^2}{L^2}
+\sin\left(\frac{\pi x}{L}\right)
+}
+\]
+
+<p>Boundary conditions are taken directly from the manufactured solution:</p>
+
+\[
+\phi(0)=\phi(L)=0
+\]
+
+<p>Solving the modified equation numerically allows the error to be calculated exactly at every mesh point.</p>
+
+<h2>12.8 Python: Manufactured solution verification</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+
+L = 1.0
+D = 0.1
+
+def solve_diffusion(N):
+
+    x = np.linspace(0,L,N)
+
+    dx = x[1]-x[0]
+
+    exact = np.sin(np.pi*x/L)
+
+    source = (
+        D*(np.pi/L)**2
+        * np.sin(np.pi*x[1:-1]/L)
+    )
+
+    M = N-2
+
+    A = diags(
+        [
+            -D/dx**2*np.ones(M-1),
+            2*D/dx**2*np.ones(M),
+            -D/dx**2*np.ones(M-1)
+        ],
+        [-1,0,1],
+        format="csr"
+    )
+
+    numerical = np.zeros(N)
+
+    numerical[1:-1] = spsolve(A,source)
+
+    error = np.sqrt(
+        np.mean((numerical-exact)**2)
+    )
+
+    return dx,error
+
+sizes = [21,41,81,161,321]
+
+h = []
+errors = []
+
+for N in sizes:
+    dx,error = solve_diffusion(N)
+
+    h.append(dx)
+    errors.append(error)
+
+    print(N,dx,error)
+
+h = np.array(h)
+errors = np.array(errors)
+
+orders = np.log(
+    errors[:-1]/errors[1:]
+)/np.log(
+    h[:-1]/h[1:]
+)
+
+print("Observed orders:",orders)
+
+plt.loglog(
+    h,errors,"o-",
+    label="Numerical error"
+)
+
+plt.loglog(
+    h,
+    errors[0]*(h/h[0])**2,
+    "--",
+    label="Second-order reference"
+)
+
+plt.xlabel("Grid spacing")
+plt.ylabel("RMSE")
+plt.legend()
+plt.grid(True,which="both",alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>The observed order should approach two for the standard central-difference discretisation as the mesh is refined, before round-off or other errors dominate.</p>
+
+<h2>12.9 Conservation verification</h2>
+
+<p>For steady incompressible flow without mass sources:</p>
+
+\[
+\sum_f\dot m_f=0
+\]
+
+<p>Define a global mass imbalance:</p>
+
+\[
+\boxed{
+E_m=
+\frac{|\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}}|}
+{|\dot m_{\mathrm{in}}|}
+\times100\%
+}
+\]
+
+<p>This expression assumes a nonzero total inlet mass flow rate and consistent treatment of all boundaries.</p>
+
+<div class="worked-example">
+
+\[
+\dot m_{\mathrm{in}}=10.00\ \mathrm{kg/s}
+\]
+
+\[
+\dot m_{\mathrm{out}}=9.98\ \mathrm{kg/s}
+\]
+
+\[
+E_m=
+\frac{|10-9.98|}{10}\times100
+\]
+
+\[
+\boxed{E_m=0.2\%}
+\]
+
+</div>
+
+<p>Global conservation can hide local errors, so local continuity residuals should also be investigated.</p>
+
+<h2>12.10 Experimental validation</h2>
+
+<p>Validation compares CFD predictions against measurements obtained under sufficiently similar physical conditions.</p>
+
+<p>Relevant conditions may include:</p>
+
+<ul>
+<li>Reynolds number.</li>
+<li>Geometry and blockage ratio.</li>
+<li>Surface roughness.</li>
+<li>Inlet turbulence intensity.</li>
+<li>Fluid properties.</li>
+<li>Measurement location.</li>
+<li>Sampling duration.</li>
+<li>Force reference area and length.</li>
+</ul>
+
+<p>Agreement obtained by adjusting model parameters to the same dataset is calibration. Independent data are preferable for assessing predictive capability.</p>
+
+<h2>12.11 Validation comparison error</h2>
+
+<p>Let S denote the simulation prediction and D the experimental measurement.</p>
+
+\[
+\boxed{E=S-D}
+\]
+
+<p>A relative comparison error is:</p>
+
+\[
+E_{\mathrm{rel}}
+=
+\frac{S-D}{D}\times100\%
+\]
+
+<p>This relative measure is unsuitable when the experimental reference value is zero or very close to zero.</p>
+
+<h2>12.12 Validation uncertainty</h2>
+
+<p>For independent uncertainty components expressed on a consistent basis, a combined validation uncertainty can be estimated using:</p>
+
+\[
+\boxed{
+U_{\mathrm{val}}
+=
+\sqrt{
+U_{\mathrm{num}}^2+
+U_{\mathrm{exp}}^2+
+U_{\mathrm{input}}^2
+}
+}
+\]
+
+<p>Where:</p>
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>U_num</td><td>Numerical uncertainty</td></tr>
+<tr><td>U_exp</td><td>Experimental uncertainty</td></tr>
+<tr><td>U_input</td><td>Uncertainty propagated from model inputs</td></tr>
+</table>
+
+<p>Correlated uncertainties require covariance terms. Different uncertainty definitions or coverage factors must be reconciled before combination.</p>
+
+<p>A comparison for which the discrepancy magnitude is below the combined uncertainty is consistent with the uncertainty estimate. This does not prove the model is universally valid.</p>
+
+<h2>12.13 Worked example: Validation of drag coefficient</h2>
+
+<div class="worked-example">
+
+<p>Consider hypothetical simulation and experimental results:</p>
+
+\[
+C_{D,\mathrm{CFD}}=1.15
+\]
+
+\[
+C_{D,\mathrm{exp}}=1.12
+\]
+
+\[
+U_{\mathrm{num}}=0.0125
+\]
+
+\[
+U_{\mathrm{exp}}=0.025
+\]
+
+\[
+U_{\mathrm{input}}=0.010
+\]
+
+<p>Assume these uncertainty estimates are independent and expressed on a compatible basis.</p>
+
+<h3>Step 1: Comparison error</h3>
+
+\[
+E=1.15-1.12
+\]
+
+\[
+E=0.03
+\]
+
+<h3>Step 2: Relative difference</h3>
+
+\[
+E_{\mathrm{rel}}
+=
+\frac{0.03}{1.12}\times100
+\]
+
+\[
+\boxed{E_{\mathrm{rel}}=2.68\%}
+\]
+
+<h3>Step 3: Combined uncertainty</h3>
+
+\[
+U_{\mathrm{val}}
+=
+\sqrt{0.0125^2+0.025^2+0.010^2}
+\]
+
+\[
+\boxed{U_{\mathrm{val}}\approx0.0297}
+\]
+
+<h3>Step 4: Interpretation</h3>
+
+\[
+|E|=0.0300
+\]
+
+\[
+U_{\mathrm{val}}=0.0297
+\]
+
+<p>The discrepancy slightly exceeds the combined uncertainty estimate. Further investigation is appropriate, but the difference is marginal and should not be overinterpreted given the precision of the input estimates.</p>
+
+</div>
+
+<h2>12.14 Interactive validation calculator</h2>
+
+<div class="engineering-application">
+
+<label>CFD prediction
+<input id="vv-s" type="number" value="1.15" step="0.01">
+</label>
+
+<label>Experimental result
+<input id="vv-d" type="number" value="1.12" step="0.01">
+</label>
+
+<label>Numerical uncertainty
+<input id="vv-n" type="number" value="0.0125" step="0.001">
+</label>
+
+<label>Experimental uncertainty
+<input id="vv-e" type="number" value="0.025" step="0.001">
+</label>
+
+<label>Input uncertainty
+<input id="vv-i" type="number" value="0.010" step="0.001">
+</label>
+
+<button onclick="
+var s=Number(document.getElementById('vv-s').value);
+var d=Number(document.getElementById('vv-d').value);
+var n=Number(document.getElementById('vv-n').value);
+var e=Number(document.getElementById('vv-e').value);
+var i=Number(document.getElementById('vv-i').value);
+var out=document.getElementById('vv-result');
+if(!Number.isFinite(s+d+n+e+i)||n&lt;0||e&lt;0||i&lt;0){
+out.textContent='Enter finite values and non-negative uncertainties.';
+return;
+}
+var error=s-d;
+var uncertainty=Math.sqrt(n*n+e*e+i*i);
+out.textContent='Comparison error = '+error.toFixed(5)+' | Combined uncertainty = '+uncertainty.toFixed(5)+' | '+(Math.abs(error)&lt;=uncertainty?'Discrepancy within estimated uncertainty':'Discrepancy exceeds estimated uncertainty');
+">Evaluate validation comparison</button>
+
+<p id="vv-result">Enter compatible uncertainty estimates and calculate.</p>
+
+</div>
+
+<h2>12.15 Statistical convergence</h2>
+
+<p>For an unsteady CFD simulation, a finite sampling duration introduces uncertainty in calculated mean quantities.</p>
+
+<p>The sample mean is:</p>
+
+\[
+\overline x=\frac1N\sum_{i=1}^Nx_i
+\]
+
+<p>For independent samples, the standard error is:</p>
+
+\[
+SE=\frac{s}{\sqrt N}
+\]
+
+<p>However, successive CFD time samples are usually correlated.</p>
+
+<p>An approximate effective sample count for a stationary correlated process is:</p>
+
+\[
+N_{\mathrm{eff}}
+\approx
+\frac{N}
+{1+2\sum_{k=1}^{K}\rho_k}
+\]
+
+<p>Here rho represents the lagged autocorrelation and K is a suitably selected truncation lag.</p>
+
+\[
+SE\approx\frac{s}{\sqrt{N_{\mathrm{eff}}}}
+\]
+
+<p>Block averaging and autocorrelation analysis can help assess whether the sampling duration is sufficient.</p>
+
+<h2>12.16 Python: Validation error metrics</h2>
+
+<pre><code class="language-python">import numpy as np
+
+experimental = np.array([
+    1.10,1.12,1.14,1.13,1.15
+])
+
+simulation = np.array([
+    1.13,1.15,1.16,1.14,1.17
+])
+
+error = simulation-experimental
+
+bias = np.mean(error)
+
+mae = np.mean(np.abs(error))
+
+rmse = np.sqrt(np.mean(error**2))
+
+maximum_error = np.max(np.abs(error))
+
+relative_l2 = (
+    np.linalg.norm(error)
+    / np.linalg.norm(experimental)
+)
+
+print("Bias:",bias)
+print("MAE:",mae)
+print("RMSE:",rmse)
+print("Maximum error:",maximum_error)
+print("Relative L2 error:",relative_l2)
+
+u_num = 0.0125
+u_exp = 0.025
+u_input = 0.010
+
+u_validation = np.sqrt(
+    u_num**2+u_exp**2+u_input**2
+)
+
+print("Combined uncertainty:",u_validation)
+</code></pre>
+
+<h2>12.17 CFD benchmark hierarchy</h2>
+
+<table>
+<tr><th>Level</th><th>Benchmark</th><th>Purpose</th></tr>
+<tr><td>1</td><td>Manufactured diffusion solution</td><td>Numerical order verification</td></tr>
+<tr><td>2</td><td>Plane Poiseuille flow</td><td>Momentum and wall treatment</td></tr>
+<tr><td>3</td><td>Lid-driven cavity</td><td>Pressure-velocity coupling</td></tr>
+<tr><td>4</td><td>Flow around a circular cylinder</td><td>Separation and vortex shedding</td></tr>
+<tr><td>5</td><td>Bridge deck or offshore structure</td><td>Application-specific validation</td></tr>
+</table>
+
+<p>Use published benchmark conditions rather than comparing results from unrelated Reynolds numbers or geometries.</p>
+
+<h2>12.18 Recommended engineering report structure</h2>
+
+<ol>
+<li>Engineering objective and quantities of interest.</li>
+<li>Physical assumptions and governing equations.</li>
+<li>Geometry and computational domain.</li>
+<li>Mesh generation and quality assessment.</li>
+<li>Boundary and initial conditions.</li>
+<li>Turbulence model and wall treatment.</li>
+<li>Numerical schemes and solver controls.</li>
+<li>Iterative convergence and conservation.</li>
+<li>Grid and time-step convergence.</li>
+<li>Experimental or analytical comparison.</li>
+<li>Uncertainty assessment.</li>
+<li>Engineering interpretation and limitations.</li>
+</ol>
+
+<h2>12.19 Further reading</h2>
+
+<ul>
+<li>ASME V&amp;V 20: Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer.</li>
+<li>Celik et al. (2008): Procedure for Estimation and Reporting of Uncertainty Due to Discretization in CFD Applications.</li>
+<li>Roache: Verification and Validation in Computational Science and Engineering.</li>
+<li>Versteeg and Malalasekera: An Introduction to Computational Fluid Dynamics.</li>
+<li>Ferziger, Peric and Street: Computational Methods for Fluid Dynamics.</li>
+</ul>
+
+<h2>12.20 Practice questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Explain the difference between code verification and solution verification.</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Code verification evaluates the correctness of the implemented numerical algorithms. Solution verification estimates numerical error in a particular computed solution.</p>
+</details>
+
+<h3>Question 2</h3>
+
+<p>A CFD result is 50 N and an experimental measurement is 48 N. Calculate the relative comparison error.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+E_{\mathrm{rel}}
+=
+\frac{50-48}{48}\times100
+\]
+
+\[
+\boxed{E_{\mathrm{rel}}=4.17\%}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Independent numerical and experimental uncertainty estimates are 3 N and 4 N. Calculate their combined uncertainty.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+U=\sqrt{3^2+4^2}
+\]
+
+\[
+\boxed{U=5\ \mathrm N}
+\]
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Why should an unsteady CFD simulation be run beyond its initial startup transient?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Initial conditions may introduce artificial transient behaviour. Statistical quantities should generally be calculated over a representative stationary interval after startup effects have sufficiently decayed.</p>
+</details>
+
+<h3>Question 5</h3>
+
+<p>Can a CFD model be verified but not validated?</p>
+
+<details>
+<summary>Reveal solution</summary>
+<p>Yes. The numerical implementation may correctly solve the mathematical equations while those equations or their modelling assumptions remain inadequate for the physical application.</p>
+</details>
+
+<div class="chapter-summary">
+
+\[
+E=S-D
+\]
+
+\[
+RMSE=
+\sqrt{\frac1N\sum_i e_i^2}
+\]
+
+\[
+U_{\mathrm{val}}
+=
+\sqrt{
+U_{\mathrm{num}}^2+
+U_{\mathrm{exp}}^2+
+U_{\mathrm{input}}^2
+}
+\]
+
+<p>Numerical convergence, physical validation and transparent uncertainty reporting are complementary requirements for credible engineering CFD.</p>
+
+</div>
+
+`);
