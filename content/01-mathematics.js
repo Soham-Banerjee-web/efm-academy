@@ -11576,3 +11576,1311 @@ Vorticity fields help engineers investigate:
 
 `);
 
+
+registerLesson("Mathematical Foundations", "Ordinary differential equations", String.raw`
+
+<h2>Chapter 9 — Ordinary Differential Equations</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the physical meaning of differential equations.</li>
+<li>Solve separable and first-order linear equations.</li>
+<li>Solve second-order oscillatory equations.</li>
+<li>Understand initial and boundary conditions.</li>
+<li>Apply ODEs to engineering fluid mechanics.</li>
+</ul>
+</div>
+
+<h2>9.1 What is a differential equation?</h2>
+
+<p>A differential equation describes a relationship between an unknown function and its derivatives. Instead of specifying the value of a quantity directly, it specifies how that quantity changes.</p>
+
+<p>For example, Newton's second law states:</p>
+
+\[
+F=m\frac{dv}{dt}
+\]
+
+<p>If the force is known, solving this equation determines the velocity as a function of time.</p>
+
+<h2>9.2 Classification</h2>
+
+<table>
+<thead>
+<tr><th>Type</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>First order</td><td>\(dy/dx=3x\)</td></tr>
+<tr><td>Second order</td><td>\(d^2y/dx^2=-4y\)</td></tr>
+<tr><td>Linear</td><td>\(dy/dx+2y=x\)</td></tr>
+<tr><td>Nonlinear</td><td>\(dy/dx=y^2\)</td></tr>
+</tbody>
+</table>
+
+<p>The order is determined by the highest derivative appearing in the equation.</p>
+
+<h2>9.3 Separation of variables</h2>
+
+<p>Consider exponential decay:</p>
+
+\[
+\frac{dy}{dt}=-ky
+\]
+
+<div class="derivation">
+<h3>Step-by-step solution</h3>
+
+<p>Step 1: Separate the variables.</p>
+
+\[
+\frac{dy}{y}=-k\,dt
+\]
+
+<p>Step 2: Integrate both sides.</p>
+
+\[
+\int\frac{1}{y}\,dy=-k\int dt
+\]
+
+\[
+\ln|y|=-kt+C
+\]
+
+<p>Step 3: Remove the logarithm.</p>
+
+\[
+y=Ae^{-kt}
+\]
+
+<p>Step 4: Apply the initial condition.</p>
+
+\[
+y(0)=y_0
+\]
+
+\[
+A=y_0
+\]
+
+<p>Final solution:</p>
+
+\[
+\boxed{y(t)=y_0e^{-kt}}
+\]
+
+</div>
+
+<h2>9.4 First-order linear equations</h2>
+
+<p>The general form is:</p>
+
+\[
+\frac{dy}{dx}+P(x)y=Q(x)
+\]
+
+<p>The integrating factor is:</p>
+
+\[
+\mu(x)=e^{\int P(x)\,dx}
+\]
+
+<p>Multiplying the original equation by this factor gives:</p>
+
+\[
+\frac{d}{dx}(\mu y)=\mu Q
+\]
+
+<p>Integrating:</p>
+
+\[
+\boxed{
+y=\frac{1}{\mu}
+\left(\int\mu Q\,dx+C\right)
+}
+\]
+
+<div class="worked-example">
+
+<h3>Worked example: particle settling with linear drag</h3>
+
+<p>Consider a small spherical particle settling vertically in a stationary fluid under Stokes drag. Neglect added mass and history forces.</p>
+
+<p>Taking downward velocity as positive:</p>
+
+\[
+m\frac{dv}{dt}
+=(\rho_p-\rho_f)Vg-3\pi\mu dv
+\]
+
+<p>Define the terminal velocity and response time:</p>
+
+\[
+v_t=\frac{(\rho_p-\rho_f)gd^2}{18\mu}
+\]
+
+\[
+\tau=\frac{\rho_p d^2}{18\mu}
+\]
+
+<p>The governing equation becomes:</p>
+
+\[
+\frac{dv}{dt}+\frac{v}{\tau}
+=\frac{v_t}{\tau}
+\]
+
+<p>For a particle initially at rest:</p>
+
+\[
+\boxed{
+v(t)=v_t(1-e^{-t/\tau})
+}
+\]
+
+<p>At one response time:</p>
+
+\[
+v(\tau)=0.632v_t
+\]
+
+<p>At three response times:</p>
+
+\[
+v(3\tau)=0.950v_t
+\]
+
+<p>The particle approaches terminal velocity asymptotically.</p>
+
+</div>
+
+<div class="warning">
+<p>Stokes drag is appropriate only when the particle Reynolds number is sufficiently small. It is not a general settling-velocity model for large sediment particles.</p>
+</div>
+
+<h2>9.5 Second-order differential equations</h2>
+
+<p>Consider an undamped mass-spring system:</p>
+
+\[
+m\frac{d^2x}{dt^2}+kx=0
+\]
+
+<p>Divide by mass:</p>
+
+\[
+\frac{d^2x}{dt^2}+\omega_n^2x=0
+\]
+
+<p>where:</p>
+
+\[
+\omega_n=\sqrt{\frac{k}{m}}
+\]
+
+<p>Assume an exponential trial solution:</p>
+
+\[
+x=e^{rt}
+\]
+
+<p>Substituting gives the characteristic equation:</p>
+
+\[
+r^2+\omega_n^2=0
+\]
+
+\[
+r=\pm i\omega_n
+\]
+
+<p>The real-valued general solution is:</p>
+
+\[
+\boxed{
+x(t)=A\cos(\omega_nt)+B\sin(\omega_nt)
+}
+\]
+
+<h2>9.6 Damped and forced oscillations</h2>
+
+<p>A simplified model of structural vibration under hydrodynamic loading is:</p>
+
+\[
+m\ddot{x}+c\dot{x}+kx=F(t)
+\]
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr>
+<tr><td>\(m\)</td><td>Effective mass</td><td>kg</td></tr>
+<tr><td>\(c\)</td><td>Damping coefficient</td><td>N s/m</td></tr>
+<tr><td>\(k\)</td><td>Stiffness</td><td>N/m</td></tr>
+<tr><td>\(F\)</td><td>External force</td><td>N</td></tr>
+</table>
+
+<p>The damping ratio is:</p>
+
+\[
+\zeta=\frac{c}{2\sqrt{km}}
+\]
+
+<ul>
+<li>Underdamped: \(\zeta&lt;1\).</li>
+<li>Critically damped: \(\zeta=1\).</li>
+<li>Overdamped: \(\zeta&gt;1\).</li>
+</ul>
+
+<p>For harmonic forcing:</p>
+
+\[
+F(t)=F_0\cos(\omega t)
+\]
+
+<p>The steady-state displacement amplitude is:</p>
+
+\[
+X=
+\frac{F_0}
+{\sqrt{(k-m\omega^2)^2+(c\omega)^2}}
+\]
+
+<p>This relationship is important when assessing structural response to periodic wave loading.</p>
+
+<h2>9.7 Practice questions</h2>
+
+<details>
+<summary>Question 1 — Solve dy/dt = -3y with y(0) = 10.</summary>
+\[
+y=10e^{-3t}
+\]
+</details>
+
+<details>
+<summary>Question 2 — Find the natural frequency for m = 1000 kg and k = 4000 N/m.</summary>
+\[
+\omega_n=\sqrt{4000/1000}=2\ \mathrm{rad/s}
+\]
+\[
+T_n=\frac{2\pi}{2}=3.142\ \mathrm{s}
+\]
+</details>
+
+<details>
+<summary>Question 3 — What fraction of terminal velocity is reached after two response times?</summary>
+\[
+\frac{v}{v_t}=1-e^{-2}=0.8647
+\]
+<p>Approximately 86.5%.</p>
+</details>
+
+<div class="chapter-summary">
+<h3>Chapter summary</h3>
+<p>ODEs describe systems with one independent variable. They are essential for particle motion, transient flow, structural oscillation and simplified engineering models.</p>
+</div>
+
+`);
+
+registerLesson("Mathematical Foundations", "Partial differential equations", String.raw`
+
+<h2>Chapter 10 — Partial Differential Equations</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand the difference between ODEs and PDEs.</li>
+<li>Classify fundamental PDEs.</li>
+<li>Understand diffusion, advection and wave propagation.</li>
+<li>Apply separation of variables.</li>
+<li>Understand the mathematical structure of CFD.</li>
+</ul>
+</div>
+
+<h2>10.1 Introduction</h2>
+
+<p>A partial differential equation contains derivatives of a function with respect to multiple independent variables.</p>
+
+<p>For example, pollutant concentration may depend on three spatial coordinates and time:</p>
+
+\[
+C=C(x,y,z,t)
+\]
+
+<p>A PDE describes how this concentration changes throughout the fluid domain.</p>
+
+<h2>10.2 Classification of PDEs</h2>
+
+<table>
+<tr><th>Classification</th><th>Example</th><th>Physical behaviour</th></tr>
+<tr><td>Elliptic</td><td>\(\nabla^2\phi=0\)</td><td>Spatial equilibrium</td></tr>
+<tr><td>Parabolic</td><td>\(C_t=DC_{xx}\)</td><td>Diffusion</td></tr>
+<tr><td>Hyperbolic</td><td>\(\eta_{tt}=c^2\eta_{xx}\)</td><td>Wave propagation</td></tr>
+</table>
+
+<h2>10.3 Laplace's equation</h2>
+
+\[
+\boxed{\nabla^2\phi=0}
+\]
+
+<p>In two dimensions:</p>
+
+\[
+\frac{\partial^2\phi}{\partial x^2}
++
+\frac{\partial^2\phi}{\partial z^2}=0
+\]
+
+<p>For incompressible, irrotational flow:</p>
+
+\[
+\mathbf{u}=\nabla\phi
+\]
+
+<p>Conservation of mass requires:</p>
+
+\[
+\nabla\cdot\mathbf{u}=0
+\]
+
+<p>Substituting the velocity potential:</p>
+
+\[
+\nabla\cdot\nabla\phi=0
+\]
+
+\[
+\nabla^2\phi=0
+\]
+
+<p>This is the governing equation used in linear water-wave theory.</p>
+
+<h2>10.4 Separation of variables</h2>
+
+<p>Assume that the velocity potential can be expressed as:</p>
+
+\[
+\phi(x,z)=X(x)Z(z)
+\]
+
+<p>Substitute into Laplace's equation:</p>
+
+\[
+X''Z+XZ''=0
+\]
+
+<p>Divide by \(XZ\), where nonzero:</p>
+
+\[
+\frac{X''}{X}+\frac{Z''}{Z}=0
+\]
+
+<p>Because the first term depends only on x and the second only on z, introduce a separation constant:</p>
+
+\[
+\frac{X''}{X}=-k^2
+\]
+
+\[
+\frac{Z''}{Z}=k^2
+\]
+
+<p>The resulting ODEs are:</p>
+
+\[
+X''+k^2X=0
+\]
+
+\[
+Z''-k^2Z=0
+\]
+
+<p>The solutions are:</p>
+
+\[
+X=A\cos(kx)+B\sin(kx)
+\]
+
+\[
+Z=C\cosh(kz)+D\sinh(kz)
+\]
+
+<p>This explains why trigonometric functions appear horizontally and hyperbolic functions appear vertically in linear wave theory.</p>
+
+<h2>10.5 The diffusion equation</h2>
+
+<p>Diffusion transports a substance from regions of high concentration towards regions of low concentration.</p>
+
+<p>Fick's law in one dimension is:</p>
+
+\[
+J=-D\frac{\partial C}{\partial x}
+\]
+
+<p>Conservation of the substance requires:</p>
+
+\[
+\frac{\partial C}{\partial t}
+=-\frac{\partial J}{\partial x}
+\]
+
+<p>Substituting Fick's law, assuming constant diffusivity:</p>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
+=D\frac{\partial^2C}{\partial x^2}
+}
+\]
+
+<p>The diffusivity D has units of square metres per second.</p>
+
+<h2>10.6 The advection equation</h2>
+
+<p>Advection describes transport by the bulk motion of a fluid.</p>
+
+<p>For a constant one-dimensional velocity U:</p>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
++U\frac{\partial C}{\partial x}=0
+}
+\]
+
+<p>The solution for an initial distribution \(C_0(x)\) is:</p>
+
+\[
+C(x,t)=C_0(x-Ut)
+\]
+
+<p>The concentration profile translates without changing its shape.</p>
+
+<h2>10.7 Advection-diffusion equation</h2>
+
+<p>Combining advection and diffusion for constant coefficients:</p>
+
+\[
+\boxed{
+\frac{\partial C}{\partial t}
++U\frac{\partial C}{\partial x}
+=D\frac{\partial^2C}{\partial x^2}
+}
+\]
+
+<p>For incompressible flow with constant isotropic diffusivity:</p>
+
+\[
+\frac{\partial C}{\partial t}
++\mathbf{u}\cdot\nabla C
+=D\nabla^2C
+\]
+
+<div class="worked-example">
+
+<h3>Worked example: pollutant dispersion</h3>
+
+<p>Assume an instantaneous point release in an infinite one-dimensional domain with constant velocity and diffusivity.</p>
+
+\[
+C(x,t)=
+\frac{M'}{\sqrt{4\pi Dt}}
+\exp\left[-\frac{(x-Ut)^2}{4Dt}\right]
+\]
+
+<p>Here \(M'\) is the released mass per unit cross-sectional area when C is volumetric mass concentration.</p>
+
+<p>For U = 0.5 m/s, D = 0.2 square metres per second and t = 100 s:</p>
+
+<p>The centre of the pollutant cloud is:</p>
+
+\[
+x_c=Ut=50\ \mathrm{m}
+\]
+
+<p>The standard deviation is:</p>
+
+\[
+\sigma=\sqrt{2Dt}
+=\sqrt{40}=6.325\ \mathrm{m}
+\]
+
+<p>Advection determines the centre of the cloud, while diffusion determines its spreading.</p>
+
+</div>
+
+<h2>10.8 The wave equation</h2>
+
+\[
+\boxed{
+\frac{\partial^2\eta}{\partial t^2}
+=c^2\frac{\partial^2\eta}{\partial x^2}
+}
+\]
+
+<p>A possible travelling-wave solution is:</p>
+
+\[
+\eta=a\cos(kx-\omega t)
+\]
+
+<p>Differentiating twice with respect to time:</p>
+
+\[
+\eta_{tt}=-\omega^2\eta
+\]
+
+<p>Differentiating twice with respect to space:</p>
+
+\[
+\eta_{xx}=-k^2\eta
+\]
+
+<p>Substitution gives:</p>
+
+\[
+\omega^2=c^2k^2
+\]
+
+\[
+\boxed{c=\frac{\omega}{k}}
+\]
+
+<p>This constant-speed wave equation is appropriate for ideal non-dispersive waves, including the linear shallow-water limit. General finite-depth gravity waves are dispersive.</p>
+
+<h2>10.9 Initial and boundary conditions</h2>
+
+<table>
+<tr><th>Condition</th><th>Example</th></tr>
+<tr><td>Initial</td><td>\(C(x,0)=C_0(x)\)</td></tr>
+<tr><td>Dirichlet</td><td>\(C(0,t)=10\)</td></tr>
+<tr><td>Neumann</td><td>\(\partial C/\partial x=0\)</td></tr>
+<tr><td>Robin</td><td>\(aC+b\partial C/\partial n=g\)</td></tr>
+</table>
+
+<p>Governing equations alone are generally insufficient to determine a unique physical solution. Appropriate initial and boundary conditions must also be specified.</p>
+
+<h2>10.10 Connection to Navier-Stokes equations</h2>
+
+<p>For an incompressible Newtonian fluid with constant properties:</p>
+
+\[
+\frac{\partial\mathbf{u}}{\partial t}
++(\mathbf{u}\cdot\nabla)\mathbf{u}
+=-\frac{1}{\rho}\nabla p
++\nu\nabla^2\mathbf{u}
++\mathbf{g}
+\]
+
+\[
+\nabla\cdot\mathbf{u}=0
+\]
+
+<p>These coupled nonlinear PDEs form the basis of many CFD simulations.</p>
+
+<h2>10.11 Practice questions</h2>
+
+<details>
+<summary>Question 1 — Calculate the diffusion standard deviation after 50 seconds when D = 0.1 square metres per second.</summary>
+\[
+\sigma=\sqrt{2(0.1)(50)}=3.162\ \mathrm{m}
+\]
+</details>
+
+<details>
+<summary>Question 2 — How far does a pollutant cloud travel in 60 seconds at 0.8 m/s?</summary>
+\[
+x=Ut=48\ \mathrm{m}
+\]
+</details>
+
+<details>
+<summary>Question 3 — Classify Laplace's equation.</summary>
+<p>Elliptic.</p>
+</details>
+
+<div class="chapter-summary">
+<h3>Chapter summary</h3>
+<p>PDEs describe spatially and temporally varying fields. Laplace, diffusion, advection and wave equations are fundamental building blocks for engineering fluid mechanics.</p>
+</div>
+
+`);
+
+registerLesson("Mathematical Foundations", "Fourier analysis", String.raw`
+
+<h2>Chapter 11 — Fourier Analysis</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand complex numbers and Euler's formula.</li>
+<li>Represent periodic signals using harmonics.</li>
+<li>Calculate Fourier coefficients.</li>
+<li>Understand frequency spectra and FFTs.</li>
+<li>Connect Fourier analysis to random ocean waves.</li>
+</ul>
+</div>
+
+<h2>11.1 Complex numbers</h2>
+
+<p>A complex number has real and imaginary components:</p>
+
+\[
+z=a+ib
+\]
+
+\[
+i^2=-1
+\]
+
+<p>Its magnitude is:</p>
+
+\[
+|z|=\sqrt{a^2+b^2}
+\]
+
+<p>Its phase angle is:</p>
+
+\[
+\theta=\operatorname{atan2}(b,a)
+\]
+
+<h2>11.2 Euler's formula</h2>
+
+\[
+\boxed{
+e^{i\theta}=\cos\theta+i\sin\theta
+}
+\]
+
+<p>Consequently:</p>
+
+\[
+\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}{2}
+\]
+
+\[
+\sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}
+\]
+
+<p>Complex notation simplifies differentiation and manipulation of oscillatory functions.</p>
+
+<h2>11.3 Harmonic waves</h2>
+
+\[
+\eta(x,t)=a\cos(kx-\omega t+\epsilon)
+\]
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr>
+<tr><td>\(a\)</td><td>Amplitude</td><td>m</td></tr>
+<tr><td>\(k\)</td><td>Wavenumber</td><td>rad/m</td></tr>
+<tr><td>\(\omega\)</td><td>Angular frequency</td><td>rad/s</td></tr>
+<tr><td>\(\epsilon\)</td><td>Phase</td><td>rad</td></tr>
+</table>
+
+<p>Using complex notation:</p>
+
+\[
+\eta=\operatorname{Re}
+\left\{ae^{i(kx-\omega t+\epsilon)}\right\}
+\]
+
+<p>The physical surface elevation is the real part of the complex expression.</p>
+
+<h2>11.4 Fourier series</h2>
+
+<p>A sufficiently regular periodic function can be represented as a sum of sinusoidal harmonics.</p>
+
+\[
+f(t)=\frac{a_0}{2}
++\sum_{n=1}^{\infty}
+\left[
+a_n\cos(n\omega_0t)
++b_n\sin(n\omega_0t)
+\right]
+\]
+
+<p>The fundamental angular frequency is:</p>
+
+\[
+\omega_0=\frac{2\pi}{T}
+\]
+
+<p>The Fourier coefficients are:</p>
+
+\[
+a_n=\frac{2}{T}
+\int_0^T f(t)\cos(n\omega_0t)\,dt
+\]
+
+\[
+b_n=\frac{2}{T}
+\int_0^T f(t)\sin(n\omega_0t)\,dt
+\]
+
+\[
+a_0=\frac{2}{T}\int_0^T f(t)\,dt
+\]
+
+<h2>11.5 Orthogonality</h2>
+
+<p>Different harmonics are orthogonal over a complete fundamental period.</p>
+
+\[
+\int_0^T
+\cos(m\omega_0t)\cos(n\omega_0t)\,dt=0
+\]
+
+<p>when m and n are distinct positive integers.</p>
+
+<p>For identical positive harmonics:</p>
+
+\[
+\int_0^T\cos^2(n\omega_0t)\,dt
+=\frac{T}{2}
+\]
+
+<p>This property allows individual Fourier coefficients to be extracted from a combined signal.</p>
+
+<div class="worked-example">
+
+<h3>Worked example: decomposing a wave signal</h3>
+
+\[
+\eta(t)=2\cos(0.5t)+0.5\sin(1.5t)
+\]
+
+<p>The fundamental angular frequency is 0.5 rad/s.</p>
+
+<p>The second component is the third harmonic:</p>
+
+\[
+1.5=3(0.5)
+\]
+
+<p>The nonzero coefficients are:</p>
+
+\[
+a_1=2,\qquad b_3=0.5
+\]
+
+<p>The mean surface elevation is zero.</p>
+
+<p>The mean-square surface elevation is:</p>
+
+\[
+\overline{\eta^2}
+=\frac{2^2}{2}+\frac{0.5^2}{2}
+=2.125\ \mathrm{m^2}
+\]
+
+<p>The RMS elevation is:</p>
+
+\[
+\eta_{\mathrm{RMS}}=\sqrt{2.125}
+=1.458\ \mathrm{m}
+\]
+
+</div>
+
+<h2>11.6 Fourier transform</h2>
+
+<p>The Fourier transform represents a signal in the frequency domain.</p>
+
+\[
+\hat{f}(\omega)=
+\int_{-\infty}^{\infty}
+f(t)e^{-i\omega t}\,dt
+\]
+
+<p>The inverse transform reconstructs the original signal:</p>
+
+\[
+f(t)=\frac{1}{2\pi}
+\int_{-\infty}^{\infty}
+\hat{f}(\omega)e^{i\omega t}\,d\omega
+\]
+
+<h2>11.7 Discrete Fourier transform</h2>
+
+<p>Computers process sampled data using the discrete Fourier transform:</p>
+
+\[
+X_k=\sum_{n=0}^{N-1}
+x_n e^{-i2\pi kn/N}
+\]
+
+<p>The Fast Fourier Transform (FFT) efficiently computes this transform.</p>
+
+<p>Typical computational complexity:</p>
+
+<ul>
+<li>Direct DFT: \(O(N^2)\).</li>
+<li>FFT: \(O(N\log N)\).</li>
+</ul>
+
+<h2>11.8 Sampling and frequency resolution</h2>
+
+\[
+f_s=\frac{1}{\Delta t}
+\]
+
+\[
+f_{\mathrm{Nyquist}}=\frac{f_s}{2}
+\]
+
+\[
+\Delta f=\frac{f_s}{N}
+\]
+
+<p>For a sampling frequency of 10 Hz and 1000 samples:</p>
+
+\[
+f_{\mathrm{Nyquist}}=5\ \mathrm{Hz}
+\]
+
+\[
+\Delta f=0.01\ \mathrm{Hz}
+\]
+
+<p>Sampling too slowly can cause aliasing. A finite recording duration also limits frequency resolution.</p>
+
+<h2>11.9 Random ocean waves</h2>
+
+<p>An irregular linear sea surface can be approximated as a superposition of many harmonic components:</p>
+
+\[
+\eta(t)=\sum_{j=1}^{N}
+a_j\cos(\omega_jt+\epsilon_j)
+\]
+
+<p>For a one-sided angular-frequency spectrum:</p>
+
+\[
+a_j=\sqrt{2S(\omega_j)\Delta\omega}
+\]
+
+<p>The spectral moments are:</p>
+
+\[
+m_n=\int_0^\infty
+\omega^nS(\omega)\,d\omega
+\]
+
+<p>The spectral significant wave height is:</p>
+
+\[
+\boxed{H_{m0}=4\sqrt{m_0}}
+\]
+
+<p>Under common linear random-sea assumptions, this approximates the significant wave height defined from individual waves.</p>
+
+<h2>11.10 Python implementation</h2>
+
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+fs = 10.0
+N = 1000
+
+t = np.arange(N) / fs
+
+eta = (
+    2.0 * np.cos(2*np.pi*0.2*t)
+    + 0.5 * np.sin(2*np.pi*0.8*t)
+)
+
+frequency = np.fft.rfftfreq(N, d=1/fs)
+amplitude = np.abs(np.fft.rfft(eta)) / N
+
+# Convert to one-sided amplitude spectrum
+amplitude[1:-1] *= 2
+
+plt.plot(frequency, amplitude)
+plt.xlabel("Frequency (Hz)")
+plt.ylabel("Amplitude (m)")
+plt.title("Wave amplitude spectrum")
+plt.grid()
+plt.show()
+</code></pre>
+
+<p>The spectrum should identify peaks at 0.2 Hz and 0.8 Hz, with amplitudes of 2 m and 0.5 m respectively.</p>
+
+<h2>11.11 Practice questions</h2>
+
+<details>
+<summary>Question 1 — Convert a frequency of 0.25 Hz to angular frequency.</summary>
+\[
+\omega=2\pi f=1.571\ \mathrm{rad/s}
+\]
+</details>
+
+<details>
+<summary>Question 2 — Calculate significant wave height when m0 = 0.81 square metres.</summary>
+\[
+H_{m0}=4\sqrt{0.81}=3.6\ \mathrm{m}
+\]
+</details>
+
+<details>
+<summary>Question 3 — Find the Nyquist frequency for a sampling interval of 0.2 seconds.</summary>
+\[
+f_s=5\ \mathrm{Hz}
+\]
+\[
+f_{\mathrm{Nyquist}}=2.5\ \mathrm{Hz}
+\]
+</details>
+
+<div class="chapter-summary">
+<h3>Chapter summary</h3>
+<p>Fourier analysis connects time-domain signals to their frequency components. It is essential for wave spectra, turbulence analysis, vortex shedding and CFD post-processing.</p>
+</div>
+
+`);
+
+registerLesson("Mathematical Foundations", "Numerical root finding", String.raw`
+
+<h2>Chapter 12 — Numerical Root Finding</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand nonlinear equations and numerical roots.</li>
+<li>Apply bisection, Newton-Raphson and secant methods.</li>
+<li>Understand convergence and numerical tolerance.</li>
+<li>Solve the finite-depth wave dispersion relation.</li>
+<li>Implement a robust numerical solver in Python.</li>
+</ul>
+</div>
+
+<h2>12.1 Why numerical methods are necessary</h2>
+
+<p>Many engineering equations cannot be rearranged into a simple explicit solution.</p>
+
+<p>For example, the linear gravity-wave dispersion relation is:</p>
+
+\[
+\omega^2=gk\tanh(kh)
+\]
+
+<p>The unknown wavenumber k appears both outside and inside a hyperbolic function.</p>
+
+<p>Define a residual function:</p>
+
+\[
+f(k)=gk\tanh(kh)-\omega^2
+\]
+
+<p>The objective is to find k such that:</p>
+
+\[
+f(k)=0
+\]
+
+<h2>12.2 Bisection method</h2>
+
+<p>Suppose a continuous function has opposite signs at two endpoints:</p>
+
+\[
+f(a)f(b)&lt;0
+\]
+
+<p>At least one root lies between a and b.</p>
+
+<p>Calculate the midpoint:</p>
+
+\[
+c=\frac{a+b}{2}
+\]
+
+<p>Retain the half interval containing the sign change and repeat.</p>
+
+<p>After n bisections, the interval width is:</p>
+
+\[
+L_n=\frac{b-a}{2^n}
+\]
+
+<p>Bisection is reliable when a valid continuous sign-changing bracket exists, but convergence is relatively slow.</p>
+
+<h2>12.3 Newton-Raphson method</h2>
+
+<p>Expand the function using a first-order Taylor approximation:</p>
+
+\[
+f(x+\Delta x)
+\approx f(x)+f'(x)\Delta x
+\]
+
+<p>At the estimated root:</p>
+
+\[
+0=f(x)+f'(x)\Delta x
+\]
+
+<p>Rearrange:</p>
+
+\[
+\Delta x=-\frac{f(x)}{f'(x)}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}
+}
+\]
+
+<div class="worked-example">
+
+<h3>Worked example: calculating the square root of two</h3>
+
+\[
+f(x)=x^2-2
+\]
+
+\[
+f'(x)=2x
+\]
+
+<p>Choose an initial estimate of 1.</p>
+
+\[
+x_1=1-\frac{1-2}{2}=1.5
+\]
+
+\[
+x_2=1.5-\frac{2.25-2}{3}
+=1.416667
+\]
+
+<table>
+<tr><th>Iteration</th><th>Estimate</th></tr>
+<tr><td>0</td><td>1.000000</td></tr>
+<tr><td>1</td><td>1.500000</td></tr>
+<tr><td>2</td><td>1.416667</td></tr>
+<tr><td>3</td><td>1.414216</td></tr>
+<tr><td>4</td><td>1.414214</td></tr>
+</table>
+
+</div>
+
+<h2>12.4 Secant method</h2>
+
+<p>The secant method approximates the derivative using two previous estimates:</p>
+
+\[
+f'(x_n)\approx
+\frac{f(x_n)-f(x_{n-1})}
+{x_n-x_{n-1}}
+\]
+
+<p>Substituting into Newton's method:</p>
+
+\[
+\boxed{
+x_{n+1}=x_n-
+f(x_n)
+\frac{x_n-x_{n-1}}
+{f(x_n)-f(x_{n-1})}
+}
+\]
+
+<p>This avoids the need for an analytical derivative, but does not guarantee convergence.</p>
+
+<h2>12.5 Solving the wave dispersion relation</h2>
+
+<p>The dispersion relation is:</p>
+
+\[
+\omega^2=gk\tanh(kh)
+\]
+
+<p>Define:</p>
+
+\[
+f(k)=gk\tanh(kh)-\omega^2
+\]
+
+<p>Differentiate using the product rule:</p>
+
+\[
+f'(k)=g\tanh(kh)
++gkh\operatorname{sech}^2(kh)
+\]
+
+<p>Newton's iteration becomes:</p>
+
+\[
+\boxed{
+k_{n+1}=k_n-
+\frac{gk_n\tanh(k_nh)-\omega^2}
+{g\tanh(k_nh)+gk_nh\operatorname{sech}^2(k_nh)}
+}
+\]
+
+<h2>12.6 Initial estimates</h2>
+
+<p>In deep water:</p>
+
+\[
+\tanh(kh)\approx1
+\]
+
+\[
+k_{\mathrm{deep}}\approx\frac{\omega^2}{g}
+\]
+
+<p>In shallow water:</p>
+
+\[
+\tanh(kh)\approx kh
+\]
+
+\[
+k_{\mathrm{shallow}}\approx
+\frac{\omega}{\sqrt{gh}}
+\]
+
+<p>These approximations provide useful starting estimates.</p>
+
+<h2>12.7 Robust Python implementation</h2>
+
+<pre><code>import math
+
+def wave_number(T, h, g=9.81,
+                rtol=1e-10, max_iter=200):
+
+    if not all(math.isfinite(x) and x > 0
+               for x in (T, h, g, rtol)):
+        raise ValueError(
+            "Inputs must be finite and positive"
+        )
+
+    omega = 2 * math.pi / T
+
+    def residual(k):
+        return g * k * math.tanh(k*h) - omega**2
+
+    lower = 0.0
+
+    upper = max(
+        omega**2 / g,
+        omega / math.sqrt(g*h)
+    )
+
+    # Establish a valid root bracket
+    while residual(upper) < 0:
+        upper *= 2
+
+    # Bisection iteration
+    for _ in range(max_iter):
+
+        k = (lower + upper) / 2
+        error = residual(k)
+
+        if abs(error) <= rtol * omega**2:
+            return k
+
+        if error > 0:
+            upper = k
+        else:
+            lower = k
+
+    raise RuntimeError("Solver did not converge")
+
+
+T = 10.0
+h = 40.0
+
+k = wave_number(T, h)
+wavelength = 2 * math.pi / k
+phase_velocity = wavelength / T
+
+print("Wavenumber:", k)
+print("Wavelength:", wavelength)
+print("Phase velocity:", phase_velocity)
+</code></pre>
+
+<p>The bisection implementation is selected for reliability. For positive depth and frequency, the dispersion residual increases monotonically with positive wavenumber and has a unique positive root.</p>
+
+<h2>12.8 Convergence and numerical accuracy</h2>
+
+<p>Two common convergence measures are:</p>
+
+<p>Residual error:</p>
+
+\[
+|f(x_n)|&lt;\varepsilon_f
+\]
+
+<p>Change between iterations:</p>
+
+\[
+|x_{n+1}-x_n|&lt;\varepsilon_x
+\]
+
+<p>These tolerances measure different quantities. A small change between iterations does not necessarily imply a small residual.</p>
+
+<table>
+<tr><th>Method</th><th>Typical convergence</th><th>Derivative needed?</th></tr>
+<tr><td>Bisection</td><td>Linear</td><td>No</td></tr>
+<tr><td>Newton-Raphson</td><td>Locally quadratic for simple roots</td><td>Yes</td></tr>
+<tr><td>Secant</td><td>Locally superlinear</td><td>No</td></tr>
+</table>
+
+<h2>12.9 Engineering applications</h2>
+
+<ul>
+<li>Wave dispersion relations.</li>
+<li>Nonlinear particle settling equations.</li>
+<li>Colebrook pipe-friction equation.</li>
+<li>Critical and normal flow depths.</li>
+<li>Nonlinear structural equilibrium.</li>
+<li>Implicit CFD calculations.</li>
+</ul>
+
+<h2>12.10 Practice questions</h2>
+
+<details>
+<summary>Question 1 — Perform one Newton iteration for f(x) = x squared minus 9, starting at x = 4.</summary>
+\[
+x_1=4-\frac{16-9}{8}=3.125
+\]
+</details>
+
+<details>
+<summary>Question 2 — Calculate the deep-water wavenumber for a period of 8 seconds.</summary>
+\[
+\omega=\frac{2\pi}{8}=0.7854
+\]
+\[
+k=\frac{\omega^2}{9.81}
+=0.06288\ \mathrm{m^{-1}}
+\]
+</details>
+
+<details>
+<summary>Question 3 — Why can Newton's method fail?</summary>
+<p>A poor initial estimate, a nearly zero derivative, discontinuities or unsuitable function behaviour can prevent convergence.</p>
+</details>
+
+<details>
+<summary>Question 4 — How many bisections reduce an interval of width 1 to a width below 0.000001?</summary>
+\[
+\frac{1}{2^n}&lt;10^{-6}
+\]
+\[
+n&gt;\log_2(10^6)
+\]
+<p>At least 20 bisections.</p>
+</details>
+
+<div class="chapter-summary">
+<h3>Chapter summary</h3>
+<p>Numerical root finding enables engineers to solve implicit nonlinear equations. Reliable implementations require input validation, convergence criteria and physically meaningful solutions.</p>
+</div>
+
+`);
