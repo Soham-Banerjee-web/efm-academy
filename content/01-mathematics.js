@@ -1,4 +1,4 @@
-
+﻿
 /* =========================================================
    EFM ACADEMY
    PART 1: MATHEMATICAL FOUNDATIONS
@@ -10714,7 +10714,7 @@ with nonzero vorticity.
    Chapter 12: Numerical root finding
 ========================================================= */
 
-registerLesson("Mathematical Foundations", "Vectors and vector operations", String.raw`
+registerLesson("Mathematical Foundations", "Vectors", String.raw`
 # Chapter 5 — Vectors and Vector Operations
 
 ## Learning objectives
@@ -11337,7 +11337,7 @@ This is Laplace's equation, a fundamental governing equation in linear wave mech
 
 `);
 
-registerLesson("Mathematical Foundations", "Curl and vorticity", String.raw`
+registerLesson("Mathematical Foundations", "Curl", String.raw`
 # Chapter 8 — Curl and Vorticity
 
 ## Learning objectives
@@ -11575,3 +11575,4 @@ Vorticity fields help engineers investigate:
 4. 0.3 Hz.
 
 `);
+
