@@ -8706,3 +8706,4284 @@ H_1^2c_{g1}=H_2^2c_{g2}
 </div>
 
 `);
+
+registerLesson(
+"Wave Mechanics · CIVE70076",
+"Shoaling",
+String.raw`
+
+<h2>Chapter 9 — Wave Shoaling, Refraction and Breaking</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand wave transformation over varying bathymetry.</li>
+<li>Derive the shoaling coefficient from energy conservation.</li>
+<li>Explain why wave height does not always increase towards shore.</li>
+<li>Derive Snell's law for wave refraction.</li>
+<li>Combine shoaling and refraction coefficients.</li>
+<li>Understand depth-limited wave breaking.</li>
+<li>Implement a numerical coastal wave transformation model.</li>
+</ul>
+</div>
+
+<h2>9.1 Physical introduction</h2>
+
+<p>When an ocean wave approaches a coastline, decreasing water depth changes its propagation characteristics.</p>
+
+<p>The wave interacts increasingly with the seabed. Its wavelength, phase velocity, group velocity, amplitude and direction can change.</p>
+
+<p>The transformation processes include:</p>
+
+<table>
+<tr><th>Process</th><th>Physical meaning</th></tr>
+<tr><td>Shoaling</td><td>Amplitude change associated with changing group velocity.</td></tr>
+<tr><td>Refraction</td><td>Change in propagation direction due to spatial variation in phase velocity.</td></tr>
+<tr><td>Diffraction</td><td>Lateral redistribution of wave energy around obstacles.</td></tr>
+<tr><td>Reflection</td><td>Redirection of energy back towards the incident region.</td></tr>
+<tr><td>Breaking</td><td>Loss of wave stability and dissipation of organised wave energy.</td></tr>
+<tr><td>Bottom friction</td><td>Energy dissipation through seabed interaction.</td></tr>
+</table>
+
+<svg viewBox="0 0 760 330" width="100%">
+<path d="M20 285 L180 285 L700 100 L740 100 L740 320 L20 320 Z"
+fill="#a16207" fill-opacity=".35"/>
+<path d="M20 285 L180 285 L700 100 L740 100"
+stroke="#a16207" stroke-width="3" fill="none"/>
+<path d="M20 100
+Q60 65 100 100
+T180 100
+Q215 65 250 100
+T320 100
+Q345 60 370 100
+T420 100
+Q440 48 460 100
+T500 100
+Q515 40 530 100
+T560 100
+Q575 25 590 100
+T620 100
+L700 100"
+fill="none" stroke="#0891b2" stroke-width="3"/>
+<path d="M20 100 H700" stroke="#64748b" stroke-dasharray="5 5"/>
+<g fill="currentColor" font-size="14">
+<text x="25" y="35">Offshore waves</text>
+<text x="290" y="35">Shoaling region</text>
+<text x="580" y="18">Breaking region</text>
+<text x="40" y="310">Deep water</text>
+<text x="420" y="270">Sloping seabed</text>
+<text x="240" y="145">Propagation direction →</text>
+</g>
+</svg>
+
+<p>The diagram is conceptual and not a calculated wave profile.</p>
+
+<h2>9.2 Assumptions of classical shoaling theory</h2>
+
+<div class="definition">
+<ul>
+<li>Linear progressive gravity waves.</li>
+<li>Stationary bathymetry varying gradually over distance.</li>
+<li>No significant wave reflection.</li>
+<li>No wave breaking or bottom-friction losses.</li>
+<li>No background current.</li>
+<li>Constant water density.</li>
+<li>Initially consider constant wave crest width.</li>
+</ul>
+</div>
+
+<p>These assumptions allow us to conserve wave energy flux.</p>
+
+<h2>9.3 Conservation of wave frequency</h2>
+
+<p>For propagation over stationary bathymetry, the absolute angular frequency remains constant.</p>
+
+\[
+\omega_1=\omega_2
+\]
+
+\[
+T_1=T_2
+\]
+
+<p>However, the local dispersion relation changes with depth:</p>
+
+\[
+\omega^2=gk(x)\tanh(k(x)d(x))
+\]
+
+<p>Consequently:</p>
+
+\[
+\lambda(x)=\frac{2\pi}{k(x)}
+\]
+
+\[
+c(x)=\frac{\omega}{k(x)}
+\]
+
+<p>As depth decreases, wave number increases and wavelength decreases.</p>
+
+<h2>9.4 Derivation of the shoaling coefficient</h2>
+
+<div class="derivation">
+
+<p>The mean energy density of a regular wave is:</p>
+
+\[
+E=\frac18\rho gH^2
+\]
+
+<p>Energy flux per unit crest width is:</p>
+
+\[
+P=Ec_g
+\]
+
+<p>Under the stated assumptions:</p>
+
+\[
+P_1=P_2
+\]
+
+<p>Therefore:</p>
+
+\[
+E_1c_{g1}=E_2c_{g2}
+\]
+
+<p>Substitute the energy expressions:</p>
+
+\[
+\frac18\rho gH_1^2c_{g1}
+=
+\frac18\rho gH_2^2c_{g2}
+\]
+
+<p>Cancel the common factors:</p>
+
+\[
+H_1^2c_{g1}=H_2^2c_{g2}
+\]
+
+<p>Divide by the initial wave height squared and final group velocity:</p>
+
+\[
+\frac{H_2^2}{H_1^2}
+=
+\frac{c_{g1}}{c_{g2}}
+\]
+
+<p>Taking the positive square root:</p>
+
+\[
+\boxed{
+\frac{H_2}{H_1}
+=
+\sqrt{\frac{c_{g1}}{c_{g2}}}
+}
+\]
+
+<p>Define the shoaling coefficient:</p>
+
+\[
+\boxed{
+K_s=\sqrt{\frac{c_{g1}}{c_{g2}}}
+}
+\]
+
+\[
+\boxed{H_2=K_sH_1}
+\]
+
+</div>
+
+<h2>9.5 Shoaling relative to deep water</h2>
+
+<p>In deep water:</p>
+
+\[
+c_0=\frac{gT}{2\pi}
+\]
+
+\[
+c_{g0}=\frac{gT}{4\pi}
+\]
+
+<p>At finite depth:</p>
+
+\[
+c_g=nc
+\]
+
+\[
+n=\frac12
+\left(1+\frac{2kd}{\sinh(2kd)}\right)
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+K_s=\sqrt{\frac{c_0}{2nc}}
+}
+\]
+
+<p>Since period remains constant:</p>
+
+\[
+\frac{c_0}{c}=\frac{k}{k_0}
+\]
+
+<p>From dispersion:</p>
+
+\[
+k_0=k\tanh(kd)
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+K_s=
+\left[
+\tanh(kd)
+\left(
+1+\frac{2kd}{\sinh(2kd)}
+\right)
+\right]^{-1/2}
+}
+\]
+
+<h2>9.6 Why wave height initially decreases</h2>
+
+<p>It is tempting to assume that all waves grow continuously as they approach shore.</p>
+
+<p>However, group velocity initially increases as waves move from deep water into certain intermediate-depth conditions.</p>
+
+<p>Since:</p>
+
+\[
+H\propto c_g^{-1/2}
+\]
+
+<p>An increase in group velocity produces a decrease in wave height.</p>
+
+<p>At smaller depths, group velocity eventually decreases and the wave height increases.</p>
+
+<div class="exam-tip">
+
+<p>Phase velocity decreases towards shallower water, but group velocity does not necessarily decrease monotonically. Shoaling depends on group velocity, not phase velocity alone.</p>
+
+</div>
+
+<h2>9.7 Shallow-water shoaling law</h2>
+
+<div class="derivation">
+
+<p>In shallow water:</p>
+
+\[
+c_g\approx\sqrt{gd}
+\]
+
+<p>Substitute into energy flux conservation:</p>
+
+\[
+H^2\sqrt{gd}=\text{constant}
+\]
+
+<p>Since gravity is constant:</p>
+
+\[
+H^2d^{1/2}=\text{constant}
+\]
+
+<p>Taking the square root:</p>
+
+\[
+\boxed{Hd^{1/4}=\text{constant}}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{H\propto d^{-1/4}}
+\]
+
+<p>Between two shallow-water locations:</p>
+
+\[
+\boxed{
+H_2=H_1
+\left(\frac{d_1}{d_2}\right)^{1/4}
+}
+\]
+
+</div>
+
+<p>This is commonly called Green's law for constant-width long-wave propagation.</p>
+
+<p>It cannot be extrapolated indefinitely towards zero water depth because nonlinearity, breaking and other processes become important.</p>
+
+<h2>9.8 Worked example: Shallow-water amplification</h2>
+
+<div class="worked-example">
+
+<p>A long wave has height 0.8 m at a depth of 16 m. Assuming both locations satisfy shallow-water conditions, estimate its height at a depth of 4 m.</p>
+
+\[
+H_2=0.8
+\left(\frac{16}{4}\right)^{1/4}
+\]
+
+\[
+H_2=0.8(4^{1/4})
+\]
+
+\[
+H_2=0.8\sqrt2
+\]
+
+\[
+\boxed{H_2=1.131\ \mathrm m}
+\]
+
+<p>The wave height increases by approximately 41.4%.</p>
+
+</div>
+
+<h2>9.9 Wave refraction</h2>
+
+<p>Consider a wave approaching straight, parallel depth contours at an oblique angle.</p>
+
+<p>The portion of the wave crest entering shallower water slows down before the remaining portion.</p>
+
+<p>The wave crest rotates, causing the propagation direction to become more closely aligned with the depth-contour normal.</p>
+
+<svg viewBox="0 0 700 350" width="100%">
+<rect x="20" y="20" width="660" height="310"
+fill="#0891b2" fill-opacity=".06"/>
+<g stroke="#64748b" stroke-dasharray="6 5">
+<path d="M20 110 H680"/>
+<path d="M20 190 H680"/>
+<path d="M20 270 H680"/>
+</g>
+<g stroke="#0891b2" stroke-width="3" fill="none">
+<path d="M80 35 L180 110 L220 190 L240 270 L250 330"/>
+<path d="M250 35 L350 110 L390 190 L410 270 L420 330"/>
+<path d="M420 35 L520 110 L560 190 L580 270 L590 330"/>
+</g>
+<g stroke="#ea580c" stroke-width="2">
+<path d="M105 65 L180 35"/>
+<path d="M210 150 L290 110"/>
+<path d="M240 235 L330 215"/>
+</g>
+<g fill="currentColor" font-size="14">
+<text x="25" y="15">Deep water</text>
+<text x="25" y="345">Shallow water</text>
+<text x="510" y="105">Depth contour</text>
+<text x="480" y="300">Blue: wave rays</text>
+</g>
+</svg>
+
+<h2>9.10 Derivation of Snell's law</h2>
+
+<div class="derivation">
+
+<p>Let the x-axis be normal to the depth contours and the y-axis parallel to them.</p>
+
+<p>Define the propagation angle theta relative to the contour normal.</p>
+
+\[
+k_x=k\cos\theta
+\]
+
+\[
+k_y=k\sin\theta
+\]
+
+<p>For stationary bathymetry that varies only in x, the along-contour wave-number component remains constant.</p>
+
+\[
+k_1\sin\theta_1
+=
+k_2\sin\theta_2
+\]
+
+<p>Using:</p>
+
+\[
+k=\frac{\omega}{c}
+\]
+
+<p>Substitute:</p>
+
+\[
+\frac{\omega}{c_1}\sin\theta_1
+=
+\frac{\omega}{c_2}\sin\theta_2
+\]
+
+<p>Cancel the constant frequency:</p>
+
+\[
+\boxed{
+\frac{\sin\theta_1}{c_1}
+=
+\frac{\sin\theta_2}{c_2}
+}
+\]
+
+<p>This is Snell's law for waves.</p>
+
+<p>Rearrange:</p>
+
+\[
+\boxed{
+\theta_2=
+\sin^{-1}
+\left(
+\frac{c_2}{c_1}\sin\theta_1
+\right)
+}
+\]
+
+</div>
+
+<h2>9.11 Worked example: Refraction angle</h2>
+
+<div class="worked-example">
+
+<p>A wave travels at 12 m/s and approaches the depth contours at 45 degrees relative to their normal. Its phase velocity decreases to 6 m/s.</p>
+
+\[
+\sin\theta_2=
+\frac6{12}\sin45^\circ
+\]
+
+\[
+\sin\theta_2=0.35355
+\]
+
+\[
+\boxed{\theta_2=20.70^\circ}
+\]
+
+<p>The wave propagation direction becomes more nearly perpendicular to the depth contours.</p>
+
+</div>
+
+<h2>9.12 Energy conservation in a ray tube</h2>
+
+<p>Consider two neighbouring wave rays enclosing a tube of width b measured perpendicular to the propagation direction.</p>
+
+<p>The total energy flux through the tube is:</p>
+
+\[
+P_{\mathrm{tube}}=Ec_gb
+\]
+
+<p>In the absence of dissipation and reflection:</p>
+
+\[
+E_1c_{g1}b_1=E_2c_{g2}b_2
+\]
+
+<p>Substitute the regular-wave energy density:</p>
+
+\[
+H_1^2c_{g1}b_1
+=
+H_2^2c_{g2}b_2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+H_2=H_1
+\sqrt{\frac{c_{g1}}{c_{g2}}}
+\sqrt{\frac{b_1}{b_2}}
+}
+\]
+
+<p>Define the refraction coefficient:</p>
+
+\[
+\boxed{K_r=\sqrt{\frac{b_1}{b_2}}}
+\]
+
+<p>The combined transformation is:</p>
+
+\[
+\boxed{H_2=H_1K_sK_r}
+\]
+
+<h2>9.13 Refraction over parallel contours</h2>
+
+<p>For straight parallel depth contours, conservation of the normal component of energy flux gives:</p>
+
+\[
+E_1c_{g1}\cos\theta_1
+=
+E_2c_{g2}\cos\theta_2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+K_r=
+\sqrt{\frac{\cos\theta_1}{\cos\theta_2}}
+}
+\]
+
+<p>The combined shoaling and refraction relationship becomes:</p>
+
+\[
+\boxed{
+H_2=
+H_1
+\sqrt{
+\frac{c_{g1}\cos\theta_1}
+{c_{g2}\cos\theta_2}
+}
+}
+\]
+
+<h2>9.14 Wave focusing and defocusing</h2>
+
+<p>Where wave rays converge, the ray tube becomes narrower and energy density can increase.</p>
+
+<p>Where rays diverge, the energy spreads over a larger crest width and wave height can decrease.</p>
+
+<p>Complex bathymetry can therefore produce local regions of elevated wave loading.</p>
+
+<p>Ray theory becomes unreliable near caustics, where neighbouring rays intersect. Diffraction and more complete wave models are then required.</p>
+
+<h2>9.15 Wave breaking</h2>
+
+<p>As a wave becomes steeper, the assumptions of linear wave theory eventually fail.</p>
+
+<p>Wave breaking converts organised wave energy into turbulence, currents, air entrainment and other forms of motion.</p>
+
+<p>A commonly used approximate depth-limited breaking criterion is:</p>
+
+\[
+\boxed{H_b=\gamma_b d_b}
+\]
+
+<p>A representative breaker index is:</p>
+
+\[
+\gamma_b\approx0.78
+\]
+
+<p>This is an empirical engineering approximation, not a universal constant.</p>
+
+<p>Another approximate criterion is the Miche limiting steepness:</p>
+
+\[
+\boxed{
+\frac{H_{\max}}{\lambda}
+\approx0.142\tanh(kd)
+}
+\]
+
+<p>In deep water:</p>
+
+\[
+\frac{H_{\max}}{\lambda}\approx0.142
+\]
+
+<p>In shallow water, the Miche expression approaches a depth-proportional limit.</p>
+
+<h2>9.16 Types of breaking waves</h2>
+
+<table>
+<tr><th>Type</th><th>Characteristics</th></tr>
+<tr><td>Spilling</td><td>Gradual dissipation through foam and turbulence at the crest.</td></tr>
+<tr><td>Plunging</td><td>The crest curls forward and forms an overturning jet.</td></tr>
+<tr><td>Collapsing</td><td>The lower wave face collapses without a fully developed plunging jet.</td></tr>
+<tr><td>Surging</td><td>The wave runs rapidly up a steep beach with relatively limited crest overturning.</td></tr>
+</table>
+
+<p>The surf similarity parameter is often used to help characterise breaking behaviour:</p>
+
+\[
+\boxed{
+\xi_0=
+\frac{\tan\beta}
+{\sqrt{H_0/\lambda_0}}
+}
+\]
+
+<p>Here beta is the beach slope angle. Classification thresholds depend on the particular formulation and experimental conditions.</p>
+
+<h2>9.17 Interactive shoaling and refraction laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Initial wave height (m)
+<input id="sh-H" type="number" value="2">
+</label>
+
+<label>Period (s)
+<input id="sh-T" type="number" value="10">
+</label>
+
+<label>Initial depth (m)
+<input id="sh-d1" type="number" value="100">
+</label>
+
+<label>Final depth (m)
+<input id="sh-d2" type="number" value="8">
+</label>
+
+<label>Initial angle to contour normal (degrees)
+<input id="sh-angle" type="number" value="30">
+</label>
+
+<button onclick="
+var H=Number(document.getElementById('sh-H').value);
+var T=Number(document.getElementById('sh-T').value);
+var d1=Number(document.getElementById('sh-d1').value);
+var d2=Number(document.getElementById('sh-d2').value);
+var angle=Number(document.getElementById('sh-angle').value);
+var out=document.getElementById('sh-result');
+if(![H,T,d1,d2,angle].every(Number.isFinite)||Math.min(H,T,d1,d2)&lt;=0||Math.abs(angle)&gt;=90){
+out.textContent='Invalid inputs.';
+return;
+}
+var w=2*Math.PI/T;
+var g=9.81;
+function wave(d){
+var lo=0;
+var hi=Math.max(w*w/g,w/Math.sqrt(g*d),1/d);
+while(g*hi*Math.tanh(hi*d)&lt;w*w){hi*=2;}
+for(var i=0;i&lt;100;i++){
+var m=(lo+hi)/2;
+if(g*m*Math.tanh(m*d)&gt;w*w){hi=m;}else{lo=m;}
+}
+var k=(lo+hi)/2;
+var q=k*d;
+var c=w/k;
+var n=0.5*(1+(q&gt;350?0:2*q/Math.sinh(2*q)));
+return {k:k,c:c,cg:n*c};
+}
+var a=wave(d1);
+var b=wave(d2);
+var t1=angle*Math.PI/180;
+var s=b.c/a.c*Math.sin(t1);
+if(Math.abs(s)&gt;=1){
+out.textContent='No forward transmitted ray under this simplified model.';
+return;
+}
+var t2=Math.asin(s);
+var Ks=Math.sqrt(a.cg/b.cg);
+var Kr=Math.sqrt(Math.cos(t1)/Math.cos(t2));
+var H2=H*Ks*Kr;
+out.textContent=
+'Final wavelength = '+(2*Math.PI/b.k).toFixed(2)+' m | '+
+'Final angle = '+(t2*180/Math.PI).toFixed(2)+' degrees | '+
+'Ks = '+Ks.toFixed(4)+' | Kr = '+Kr.toFixed(4)+' | '+
+'Predicted height = '+H2.toFixed(3)+' m | '+
+'Breaking index H/d = '+(H2/d2).toFixed(3)+
+(H2/d2&gt;=0.78?' | Warning: depth-limited breaking likely.':'');
+">Calculate wave transformation</button>
+
+<p id="sh-result">Enter the offshore and coastal conditions.</p>
+
+</div>
+
+<h2>9.18 Python: Coastal wave transformation</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+
+g = 9.81
+T = 10.0
+H0 = 2.0
+d0 = 100.0
+theta0 = np.deg2rad(30)
+
+omega = 2*np.pi/T
+
+def wave_properties(d):
+
+    def residual(k):
+        return g*k*np.tanh(k*d)-omega**2
+
+    upper = max(
+        omega**2/g,
+        omega/np.sqrt(g*d),
+        1/d
+    )
+
+    while residual(upper) &lt; 0:
+        upper *= 2
+
+    k = brentq(residual,0,upper)
+
+    q = k*d
+
+    c = omega/k
+
+    n = 0.5*(
+        1+(0 if q &gt; 350
+        else 2*q/np.sinh(2*q))
+    )
+
+    return k,c,n*c
+
+k0,c0,cg0 = wave_properties(d0)
+
+depths = np.linspace(d0,0.5,500)
+
+heights = []
+angles = []
+wavelengths = []
+
+for d in depths:
+
+    k,c,cg = wave_properties(d)
+
+    theta = np.arcsin(
+        c/c0*np.sin(theta0)
+    )
+
+    Ks = np.sqrt(cg0/cg)
+
+    Kr = np.sqrt(
+        np.cos(theta0)/np.cos(theta)
+    )
+
+    H = H0*Ks*Kr
+
+    heights.append(H)
+
+    angles.append(np.rad2deg(theta))
+
+    wavelengths.append(2*np.pi/k)
+
+heights = np.array(heights)
+
+breaking_limit = 0.78*depths
+
+breaking = np.flatnonzero(
+    heights &gt;= breaking_limit
+)
+
+plt.plot(
+    depths,
+    heights,
+    label="Conservative wave height"
+)
+
+plt.plot(
+    depths,
+    breaking_limit,
+    linestyle="--",
+    label="Depth-limited breaking criterion"
+)
+
+if breaking.size:
+
+    i = breaking[0]
+
+    print("Approximate breaking depth:",
+          depths[i])
+
+    print("Predicted breaking height:",
+          heights[i])
+
+    plt.scatter(
+        depths[i],
+        heights[i],
+        label="Estimated breaking onset"
+    )
+
+plt.gca().invert_xaxis()
+
+plt.xlabel("Water depth (m)")
+plt.ylabel("Wave height (m)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<div class="warning">
+
+<p>This model estimates pre-breaking wave transformation. Predictions beyond the breaking point are not physically valid without an energy dissipation model.</p>
+
+</div>
+
+<h2>9.19 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Derive the shoaling coefficient from conservation of wave energy flux.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+E_1c_{g1}=E_2c_{g2}
+\]
+
+\[
+H_1^2c_{g1}=H_2^2c_{g2}
+\]
+
+\[
+\boxed{
+K_s=\sqrt{\frac{c_{g1}}{c_{g2}}}
+}
+\]
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>Group velocity decreases from 10 m/s to 6 m/s. The initial wave height is 2 m. Determine the transformed height without refraction.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+H_2=2\sqrt{\frac{10}{6}}
+\]
+
+\[
+\boxed{H_2=2.582\ \mathrm m}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Estimate the depth-limited breaking height at a depth of 3 m.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+H_b=0.78(3)
+\]
+
+\[
+\boxed{H_b\approx2.34\ \mathrm m}
+\]
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+K_s=\sqrt{\frac{c_{g1}}{c_{g2}}}
+\]
+
+\[
+\frac{\sin\theta}{c}=\text{constant}
+\]
+
+\[
+K_r=\sqrt{\frac{b_1}{b_2}}
+\]
+
+\[
+H_2=H_1K_sK_r
+\]
+
+\[
+H\propto d^{-1/4}
+\]
+
+\[
+H_b\approx0.78d_b
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Wave Mechanics · CIVE70076",
+"Stokes waves",
+String.raw`
+
+<h2>Chapter 10 — Nonlinear Wave Theory and Stokes Waves</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Identify the limitations of linear wave theory.</li>
+<li>Understand perturbation expansions.</li>
+<li>Derive second-order free-surface boundary conditions.</li>
+<li>Derive the deep-water second-order Stokes surface profile.</li>
+<li>Understand finite-depth nonlinear amplification.</li>
+<li>Calculate crest elevation and trough depth.</li>
+<li>Derive the leading-order Stokes drift.</li>
+<li>Select an appropriate engineering wave theory.</li>
+</ul>
+</div>
+
+<h2>10.1 Limitations of Airy wave theory</h2>
+
+<p>Linear wave theory assumes that wave amplitude is sufficiently small for nonlinear terms to be neglected.</p>
+
+<p>The linear surface profile is sinusoidal:</p>
+
+\[
+\eta=a\cos\theta
+\]
+
+<p>For this chapter, use the crest-centred phase convention:</p>
+
+\[
+\theta=kx-\omega t
+\]
+
+<p>This is equivalent to the earlier sine convention after a phase shift.</p>
+
+<p>Linear theory predicts equal crest elevation and trough depth.</p>
+
+\[
+\eta_{\max}=a
+\]
+
+\[
+\eta_{\min}=-a
+\]
+
+<p>Real steep waves generally exhibit sharper, higher crests and broader, shallower troughs.</p>
+
+<h2>10.2 Wave steepness</h2>
+
+<p>The principal deep-water nonlinearity parameter is:</p>
+
+\[
+\boxed{\epsilon=ka}
+\]
+
+<p>Using:</p>
+
+\[
+k=\frac{2\pi}{\lambda}
+\]
+
+\[
+a=\frac H2
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+\epsilon=\frac{\pi H}{\lambda}
+}
+\]
+
+<p>Linear theory is asymptotically valid when this parameter is small and finite-depth nonlinear effects are also weak.</p>
+
+<h2>10.3 Perturbation expansion</h2>
+
+<p>Instead of solving the complete nonlinear equations directly, Stokes theory expands the solution into successive orders of wave amplitude.</p>
+
+\[
+\eta=\eta_1+\eta_2+\eta_3+\cdots
+\]
+
+\[
+\phi=\phi_1+\phi_2+\phi_3+\cdots
+\]
+
+<p>The subscripts represent perturbation order.</p>
+
+<p>First-order quantities are proportional to a, second-order quantities to a squared, and so on, with the appropriate dimensional coefficients.</p>
+
+<p>Each order is determined by collecting terms of equal asymptotic magnitude.</p>
+
+<h2>10.4 Exact free-surface boundary conditions</h2>
+
+<p>The exact kinematic condition at the moving free surface is:</p>
+
+\[
+\boxed{
+\eta_t+\phi_x\eta_x=\phi_z
+\quad\text{at }z=\eta
+}
+\]
+
+<p>The exact dynamic condition, neglecting surface tension, is:</p>
+
+\[
+\boxed{
+\phi_t+
+\frac12(\phi_x^2+\phi_z^2)
++g\eta=0
+\quad\text{at }z=\eta
+}
+\]
+
+<p>These conditions are nonlinear because:</p>
+
+<ul>
+<li>The velocity is evaluated at the unknown moving surface.</li>
+<li>The kinematic condition contains products of unknown quantities.</li>
+<li>The dynamic condition contains velocity-squared terms.</li>
+</ul>
+
+<h2>10.5 Taylor expansion about the mean surface</h2>
+
+<p>For any sufficiently smooth quantity F:</p>
+
+\[
+F(x,\eta,t)
+=
+F(x,0,t)
++\eta F_z(x,0,t)
++\frac{\eta^2}{2}F_{zz}(x,0,t)
++\cdots
+\]
+
+<p>Apply this expansion to the free-surface velocity and potential derivatives.</p>
+
+<p>Retain terms up to second order.</p>
+
+<h2>10.6 First-order boundary conditions</h2>
+
+<p>Collecting first-order terms gives:</p>
+
+\[
+\boxed{\eta_{1t}=\phi_{1z}}
+\]
+
+\[
+\boxed{\phi_{1t}+g\eta_1=0}
+\]
+
+<p>These are the familiar linear Airy conditions evaluated at z = 0.</p>
+
+<h2>10.7 Second-order kinematic condition</h2>
+
+<div class="derivation">
+
+<p>Start from:</p>
+
+\[
+\eta_t+\phi_x\eta_x=\phi_z(x,\eta,t)
+\]
+
+<p>Expand the right-hand side:</p>
+
+\[
+\phi_z(x,\eta,t)
+=
+\phi_{1z}+\phi_{2z}
++\eta_1\phi_{1zz}+\cdots
+\]
+
+<p>Expand the left-hand side:</p>
+
+\[
+\eta_{1t}+\eta_{2t}
++\phi_{1x}\eta_{1x}+\cdots
+\]
+
+<p>Cancel the first-order condition.</p>
+
+\[
+\eta_{2t}+\phi_{1x}\eta_{1x}
+=
+\phi_{2z}+\eta_1\phi_{1zz}
+\]
+
+<p>Rearrange:</p>
+
+\[
+\boxed{
+\eta_{2t}-\phi_{2z}
+=
+\eta_1\phi_{1zz}
+-\phi_{1x}\eta_{1x}
+}
+\]
+
+<p>All potential derivatives on the right are evaluated at z = 0.</p>
+
+</div>
+
+<h2>10.8 Second-order dynamic condition</h2>
+
+<div class="derivation">
+
+<p>Expand the dynamic boundary condition:</p>
+
+\[
+\phi_{1t}+\phi_{2t}
++\eta_1\phi_{1tz}
++\frac12
+(\phi_{1x}^2+\phi_{1z}^2)
++g\eta_1+g\eta_2=0
+\]
+
+<p>Cancel the first-order terms:</p>
+
+\[
+\phi_{1t}+g\eta_1=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\phi_{2t}+g\eta_2
+=
+-\eta_1\phi_{1tz}
+-\frac12
+(\phi_{1x}^2+\phi_{1z}^2)
+}
+\]
+
+</div>
+
+<h2>10.9 Deep-water first-order solution</h2>
+
+<p>Using the crest-centred phase convention:</p>
+
+\[
+\eta_1=a\cos\theta
+\]
+
+\[
+\phi_1=
+\frac{ag}{\omega}
+e^{kz}\sin\theta
+\]
+
+<p>The deep-water dispersion relation is:</p>
+
+\[
+\omega^2=gk
+\]
+
+<p>Therefore:</p>
+
+\[
+\phi_1=
+\frac{a\omega}{k}
+e^{kz}\sin\theta
+\]
+
+<p>At the mean water surface:</p>
+
+\[
+\phi_{1x}=a\omega\cos\theta
+\]
+
+\[
+\phi_{1z}=a\omega\sin\theta
+\]
+
+\[
+\phi_{1zz}=ak\omega\sin\theta
+\]
+
+\[
+\phi_{1tz}=-a\omega^2\cos\theta
+\]
+
+\[
+\eta_{1x}=-ak\sin\theta
+\]
+
+<h2>10.10 Derivation of the second harmonic</h2>
+
+<div class="derivation">
+
+<p>Substitute the first-order solution into the second-order kinematic condition:</p>
+
+\[
+\eta_{2t}-\phi_{2z}
+=
+a^2k\omega\cos\theta\sin\theta
++
+a^2k\omega\cos\theta\sin\theta
+\]
+
+<p>Use the double-angle identity:</p>
+
+\[
+2\sin\theta\cos\theta=\sin2\theta
+\]
+
+<p>Therefore:</p>
+
+\[
+\eta_{2t}-\phi_{2z}
+=
+a^2k\omega\sin2\theta
+\]
+
+<p>Now consider the dynamic condition:</p>
+
+\[
+\phi_{2t}+g\eta_2
+=
+a^2\omega^2\cos^2\theta
+-\frac12a^2\omega^2
+\]
+
+<p>Use:</p>
+
+\[
+\cos^2\theta=\frac{1+\cos2\theta}{2}
+\]
+
+<p>Hence:</p>
+
+\[
+\phi_{2t}+g\eta_2
+=
+\frac12a^2\omega^2\cos2\theta
+\]
+
+<p>Assume a second-order progressive harmonic of the form:</p>
+
+\[
+\eta_2=B\cos2\theta
+\]
+
+\[
+\phi_2=Ce^{2kz}\sin2\theta
+\]
+
+<p>The kinematic condition gives:</p>
+
+\[
+2\omega B-2kC=a^2k\omega
+\]
+
+<p>The dynamic condition gives:</p>
+
+\[
+-2\omega C+gB
+=
+\frac12a^2\omega^2
+\]
+
+<p>Divide the kinematic equation by two:</p>
+
+\[
+\omega B-kC=
+\frac12a^2k\omega
+\]
+
+<p>Rearrange:</p>
+
+\[
+B=\frac{kC}{\omega}
++\frac12a^2k
+\]
+
+<p>Substitute into the dynamic condition:</p>
+
+\[
+-2\omega C+
+\frac{gkC}{\omega}
++\frac12ga^2k
+=
+\frac12a^2\omega^2
+\]
+
+<p>Using gk = omega squared:</p>
+
+\[
+-\omega C=0
+\]
+
+\[
+C=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{B=\frac12ka^2}
+\]
+
+<p>The deep-water second-order Stokes profile is:</p>
+
+\[
+\boxed{
+\eta=
+a\cos\theta+
+\frac12ka^2\cos2\theta
+}
+\]
+
+</div>
+
+<p>The second harmonic is a bound harmonic. Its frequency and wave number are twice those of the fundamental, but it does not independently satisfy the linear dispersion relation.</p>
+
+<h2>10.11 Crest and trough asymmetry</h2>
+
+<p>At the crest:</p>
+
+\[
+\theta=0
+\]
+
+\[
+\boxed{
+\eta_c=a+\frac12ka^2
+}
+\]
+
+<p>At the trough:</p>
+
+\[
+\theta=\pi
+\]
+
+\[
+\boxed{
+\eta_t=-a+\frac12ka^2
+}
+\]
+
+<p>The crest becomes higher and the trough becomes less deep.</p>
+
+<p>Within the valid weakly nonlinear regime:</p>
+
+\[
+H=\eta_c-\eta_t
+\]
+
+\[
+H=2a
+\]
+
+<p>The second-order correction changes the shape without changing the crest-to-trough height at this order.</p>
+
+<h2>10.12 Finite-depth second-order Stokes theory</h2>
+
+<p>Define:</p>
+
+\[
+\sigma=\tanh(kd)
+\]
+
+<p>The standard second-order finite-depth surface elevation is:</p>
+
+\[
+\boxed{
+\eta=
+a\cos\theta+
+\frac{ka^2(3-\sigma^2)}
+{4\sigma^3}
+\cos2\theta
+}
+\]
+
+<p>The second-harmonic amplitude is:</p>
+
+\[
+\boxed{
+B=
+\frac{ka^2(3-\sigma^2)}
+{4\sigma^3}
+}
+\]
+
+<p>In deep water:</p>
+
+\[
+\sigma\rightarrow1
+\]
+
+\[
+B\rightarrow\frac12ka^2
+\]
+
+<p>As relative depth decreases, the nonlinear correction becomes increasingly important.</p>
+
+<p>The divergence of the coefficient as kd approaches zero indicates the breakdown of this Stokes expansion, rather than an unlimited physical crest elevation.</p>
+
+<h2>10.13 Interactive linear versus Stokes waves</h2>
+
+<div class="engineering-application">
+
+<label>Wave steepness ka
+<input id="st-eps" type="range"
+min="0.01" max="0.25" step="0.01" value="0.15">
+</label>
+
+<label>Relative depth kd
+<input id="st-kd" type="range"
+min="0.5" max="5" step="0.1" value="3">
+</label>
+
+<svg viewBox="0 0 720 340" width="100%">
+
+<path d="M30 165 H690"
+stroke="#64748b" stroke-dasharray="5 5"/>
+
+<path id="st-linear"
+d="M30 165 H690"
+stroke="#2563eb" stroke-width="2"
+fill="none"/>
+
+<path id="st-nonlinear"
+d="M30 165 H690"
+stroke="#ea580c" stroke-width="3"
+fill="none"/>
+
+<g fill="currentColor" font-size="14">
+<text x="30" y="20" fill="#2563eb">Linear wave</text>
+<text x="230" y="20" fill="#ea580c">Second-order Stokes wave</text>
+<text x="30" y="320">Phase from 0 to 4π</text>
+</g>
+
+</svg>
+
+<button onclick="
+var e=Number(document.getElementById('st-eps').value);
+var q=Number(document.getElementById('st-kd').value);
+var s=Math.tanh(q);
+var b=e*(3-s*s)/(4*s*s*s);
+var p1='';
+var p2='';
+var scale=95/Math.max(1,1+b);
+for(var i=0;i&lt;=660;i+=2){
+var theta=4*Math.PI*i/660;
+var linear=Math.cos(theta);
+var nonlinear=linear+b*Math.cos(2*theta);
+var prefix=i===0?'M':' L';
+p1+=prefix+(30+i)+' '+(165-scale*linear);
+p2+=prefix+(30+i)+' '+(165-scale*nonlinear);
+}
+document.getElementById('st-linear').setAttribute('d',p1);
+document.getElementById('st-nonlinear').setAttribute('d',p2);
+document.getElementById('st-result').textContent=
+'ka = '+e.toFixed(2)+' | kd = '+q.toFixed(2)+' | B/a = '+b.toFixed(4)+
+(b&gt;0.2?' | Warning: nonlinear correction is large; check theory validity.':'');
+">Compare wave profiles</button>
+
+<p id="st-result">Adjust the wave parameters.</p>
+
+</div>
+
+<h2>10.14 Worked example: Deep-water nonlinear wave</h2>
+
+<div class="worked-example">
+
+<p>A deep-water wave has amplitude 2 m and wavelength 100 m.</p>
+
+<h3>Step 1: Wave number</h3>
+
+\[
+k=\frac{2\pi}{100}
+=0.06283\ \mathrm{m^{-1}}
+\]
+
+<h3>Step 2: Wave steepness</h3>
+
+\[
+ka=0.06283(2)
+\]
+
+\[
+ka=0.12566
+\]
+
+<h3>Step 3: Second harmonic</h3>
+
+\[
+B=\frac12(0.06283)(2)^2
+\]
+
+\[
+B=0.12566\ \mathrm m
+\]
+
+<h3>Step 4: Crest elevation</h3>
+
+\[
+\boxed{\eta_c=2.12566\ \mathrm m}
+\]
+
+<h3>Step 5: Trough elevation</h3>
+
+\[
+\boxed{\eta_t=-1.87434\ \mathrm m}
+\]
+
+<h3>Step 6: Wave height</h3>
+
+\[
+H=2.12566-(-1.87434)
+\]
+
+\[
+\boxed{H=4\ \mathrm m}
+\]
+
+<p>The second-order crest elevation is approximately 6.28% greater than the linear prediction.</p>
+
+</div>
+
+<h2>10.15 Nonlinear wave celerity</h2>
+
+<p>At higher perturbation order, the phase velocity also receives amplitude-dependent corrections.</p>
+
+<p>For deep-water Stokes waves, the leading correction is:</p>
+
+\[
+\boxed{
+c\approx
+\sqrt{\frac gk}
+\left[1+\frac12(ka)^2\right]
+}
+\]
+
+<p>Unlike linear waves, nonlinear waves of the same wavelength can propagate at different speeds depending on amplitude.</p>
+
+<h2>10.16 Stokes drift</h2>
+
+<p>First-order Airy trajectories are closed because velocity is evaluated at the mean particle position.</p>
+
+<p>In reality, a particle samples the velocity field along its moving trajectory.</p>
+
+<p>The mean Lagrangian velocity differs from the mean Eulerian velocity.</p>
+
+<p>This difference is called Stokes drift.</p>
+
+<h2>10.17 Derivation of deep-water Stokes drift</h2>
+
+<div class="derivation">
+
+<p>The first-order horizontal velocity is:</p>
+
+\[
+u_1=a\omega e^{kz}\cos\theta
+\]
+
+<p>The vertical velocity is:</p>
+
+\[
+w_1=a\omega e^{kz}\sin\theta
+\]
+
+<p>At a fixed mean particle position, integrate the velocities with respect to time:</p>
+
+\[
+\xi_1=-ae^{kz}\sin\theta
+\]
+
+\[
+\zeta_1=ae^{kz}\cos\theta
+\]
+
+<p>Expand the horizontal velocity at the displaced position:</p>
+
+\[
+u(x+\xi,z+\zeta,t)
+\approx
+u_1+\xi_1u_{1x}
++\zeta_1u_{1z}+u_2
+\]
+
+<p>The leading Stokes drift is:</p>
+
+\[
+U_S=
+\overline{
+\xi_1u_{1x}
++\zeta_1u_{1z}
+}
+\]
+
+<p>Calculate the velocity derivatives:</p>
+
+\[
+u_{1x}=-ak\omega e^{kz}\sin\theta
+\]
+
+\[
+u_{1z}=ak\omega e^{kz}\cos\theta
+\]
+
+<p>Multiply:</p>
+
+\[
+\xi_1u_{1x}
+=
+a^2k\omega e^{2kz}\sin^2\theta
+\]
+
+\[
+\zeta_1u_{1z}
+=
+a^2k\omega e^{2kz}\cos^2\theta
+\]
+
+<p>Add the terms:</p>
+
+\[
+U_S=
+a^2k\omega e^{2kz}
+\overline{
+\sin^2\theta+\cos^2\theta
+}
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+U_S=a^2\omega k e^{2kz}
+}
+\]
+
+</div>
+
+<p>Stokes drift is directed along wave propagation and decreases rapidly with depth.</p>
+
+<h2>10.18 Finite-depth Stokes drift</h2>
+
+<p>The corresponding leading-order finite-depth expression is:</p>
+
+\[
+\boxed{
+U_S(z)=
+\frac{a^2\omega k}
+{2\sinh^2(kd)}
+\cosh(2k(z+d))
+}
+\]
+
+<p>In a closed basin or coastal region, a compensating Eulerian return flow may occur. Stokes drift alone does not determine the total net mass transport.</p>
+
+<h2>10.19 Engineering applications</h2>
+
+<ul>
+<li>Air-gap assessment for offshore platforms.</li>
+<li>Extreme crest elevation and wave-in-deck loading.</li>
+<li>Wave-current interaction and pollutant transport.</li>
+<li>Nonlinear wave loading on offshore members.</li>
+<li>Floating debris and surface transport.</li>
+<li>Wave energy converter design.</li>
+</ul>
+
+<h2>10.20 Selecting a wave theory</h2>
+
+<p>Two important parameters are wave steepness and relative depth.</p>
+
+<p>The Ursell number is commonly defined as:</p>
+
+\[
+\boxed{
+Ur=\frac{H\lambda^2}{d^3}
+}
+\]
+
+<p>Different references use different numerical prefactors, so always check the definition.</p>
+
+<table>
+<tr><th>Theory</th><th>Typical application</th></tr>
+<tr><td>Airy</td><td>Weakly nonlinear regular waves.</td></tr>
+<tr><td>Stokes second order</td><td>Moderate nonlinear corrections in intermediate or deep water.</td></tr>
+<tr><td>Higher-order Stokes</td><td>Steeper periodic waves within the theory's validity range.</td></tr>
+<tr><td>Cnoidal</td><td>Long nonlinear periodic waves in shallow water.</td></tr>
+<tr><td>Solitary wave</td><td>Isolated long nonlinear elevations.</td></tr>
+<tr><td>Stream-function theory</td><td>Numerically determined nonlinear periodic waves.</td></tr>
+<tr><td>Multiphase CFD</td><td>Complex free-surface motion, breaking and structural interaction.</td></tr>
+</table>
+
+<h2>10.21 Python: Nonlinear wave profile</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+a = 2.0
+wavelength = 100.0
+d = 40.0
+
+k = 2*np.pi/wavelength
+
+sigma = np.tanh(k*d)
+
+B = (
+    k*a**2*(3-sigma**2)
+    /(4*sigma**3)
+)
+
+theta = np.linspace(0,4*np.pi,1000)
+
+linear = a*np.cos(theta)
+
+stokes = (
+    linear+B*np.cos(2*theta)
+)
+
+x = theta/k
+
+plt.plot(
+    x,
+    linear,
+    label="Airy theory"
+)
+
+plt.plot(
+    x,
+    stokes,
+    label="Second-order Stokes"
+)
+
+plt.axhline(0,linestyle="--")
+
+plt.xlabel("Horizontal distance (m)")
+plt.ylabel("Surface elevation (m)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+print("Wave steepness:",k*a)
+print("Second harmonic amplitude:",B)
+print("Crest elevation:",a+B)
+print("Trough elevation:",-a+B)
+</code></pre>
+
+<h2>10.22 Python: Stokes drift profile</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+g = 9.81
+a = 2.0
+wavelength = 100.0
+d = 40.0
+
+k = 2*np.pi/wavelength
+
+omega = np.sqrt(
+    g*k*np.tanh(k*d)
+)
+
+z = np.linspace(-d,0,300)
+
+U_stokes = (
+    a**2*omega*k
+    *np.cosh(2*k*(z+d))
+    /(2*np.sinh(k*d)**2)
+)
+
+plt.plot(U_stokes,z)
+
+plt.xlabel("Stokes drift velocity (m/s)")
+plt.ylabel("Elevation (m)")
+
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>10.23 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>Explain why nonlinear wave theory produces higher harmonics.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>Nonlinear boundary conditions contain products of first-order sinusoidal quantities. Trigonometric product identities convert these products into constant terms and harmonics of twice the fundamental frequency. Higher perturbation orders generate additional harmonics.</p>
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>A deep-water wave has amplitude 3 m and wave number 0.05 per metre. Calculate the second-order crest elevation.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+B=\frac12(0.05)(3)^2=0.225
+\]
+
+\[
+\boxed{\eta_c=3.225\ \mathrm m}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Calculate the deep-water Stokes drift at the mean surface for a wave with amplitude 1 m, angular frequency 0.8 rad/s and wave number 0.065 per metre.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+U_S=a^2\omega k
+\]
+
+\[
+U_S=(1)^2(0.8)(0.065)
+\]
+
+\[
+\boxed{U_S=0.052\ \mathrm{m/s}}
+\]
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+\epsilon=ka
+\]
+
+\[
+\eta=
+a\cos\theta+\frac12ka^2\cos2\theta
+\]
+
+\[
+\eta_c=a+\frac12ka^2
+\]
+
+\[
+\eta_t=-a+\frac12ka^2
+\]
+
+\[
+U_S=a^2\omega ke^{2kz}
+\]
+
+\[
+Ur=\frac{H\lambda^2}{d^3}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Wave Mechanics · CIVE70076",
+"Random waves",
+String.raw`
+
+<h2>Chapter 11 — Irregular Waves and Statistical Wave Mechanics</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Represent irregular waves through linear superposition.</li>
+<li>Understand stationary and ergodic random processes.</li>
+<li>Calculate mean, variance and standard deviation.</li>
+<li>Identify individual waves using zero crossings.</li>
+<li>Understand Gaussian surface elevation statistics.</li>
+<li>Derive the Rayleigh wave-height distribution.</li>
+<li>Calculate significant and extreme wave heights.</li>
+<li>Distinguish narrow-band and wide-band sea states.</li>
+</ul>
+</div>
+
+<h2>11.1 From regular waves to random seas</h2>
+
+<p>A regular wave has a single frequency, amplitude and direction.</p>
+
+\[
+\eta=a\cos(kx-\omega t)
+\]
+
+<p>A realistic ocean surface contains many wave components with different frequencies, amplitudes, phases and directions.</p>
+
+<p>Under linear superposition:</p>
+
+\[
+\boxed{
+\eta(x,t)=
+\sum_{j=1}^{N}
+a_j\cos(k_jx-\omega_jt+\alpha_j)
+}
+\]
+
+<p>Each component satisfies its own dispersion relation:</p>
+
+\[
+\omega_j^2=gk_j\tanh(k_jd)
+\]
+
+<p>The phases are commonly modelled as independent random variables uniformly distributed between zero and two pi.</p>
+
+<h2>11.2 Constructive and destructive interference</h2>
+
+<p>When wave components align in phase, their elevations add constructively.</p>
+
+<p>When positive and negative elevations coincide, they interfere destructively.</p>
+
+<p>Large waves can therefore arise temporarily even when the individual components are relatively small.</p>
+
+<svg viewBox="0 0 700 300" width="100%">
+
+<g stroke="#64748b" stroke-dasharray="5 5">
+<path d="M20 60 H680"/>
+<path d="M20 145 H680"/>
+<path d="M20 240 H680"/>
+</g>
+
+<path d="M20 60 Q50 20 80 60 T140 60 T200 60 T260 60 T320 60 T380 60 T440 60 T500 60 T560 60 T620 60 T680 60"
+stroke="#2563eb" stroke-width="2" fill="none"/>
+
+<path d="M20 145 Q70 105 120 145 T220 145 T320 145 T420 145 T520 145 T620 145"
+stroke="#16a34a" stroke-width="2" fill="none"/>
+
+<path d="M20 240 Q45 175 75 225 T130 260 Q155 270 185 220 T240 235 Q270 290 300 240 T360 205 Q390 180 420 240 T480 255 Q510 215 540 230 T600 265 T680 210"
+stroke="#ea580c" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="13">
+<text x="25" y="15">Wave component 1</text>
+<text x="25" y="100">Wave component 2</text>
+<text x="25" y="190">Illustrative combined signal</text>
+</g>
+
+</svg>
+
+<h2>11.3 Random processes</h2>
+
+<p>A random process is a collection of possible time-dependent realisations governed by statistical properties.</p>
+
+<p>Two records can have identical statistical characteristics while displaying completely different individual waves.</p>
+
+<p>A weakly stationary process has:</p>
+
+<ul>
+<li>A constant ensemble mean.</li>
+<li>A constant finite variance.</li>
+<li>An autocovariance depending on time separation rather than absolute time.</li>
+</ul>
+
+<p>Ergodicity allows appropriate long-record time averages to represent ensemble statistics.</p>
+
+<p>Ocean conditions are often treated as approximately stationary over a limited sea-state duration, commonly around three hours for engineering analysis.</p>
+
+<h2>11.4 Mean surface elevation</h2>
+
+<p>For a continuous time series of duration Tr:</p>
+
+\[
+\overline{\eta}
+=
+\frac1{T_r}
+\int_0^{T_r}\eta(t)\,dt
+\]
+
+<p>For N discrete observations:</p>
+
+\[
+\boxed{
+\overline{\eta}
+=
+\frac1N\sum_{i=1}^{N}\eta_i
+}
+\]
+
+<p>After removing the mean water level, the average wave elevation should be approximately zero.</p>
+
+<h2>11.5 Variance and standard deviation</h2>
+
+<p>Variance measures the average squared deviation from the mean.</p>
+
+\[
+\boxed{
+\sigma_\eta^2=
+\frac1N
+\sum_{i=1}^{N}
+(\eta_i-\overline{\eta})^2
+}
+\]
+
+<p>The standard deviation is:</p>
+
+\[
+\boxed{
+\sigma_\eta=\sqrt{\sigma_\eta^2}
+}
+\]
+
+<p>Variance has units of square metres, while standard deviation has units of metres.</p>
+
+<p>For a zero-mean wave process:</p>
+
+\[
+\sigma_\eta^2=\overline{\eta^2}
+\]
+
+<h2>11.6 Variance of a random-phase wave field</h2>
+
+<div class="derivation">
+
+<p>At a fixed location:</p>
+
+\[
+\eta(t)=
+\sum_{j=1}^{N}
+a_j\cos(\omega_jt+\alpha_j)
+\]
+
+<p>Square the elevation:</p>
+
+\[
+\eta^2=
+\sum_j a_j^2\cos^2(\omega_jt+\alpha_j)
++
+2\sum_{i&lt;j}
+a_ia_j\cos(\omega_it+\alpha_i)
+\cos(\omega_jt+\alpha_j)
+\]
+
+<p>For independent uniformly distributed phases, the ensemble averages of cross terms vanish.</p>
+
+<p>Each squared cosine has mean one half.</p>
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\sigma_\eta^2=
+\frac12\sum_{j=1}^{N}a_j^2
+}
+\]
+
+</div>
+
+<p>This result provides the link between individual wave-component amplitudes and the wave spectrum.</p>
+
+<h2>11.7 Gaussian surface elevation</h2>
+
+<p>When many independent small wave components contribute to the surface elevation, the central limit theorem motivates an approximately Gaussian distribution.</p>
+
+<p>For a zero-mean Gaussian surface elevation:</p>
+
+\[
+\boxed{
+p(\eta)=
+\frac1{\sqrt{2\pi}\sigma_\eta}
+\exp\left(
+-\frac{\eta^2}{2\sigma_\eta^2}
+\right)
+}
+\]
+
+<p>The Gaussian distribution is symmetric about zero.</p>
+
+<p>It describes the instantaneous surface elevation, not directly the individual crest-to-trough wave heights.</p>
+
+<h2>11.8 Zero-crossing analysis</h2>
+
+<p>Individual waves in an irregular time series can be identified using consecutive zero upcrossings.</p>
+
+<p>An upcrossing occurs when the surface elevation changes from negative to positive.</p>
+
+<p>Between two consecutive upcrossings:</p>
+
+\[
+T_i=t_{i+1}-t_i
+\]
+
+\[
+\boxed{
+H_i=\eta_{\max,i}-\eta_{\min,i}
+}
+\]
+
+<svg viewBox="0 0 720 280" width="100%">
+
+<path d="M20 140 H700"
+stroke="#64748b" stroke-dasharray="5 5"/>
+
+<path d="M20 175
+Q50 200 80 140
+Q130 30 180 140
+Q230 240 280 140
+Q340 60 400 140
+Q460 210 520 140
+Q565 20 610 140
+Q655 235 700 140"
+stroke="#0891b2" stroke-width="3" fill="none"/>
+
+<g stroke="#ea580c" stroke-dasharray="4 4">
+<path d="M80 20 V250"/>
+<path d="M280 20 V250"/>
+<path d="M520 20 V250"/>
+</g>
+
+<g fill="#ea580c">
+<circle cx="80" cy="140" r="5"/>
+<circle cx="280" cy="140" r="5"/>
+<circle cx="520" cy="140" r="5"/>
+</g>
+
+<path d="M80 250 H280 M80 244 V256 M280 244 V256"
+stroke="currentColor"/>
+
+<g fill="currentColor" font-size="14">
+<text x="135" y="270">Individual wave period</text>
+<text x="90" y="18">Zero upcrossings</text>
+<text x="600" y="130">Mean level</text>
+</g>
+
+</svg>
+
+<h2>11.9 Significant wave height</h2>
+
+<p>The traditional time-domain significant wave height is the average of the highest one-third of individual waves.</p>
+
+<p>Sort the measured wave heights in descending order:</p>
+
+\[
+H_{(1)}\geq H_{(2)}\geq\cdots\geq H_{(N)}
+\]
+
+<p>Let M be approximately N divided by three.</p>
+
+\[
+\boxed{
+H_{1/3}=
+\frac1M\sum_{i=1}^{M}H_{(i)}
+}
+\]
+
+<p>The spectral significant wave height is:</p>
+
+\[
+\boxed{
+H_{m0}=4\sqrt{m_0}
+}
+\]
+
+<p>For a stationary linear sea:</p>
+
+\[
+m_0=\sigma_\eta^2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{H_{m0}=4\sigma_\eta}
+\]
+
+<p>For narrow-band Gaussian seas, H1/3 and Hm0 are approximately equal. They are not identical definitions.</p>
+
+<h2>11.10 Worked example: Highest one-third waves</h2>
+
+<div class="worked-example">
+
+<p>Nine measured wave heights are:</p>
+
+<p>1.2, 2.1, 0.9, 3.2, 1.8, 2.7, 1.4, 2.4 and 3.5 m.</p>
+
+<p>The highest three are:</p>
+
+\[
+3.5,\quad3.2,\quad2.7
+\]
+
+\[
+H_{1/3}=
+\frac{3.5+3.2+2.7}{3}
+\]
+
+\[
+\boxed{H_{1/3}=3.133\ \mathrm m}
+\]
+
+<p>A nine-wave record is used only to demonstrate the calculation. A reliable sea-state estimate requires a substantially longer record.</p>
+
+</div>
+
+<h2>11.11 Narrow-band wave processes</h2>
+
+<p>In a narrow-band process, most wave energy is concentrated around a relatively small frequency interval.</p>
+
+<p>The surface elevation can be represented approximately as:</p>
+
+\[
+\eta(t)=
+X(t)\cos(\omega_0t)
++
+Y(t)\sin(\omega_0t)
+\]
+
+<p>Here X and Y are slowly varying quadrature components.</p>
+
+<p>The envelope amplitude is:</p>
+
+\[
+\boxed{
+R=\sqrt{X^2+Y^2}
+}
+\]
+
+<p>If X and Y are independent zero-mean Gaussian variables with equal variance, the envelope follows a Rayleigh distribution.</p>
+
+<h2>11.12 Derivation of the Rayleigh distribution</h2>
+
+<div class="derivation">
+
+<p>The joint Gaussian density of the quadrature components is:</p>
+
+\[
+p(X,Y)=
+\frac1{2\pi\sigma_\eta^2}
+\exp\left[
+-\frac{X^2+Y^2}{2\sigma_\eta^2}
+\right]
+\]
+
+<p>Transform to polar coordinates:</p>
+
+\[
+X=R\cos\alpha
+\]
+
+\[
+Y=R\sin\alpha
+\]
+
+<p>The Jacobian of this transformation is R.</p>
+
+<p>Therefore:</p>
+
+\[
+p(R,\alpha)=
+\frac{R}{2\pi\sigma_\eta^2}
+\exp\left[
+-\frac{R^2}{2\sigma_\eta^2}
+\right]
+\]
+
+<p>Integrate over all phase angles:</p>
+
+\[
+p_R(R)=
+\int_0^{2\pi}
+p(R,\alpha)\,d\alpha
+\]
+
+\[
+\boxed{
+p_R(R)=
+\frac{R}{\sigma_\eta^2}
+\exp\left[
+-\frac{R^2}{2\sigma_\eta^2}
+\right]
+}
+\]
+
+<p>For a narrow-band wave, crest-to-trough height is approximately twice the envelope amplitude:</p>
+
+\[
+H\approx2R
+\]
+
+<p>Using the probability-density transformation:</p>
+
+\[
+p_H(H)=p_R(H/2)\frac12
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+p_H(H)=
+\frac{H}{4\sigma_\eta^2}
+\exp\left[
+-\frac{H^2}{8\sigma_\eta^2}
+\right]
+}
+\]
+
+</div>
+
+<h2>11.13 Wave-height exceedance probability</h2>
+
+<p>Integrate the Rayleigh probability density from H to infinity:</p>
+
+\[
+P(H_i&gt;H)
+=
+\int_H^\infty p_H(h)\,dh
+\]
+
+<p>The result is:</p>
+
+\[
+\boxed{
+P(H_i&gt;H)=
+\exp\left(
+-\frac{H^2}{8\sigma_\eta^2}
+\right)
+}
+\]
+
+<p>Using Hm0 = 4 sigma:</p>
+
+\[
+\boxed{
+P(H_i&gt;H)=
+\exp\left[
+-2\left(\frac{H}{H_{m0}}\right)^2
+\right]
+}
+\]
+
+<h2>11.14 Statistical wave heights</h2>
+
+<p>For the ideal Rayleigh wave-height distribution:</p>
+
+\[
+\boxed{
+\overline H=\sqrt{2\pi}\sigma_\eta
+}
+\]
+
+\[
+\boxed{
+H_{\mathrm{rms}}=\sqrt8\sigma_\eta
+}
+\]
+
+\[
+H_{1/3}\approx4\sigma_\eta
+\]
+
+<table>
+<tr><th>Statistic</th><th>Approximate relationship</th></tr>
+<tr><td>Mean wave height</td><td>0.627 Hm0</td></tr>
+<tr><td>RMS wave height</td><td>0.707 Hm0</td></tr>
+<tr><td>Significant wave height</td><td>Approximately Hm0</td></tr>
+</table>
+
+<h2>11.15 Extreme individual waves</h2>
+
+<p>For N independent individual wave heights with cumulative distribution F:</p>
+
+\[
+P(H_{\max}\leq h)=F(h)^N
+\]
+
+<p>For Rayleigh-distributed heights:</p>
+
+\[
+\boxed{
+P(H_{\max}\leq h)
+=
+\left[
+1-
+\exp\left(-2\frac{h^2}{H_{m0}^2}\right)
+\right]^N
+}
+\]
+
+<p>A commonly used characteristic extreme estimate is obtained by setting the expected number of exceedances equal to one.</p>
+
+\[
+N P(H_i&gt;h)=1
+\]
+
+\[
+N\exp\left(
+-2\frac{h^2}{H_{m0}^2}
+\right)=1
+\]
+
+<p>Taking logarithms:</p>
+
+\[
+-2\frac{h^2}{H_{m0}^2}=-\ln N
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+h=H_{m0}\sqrt{\frac{\ln N}{2}}
+}
+\]
+
+<p>This is a characteristic exceedance level, not the exact expected maximum.</p>
+
+<h2>11.16 Worked example: Three-hour sea state</h2>
+
+<div class="worked-example">
+
+<p>Consider:</p>
+
+\[
+H_{m0}=5\ \mathrm m
+\]
+
+\[
+T_z=10\ \mathrm s
+\]
+
+<p>For a three-hour record:</p>
+
+\[
+T_r=10800\ \mathrm s
+\]
+
+<p>The approximate number of waves is:</p>
+
+\[
+N=\frac{10800}{10}=1080
+\]
+
+<p>The characteristic extreme height is:</p>
+
+\[
+h=5\sqrt{\frac{\ln1080}{2}}
+\]
+
+\[
+\boxed{h\approx9.34\ \mathrm m}
+\]
+
+<p>Actual extreme wave heights vary between realisations. Dependence between successive waves, nonlinearity and spectral bandwidth affect the result.</p>
+
+</div>
+
+<h2>11.17 Interactive extreme-wave probability</h2>
+
+<div class="engineering-application">
+
+<label>Spectral significant wave height (m)
+<input id="rw-Hs" type="number" value="5">
+</label>
+
+<label>Mean zero-crossing period (s)
+<input id="rw-Tz" type="number" value="10">
+</label>
+
+<label>Sea-state duration (hours)
+<input id="rw-duration" type="number" value="3">
+</label>
+
+<label>Threshold wave height (m)
+<input id="rw-threshold" type="number" value="10">
+</label>
+
+<button onclick="
+var Hs=Number(document.getElementById('rw-Hs').value);
+var Tz=Number(document.getElementById('rw-Tz').value);
+var duration=Number(document.getElementById('rw-duration').value);
+var h=Number(document.getElementById('rw-threshold').value);
+var out=document.getElementById('rw-result');
+if(![Hs,Tz,duration,h].every(Number.isFinite)||Math.min(Hs,Tz,duration)&lt;=0||h&lt;0){
+out.textContent='Invalid inputs.';
+return;
+}
+var N=Math.floor(duration*3600/Tz);
+if(N&lt;1){
+out.textContent='Record duration is too short.';
+return;
+}
+var p=Math.exp(-2*(h/Hs)**2);
+var pmax=-Math.expm1(N*Math.log1p(-p));
+var characteristic=Hs*Math.sqrt(Math.log(N)/2);
+out.textContent=
+'Number of waves = '+N+' | '+
+'Individual exceedance probability = '+(100*p).toFixed(5)+'% | '+
+'Probability of at least one exceedance = '+(100*pmax).toFixed(3)+'% | '+
+'Characteristic extreme height = '+characteristic.toFixed(3)+' m';
+">Calculate extreme-wave probability</button>
+
+<p id="rw-result">Enter the sea-state parameters.</p>
+
+<p>Assumes independent Rayleigh-distributed wave heights in a stationary narrow-band sea state.</p>
+
+</div>
+
+<h2>11.18 Rogue waves</h2>
+
+<p>A commonly used rogue-wave criterion is:</p>
+
+\[
+H&gt;2H_s
+\]
+
+<p>Under the ideal Rayleigh model:</p>
+
+\[
+P(H&gt;2H_{m0})=e^{-8}
+\]
+
+\[
+P\approx0.000335
+\]
+
+<p>However, actual rogue-wave probabilities can differ because of nonlinear interactions, directional focusing, currents and other physical mechanisms.</p>
+
+<h2>11.19 Wide-band wave processes</h2>
+
+<p>Wide-band seas contain significant energy across a larger frequency interval.</p>
+
+<p>They may contain both locally generated wind waves and remotely generated swell.</p>
+
+<p>Consequently:</p>
+
+<ul>
+<li>Individual crest and trough identification becomes more complicated.</li>
+<li>The narrow-band envelope approximation becomes less accurate.</li>
+<li>Rayleigh wave-height statistics may become unreliable.</li>
+<li>Multiple spectral peaks may occur.</li>
+</ul>
+
+<h2>11.20 Python: Generate an irregular wave record</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(42)
+
+Hs_target = 4.0
+
+sigma_target = Hs_target/4
+
+t = np.arange(0,600,0.1)
+
+frequencies = np.linspace(
+    0.06,0.25,100
+)
+
+weights = np.exp(
+    -0.5*((frequencies-0.12)/0.025)**2
+)
+
+weights /= weights.sum()
+
+amplitudes = np.sqrt(
+    2*sigma_target**2*weights
+)
+
+phases = rng.uniform(
+    0,2*np.pi,len(frequencies)
+)
+
+eta = np.zeros_like(t)
+
+for a,f,phase in zip(
+    amplitudes,
+    frequencies,
+    phases
+):
+
+    eta += a*np.cos(
+        2*np.pi*f*t+phase
+    )
+
+eta -= eta.mean()
+
+print("Mean:",eta.mean())
+
+print("Standard deviation:",
+      eta.std())
+
+print("Estimated Hm0:",
+      4*eta.std())
+
+plt.plot(t,eta)
+
+plt.xlabel("Time (s)")
+plt.ylabel("Surface elevation (m)")
+
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>The prescribed target variance is an ensemble property. A finite simulated record will not necessarily reproduce it exactly.</p>
+
+<h2>11.21 Python: Zero-upcrossing analysis</h2>
+
+<p>Append this calculation to the preceding program.</p>
+
+<pre><code class="language-python">crossings = np.flatnonzero(
+    (eta[:-1] &lt;= 0)
+    &amp; (eta[1:] &gt; 0)
+)
+
+crossing_times = []
+
+for i in crossings:
+
+    fraction = (
+        -eta[i]
+        /(eta[i+1]-eta[i])
+    )
+
+    tc = t[i]+fraction*(t[i+1]-t[i])
+
+    crossing_times.append(tc)
+
+heights = []
+
+for left,right in zip(
+    crossings[:-1],
+    crossings[1:]
+):
+
+    segment = eta[left+1:right+1]
+
+    if segment.size:
+
+        H = segment.max()-segment.min()
+
+        heights.append(H)
+
+heights = np.array(heights)
+
+periods = np.diff(crossing_times)
+
+if heights.size &lt; 3:
+
+    raise RuntimeError(
+        "Insufficient complete waves"
+    )
+
+M = heights.size//3
+
+largest = np.sort(heights)[-M:]
+
+H_one_third = largest.mean()
+
+print("Complete waves:",heights.size)
+
+print("Mean wave height:",
+      heights.mean())
+
+print("H1/3:",H_one_third)
+
+print("Hm0:",4*eta.std())
+
+print("Mean zero-crossing period:",
+      periods.mean())
+
+print("Maximum wave height:",
+      heights.max())
+</code></pre>
+
+<h2>11.22 Python: Rayleigh exceedance curve</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+ratio = np.linspace(0,3,300)
+
+probability = np.exp(
+    -2*ratio**2
+)
+
+plt.semilogy(ratio,probability)
+
+plt.axvline(
+    2,
+    linestyle="--",
+    label="H/Hm0 = 2"
+)
+
+plt.xlabel("Normalised wave height H/Hm0")
+
+plt.ylabel("Exceedance probability")
+
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>11.23 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>A measured wave elevation record has variance 1.44 square metres. Calculate spectral significant wave height.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+H_{m0}=4\sqrt{1.44}
+\]
+
+\[
+\boxed{H_{m0}=4.8\ \mathrm m}
+\]
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>Calculate the Rayleigh exceedance probability for a wave of height 1.5 times the spectral significant wave height.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+P=e^{-2(1.5)^2}
+\]
+
+\[
+P=e^{-4.5}
+\]
+
+\[
+\boxed{P\approx1.11\%}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Explain the difference between a Gaussian elevation distribution and a Rayleigh wave-height distribution.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>The Gaussian distribution describes instantaneous surface elevations, which may be positive or negative. The Rayleigh distribution describes positive envelope amplitudes and approximately describes individual wave heights in a narrow-band Gaussian sea.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+\eta=\sum_j a_j\cos(k_jx-\omega_jt+\alpha_j)
+\]
+
+\[
+\sigma_\eta^2=\frac12\sum_j a_j^2
+\]
+
+\[
+H_{m0}=4\sigma_\eta
+\]
+
+\[
+P(H_i&gt;H)=e^{-2(H/H_{m0})^2}
+\]
+
+\[
+H_{\mathrm{characteristic}}
+=
+H_{m0}\sqrt{\frac{\ln N}{2}}
+\]
+
+</div>
+
+`);
+
+registerLesson(
+"Wave Mechanics · CIVE70076",
+"Spectra and directionality",
+String.raw`
+
+<h2>Chapter 12 — Ocean Wave Spectra and Directional Sea States</h2>
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand spectral density and its physical meaning.</li>
+<li>Connect wave-component amplitudes to spectral density.</li>
+<li>Calculate spectral moments and characteristic periods.</li>
+<li>Distinguish frequency and angular-frequency spectra.</li>
+<li>Understand Pierson–Moskowitz and JONSWAP spectra.</li>
+<li>Generate irregular wave time series from a spectrum.</li>
+<li>Estimate spectra from measured time series.</li>
+<li>Understand directional spreading and directional wave synthesis.</li>
+<li>Apply spectral analysis to offshore structural response.</li>
+</ul>
+</div>
+
+<h2>12.1 Why wave spectra are required</h2>
+
+<p>A wave record contains contributions from many frequencies.</p>
+
+<p>Rather than describing every individual wave, engineers describe how the variance of the surface elevation is distributed across frequency.</p>
+
+<p>This distribution is called the wave elevation spectrum.</p>
+
+\[
+S_{\eta\eta}(f)
+\]
+
+<p>The one-sided frequency spectrum has units:</p>
+
+\[
+\boxed{[S_{\eta\eta}(f)]=\mathrm{m^2/Hz}}
+\]
+
+<p>The area under the spectrum equals the surface elevation variance.</p>
+
+\[
+\boxed{
+\sigma_\eta^2=
+\int_0^\infty S_{\eta\eta}(f)\,df
+}
+\]
+
+<h2>12.2 Physical interpretation</h2>
+
+<p>A large spectral density near a particular frequency indicates that wave components around that frequency contribute strongly to the total elevation variance.</p>
+
+<p>The spectrum does not specify the exact phases of individual waves.</p>
+
+<p>Consequently, many different wave time series can share the same spectrum.</p>
+
+<svg viewBox="0 0 720 300" width="100%">
+
+<path d="M55 25 V250 H690"
+stroke="currentColor" fill="none"/>
+
+<path d="M55 250
+C120 250 150 245 190 210
+C220 175 240 40 270 40
+C310 40 330 155 390 195
+C470 235 570 245 690 249
+L690 250 Z"
+fill="#0891b2" fill-opacity=".16"/>
+
+<path d="M55 250
+C120 250 150 245 190 210
+C220 175 240 40 270 40
+C310 40 330 155 390 195
+C470 235 570 245 690 249"
+stroke="#0891b2" stroke-width="3" fill="none"/>
+
+<path d="M270 40 V250"
+stroke="#ea580c" stroke-dasharray="5 5"/>
+
+<g fill="currentColor" font-size="14">
+<text x="10" y="18">S(f)</text>
+<text x="680" y="275">f</text>
+<text x="250" y="275">fp</text>
+<text x="320" y="55">Spectral peak</text>
+<text x="310" y="220">Area = variance</text>
+</g>
+
+</svg>
+
+<h2>12.3 Frequency and angular frequency</h2>
+
+<p>Ordinary frequency is:</p>
+
+\[
+f=\frac1T
+\]
+
+<p>Angular frequency is:</p>
+
+\[
+\omega=2\pi f
+\]
+
+<p>Therefore:</p>
+
+\[
+d\omega=2\pi\,df
+\]
+
+<p>The variance must be independent of the chosen frequency coordinate:</p>
+
+\[
+S_f(f)\,df=S_\omega(\omega)\,d\omega
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+S_\omega(\omega)=\frac{S_f(f)}{2\pi}
+}
+\]
+
+\[
+\boxed{
+S_f(f)=2\pi S_\omega(2\pi f)
+}
+\]
+
+<div class="exam-tip">
+
+<p>Do not integrate an angular-frequency spectrum using ordinary-frequency increments. The missing factor of two pi produces an incorrect variance and significant wave height.</p>
+
+</div>
+
+<h2>12.4 Derivation of component amplitudes</h2>
+
+<div class="derivation">
+
+<p>Divide the frequency axis into small intervals of width delta f.</p>
+
+<p>The variance contribution of component j is approximately:</p>
+
+\[
+\Delta m_{0,j}
+=
+S(f_j)\Delta f
+\]
+
+<p>From random-phase wave theory:</p>
+
+\[
+\Delta m_{0,j}=\frac12a_j^2
+\]
+
+<p>Equate the expressions:</p>
+
+\[
+\frac12a_j^2=S(f_j)\Delta f
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+a_j=\sqrt{2S(f_j)\Delta f}
+}
+\]
+
+<p>For angular-frequency spectra:</p>
+
+\[
+\boxed{
+a_j=\sqrt{2S_\omega(\omega_j)\Delta\omega}
+}
+\]
+
+</div>
+
+<h2>12.5 Spectral moments</h2>
+
+<p>For a one-sided ordinary-frequency spectrum, define the nth spectral moment:</p>
+
+\[
+\boxed{
+m_n=\int_0^\infty f^nS(f)\,df
+}
+\]
+
+<p>Important moments include:</p>
+
+<table>
+<tr><th>Moment</th><th>Expression</th><th>Application</th></tr>
+<tr><td>m0</td><td>\(\int S(f)\,df\)</td><td>Elevation variance and significant height</td></tr>
+<tr><td>m1</td><td>\(\int fS(f)\,df\)</td><td>Mean spectral period</td></tr>
+<tr><td>m2</td><td>\(\int f^2S(f)\,df\)</td><td>Zero-crossing period</td></tr>
+<tr><td>m-1</td><td>\(\int f^{-1}S(f)\,df\)</td><td>Energy period</td></tr>
+<tr><td>m4</td><td>\(\int f^4S(f)\,df\)</td><td>Spectral bandwidth when finite</td></tr>
+</table>
+
+<h2>12.6 Significant wave height from spectral moments</h2>
+
+\[
+m_0=\sigma_\eta^2
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+H_{m0}=4\sqrt{m_0}
+}
+\]
+
+<p>The mean total wave energy per unit horizontal area is:</p>
+
+\[
+\boxed{
+E=\rho gm_0
+}
+\]
+
+<p>Substitute:</p>
+
+\[
+m_0=\frac{H_{m0}^2}{16}
+\]
+
+\[
+\boxed{
+E=\frac{\rho gH_{m0}^2}{16}
+}
+\]
+
+<h2>12.7 Characteristic wave periods</h2>
+
+<p>The peak period is determined from the frequency at which spectral density is greatest:</p>
+
+\[
+\boxed{T_p=\frac1{f_p}}
+\]
+
+<p>The mean spectral period is:</p>
+
+\[
+\boxed{T_{m01}=\frac{m_0}{m_1}}
+\]
+
+<p>The spectral zero-crossing period is:</p>
+
+\[
+\boxed{
+T_{m02}=\sqrt{\frac{m_0}{m_2}}
+}
+\]
+
+<p>The energy period is:</p>
+
+\[
+\boxed{
+T_e=T_{m-1,0}=\frac{m_{-1}}{m_0}
+}
+\]
+
+<p>These expressions use ordinary-frequency moments.</p>
+
+<p>For angular-frequency moments M:</p>
+
+\[
+M_n=\int_0^\infty
+\omega^nS_\omega(\omega)\,d\omega
+\]
+
+\[
+M_n=(2\pi)^nm_n
+\]
+
+<p>Therefore:</p>
+
+\[
+T_{m01}=2\pi\frac{M_0}{M_1}
+\]
+
+\[
+T_{m02}=2\pi\sqrt{\frac{M_0}{M_2}}
+\]
+
+\[
+T_e=2\pi\frac{M_{-1}}{M_0}
+\]
+
+<h2>12.8 Worked example: Spectral statistics</h2>
+
+<div class="worked-example">
+
+<p>Suppose ordinary-frequency spectral moments are:</p>
+
+\[
+m_0=1.0\ \mathrm{m^2}
+\]
+
+\[
+m_1=0.12\ \mathrm{m^2Hz}
+\]
+
+\[
+m_2=0.018\ \mathrm{m^2Hz^2}
+\]
+
+<p>Significant wave height:</p>
+
+\[
+H_{m0}=4\sqrt1
+\]
+
+\[
+\boxed{H_{m0}=4\ \mathrm m}
+\]
+
+<p>Mean spectral period:</p>
+
+\[
+T_{m01}=\frac1{0.12}
+\]
+
+\[
+\boxed{T_{m01}=8.33\ \mathrm s}
+\]
+
+<p>Zero-crossing period:</p>
+
+\[
+T_{m02}=\sqrt{\frac1{0.018}}
+\]
+
+\[
+\boxed{T_{m02}=7.45\ \mathrm s}
+\]
+
+</div>
+
+<h2>12.9 Spectral bandwidth</h2>
+
+<p>One commonly used bandwidth parameter is:</p>
+
+\[
+\boxed{
+\varepsilon=
+\sqrt{
+1-\frac{m_2^2}{m_0m_4}
+}
+}
+\]
+
+<p>This requires the relevant moments to be finite.</p>
+
+<p>A perfectly monochromatic process gives zero bandwidth.</p>
+
+<p>Increasing bandwidth generally reduces the accuracy of narrow-band wave-height approximations.</p>
+
+<p>For ideal spectra with an unrestricted frequency-to-the-minus-five high-frequency tail, the fourth moment diverges. Practical calculations therefore require an appropriate upper frequency limit or physical tail model.</p>
+
+<h2>12.10 Pierson–Moskowitz spectrum</h2>
+
+<p>The Pierson–Moskowitz spectrum describes an idealised fully developed wind sea.</p>
+
+<p>A classical angular-frequency formulation is:</p>
+
+\[
+\boxed{
+S_\omega(\omega)=
+\alpha g^2\omega^{-5}
+\exp\left[
+-\beta
+\left(\frac{\omega_0}{\omega}\right)^4
+\right]
+}
+\]
+
+<p>Typical classical coefficients are:</p>
+
+\[
+\alpha=0.0081
+\]
+
+\[
+\beta=0.74
+\]
+
+\[
+\omega_0=\frac gU
+\]
+
+<p>The characteristic wind-speed reference height must be consistent with the particular PM parameterisation being used.</p>
+
+<p>The spectrum can also be expressed using its peak angular frequency:</p>
+
+\[
+\boxed{
+S_\omega(\omega)=
+\alpha g^2\omega^{-5}
+\exp\left[
+-\frac54
+\left(\frac{\omega_p}{\omega}\right)^4
+\right]
+}
+\]
+
+<h2>12.11 Derivation of the PM peak frequency</h2>
+
+<div class="derivation">
+
+<p>Take the logarithm of the classical spectrum:</p>
+
+\[
+\ln S=
+\ln(\alpha g^2)
+-5\ln\omega
+-\beta\omega_0^4\omega^{-4}
+\]
+
+<p>Differentiate with respect to angular frequency:</p>
+
+\[
+\frac{d\ln S}{d\omega}
+=
+-\frac5\omega
++
+4\beta\omega_0^4\omega^{-5}
+\]
+
+<p>At the spectral maximum:</p>
+
+\[
+-\frac5{\omega_p}
++
+4\beta\omega_0^4\omega_p^{-5}
+=0
+\]
+
+<p>Multiply by the fifth power of peak frequency:</p>
+
+\[
+-5\omega_p^4+4\beta\omega_0^4=0
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+\omega_p=
+\left(\frac{4\beta}{5}\right)^{1/4}
+\omega_0
+}
+\]
+
+</div>
+
+<h2>12.12 Modified PM spectrum</h2>
+
+<p>For engineering applications, a convenient two-parameter PM-shaped spectrum uses specified significant wave height and peak frequency:</p>
+
+\[
+\boxed{
+S_f(f)=
+\frac5{16}H_{m0}^2f_p^4f^{-5}
+\exp\left[
+-\frac54
+\left(\frac{f_p}{f}\right)^4
+\right]
+}
+\]
+
+<p>This formulation is normalised so that:</p>
+
+\[
+\int_0^\infty S_f(f)\,df
+=
+\frac{H_{m0}^2}{16}
+\]
+
+<h2>12.13 JONSWAP spectrum</h2>
+
+<p>The JONSWAP spectrum was developed to represent growing, fetch-limited wind seas.</p>
+
+<p>Compared with the PM shape, it includes additional energy concentration around the spectral peak.</p>
+
+\[
+\boxed{
+S_J(\omega)=
+\alpha g^2\omega^{-5}
+\exp\left[
+-\frac54
+\left(\frac{\omega_p}{\omega}\right)^4
+\right]
+\gamma^{r(\omega)}
+}
+\]
+
+<p>Where:</p>
+
+\[
+\boxed{
+r(\omega)=
+\exp\left[
+-\frac{(\omega-\omega_p)^2}
+{2\sigma_J^2\omega_p^2}
+\right]
+}
+\]
+
+<p>The spectral width parameter is commonly:</p>
+
+\[
+\sigma_J=
+\begin{cases}
+0.07,&amp;\omega\leq\omega_p\\
+0.09,&amp;\omega&gt;\omega_p
+\end{cases}
+\]
+
+<p>The parameter gamma is the peak enhancement factor.</p>
+
+<p>A frequently used representative value is:</p>
+
+\[
+\gamma=3.3
+\]
+
+<p>However, gamma depends on the sea state and is not universally fixed.</p>
+
+<p>When gamma equals one, the enhancement disappears and the underlying PM-shaped spectrum is recovered.</p>
+
+<h2>12.14 PM versus JONSWAP</h2>
+
+<table>
+<tr><th>Property</th><th>PM</th><th>JONSWAP</th></tr>
+<tr><td>Sea development</td><td>Fully developed idealisation</td><td>Fetch-limited growth</td></tr>
+<tr><td>Spectral peak</td><td>Relatively broad</td><td>Enhanced and narrower</td></tr>
+<tr><td>Peak enhancement</td><td>1</td><td>Often greater than 1</td></tr>
+<tr><td>Applications</td><td>Idealised developed wind seas</td><td>Offshore environmental design and growing wind seas</td></tr>
+</table>
+
+<p>Neither spectrum necessarily represents a mixed wind-sea and swell condition adequately using a single peak.</p>
+
+<h2>12.15 Spectrum normalisation</h2>
+
+<p>Suppose a spectral shape is constructed as:</p>
+
+\[
+\widetilde S(f)
+\]
+
+<p>Its integrated variance is:</p>
+
+\[
+\widetilde m_0=
+\int_0^\infty\widetilde S(f)\,df
+\]
+
+<p>For a prescribed significant wave height, the required variance is:</p>
+
+\[
+m_{0,\mathrm{target}}=
+\frac{H_{m0}^2}{16}
+\]
+
+<p>Define the normalisation factor:</p>
+
+\[
+C=
+\frac{m_{0,\mathrm{target}}}
+{\widetilde m_0}
+\]
+
+<p>Then:</p>
+
+\[
+\boxed{
+S(f)=C\widetilde S(f)
+}
+\]
+
+<p>This is particularly useful when constructing numerical JONSWAP spectra for a specified Hm0, Tp and gamma.</p>
+
+<h2>12.16 Interactive PM and JONSWAP laboratory</h2>
+
+<div class="engineering-application">
+
+<label>Significant wave height (m)
+<input id="sp-H" type="number" value="4" min="0.1">
+</label>
+
+<label>Peak period (s)
+<input id="sp-T" type="number" value="10" min="0.1">
+</label>
+
+<label>Peak enhancement gamma
+<input id="sp-gamma" type="range"
+min="1" max="7" step="0.1" value="3.3">
+</label>
+
+<svg viewBox="0 0 720 330" width="100%">
+
+<path d="M55 25 V270 H690"
+stroke="currentColor" fill="none"/>
+
+<path id="sp-pm"
+d="M55 270 H690"
+stroke="#2563eb" stroke-width="2.5" fill="none"/>
+
+<path id="sp-jon"
+d="M55 270 H690"
+stroke="#ea580c" stroke-width="3" fill="none"/>
+
+<g fill="currentColor" font-size="13">
+<text x="55" y="15">Spectral density (m²/Hz)</text>
+<text x="280" y="315">Frequency (Hz)</text>
+<text x="55" y="290">0</text>
+<text id="sp-xmax" x="650" y="290">0.5</text>
+<text x="450" y="20" fill="#2563eb">PM</text>
+<text x="510" y="20" fill="#ea580c">JONSWAP</text>
+<text id="sp-ymax" x="5" y="32">0</text>
+</g>
+
+</svg>
+
+<button onclick="
+var H=Number(document.getElementById('sp-H').value);
+var T=Number(document.getElementById('sp-T').value);
+var gamma=Number(document.getElementById('sp-gamma').value);
+var out=document.getElementById('sp-result');
+if(![H,T,gamma].every(Number.isFinite)||Math.min(H,T)&lt;=0){
+out.textContent='Invalid inputs.';
+return;
+}
+var fp=1/T;
+var fmax=5*fp;
+var df=fmax/800;
+var pm=[];
+var jon=[];
+var mp=0;
+var mj=0;
+for(var i=0;i&lt;800;i++){
+var f=(i+0.5)*df;
+var base=Math.pow(f/fp,-5)*Math.exp(-1.25*Math.pow(fp/f,4));
+var sigma=f&lt;=fp?0.07:0.09;
+var r=Math.exp(-0.5*Math.pow((f-fp)/(sigma*fp),2));
+var enhanced=base*Math.pow(gamma,r);
+pm.push(base);
+jon.push(enhanced);
+mp+=base*df;
+mj+=enhanced*df;
+}
+var target=H*H/16;
+pm=pm.map(function(v){return v*target/mp;});
+jon=jon.map(function(v){return v*target/mj;});
+var ymax=Math.max.apply(null,pm.concat(jon))*1.05;
+var p1='';
+var p2='';
+for(var i=0;i&lt;800;i++){
+var x=55+635*(i+0.5)/800;
+var prefix=i===0?'M':' L';
+p1+=prefix+x+' '+(270-245*pm[i]/ymax);
+p2+=prefix+x+' '+(270-245*jon[i]/ymax);
+}
+document.getElementById('sp-pm').setAttribute('d',p1);
+document.getElementById('sp-jon').setAttribute('d',p2);
+document.getElementById('sp-xmax').textContent=fmax.toFixed(3);
+document.getElementById('sp-ymax').textContent=ymax.toFixed(1);
+out.textContent=
+'Gamma = '+gamma.toFixed(1)+' | '+
+'Peak frequency = '+fp.toFixed(3)+' Hz | '+
+'Target variance = '+target.toFixed(3)+' m² | '+
+'Both spectra are normalised to the same significant wave height.';
+">Generate spectra</button>
+
+<p id="sp-result">Adjust the sea-state parameters.</p>
+
+</div>
+
+<h2>12.17 Python: Generate a normalised JONSWAP spectrum</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import trapezoid
+
+def jonswap(f,Hs,Tp,gamma=3.3):
+
+    f = np.asarray(f,dtype=float)
+
+    if f.ndim != 1 or f.size &lt; 2:
+        raise ValueError("Invalid frequency grid")
+
+    if np.any(f &lt;= 0):
+        raise ValueError("Frequencies must be positive")
+
+    if np.any(np.diff(f) &lt;= 0):
+        raise ValueError("Frequency grid must increase")
+
+    if not np.all(np.isfinite(f)):
+        raise ValueError("Nonfinite frequencies")
+
+    if not all(
+        np.isfinite(v)
+        for v in (Hs,Tp,gamma)
+    ):
+        raise ValueError("Nonfinite parameters")
+
+    if min(Hs,Tp) &lt;= 0 or gamma &lt; 1:
+        raise ValueError("Invalid sea state")
+
+    fp = 1/Tp
+
+    sigma = np.where(
+        f &lt;= fp,
+        0.07,
+        0.09
+    )
+
+    r = np.exp(
+        -0.5*((f-fp)/(sigma*fp))**2
+    )
+
+    base = (
+        (f/fp)**(-5)
+        *np.exp(-1.25*(fp/f)**4)
+    )
+
+    shape = base*gamma**r
+
+    m0 = trapezoid(shape,f)
+
+    if m0 &lt;= 0 or not np.isfinite(m0):
+        raise ValueError("Invalid spectral integral")
+
+    target = Hs**2/16
+
+    return shape*target/m0
+
+
+f = np.linspace(0.01,1.0,3000)
+
+Hs = 4.0
+Tp = 10.0
+
+S_pm = jonswap(f,Hs,Tp,gamma=1)
+
+S_jon = jonswap(f,Hs,Tp,gamma=3.3)
+
+plt.plot(f,S_pm,label="PM-shaped")
+
+plt.plot(f,S_jon,label="JONSWAP")
+
+plt.xlabel("Frequency (Hz)")
+
+plt.ylabel("Spectral density (m²/Hz)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>12.18 Python: Calculate spectral moments</h2>
+
+<p>Use the spectrum generated in the previous section.</p>
+
+<pre><code class="language-python">def spectral_moment(f,S,n):
+
+    return trapezoid(
+        f**n*S,
+        f
+    )
+
+m0 = spectral_moment(f,S_jon,0)
+
+m1 = spectral_moment(f,S_jon,1)
+
+m2 = spectral_moment(f,S_jon,2)
+
+m_minus1 = spectral_moment(f,S_jon,-1)
+
+Hm0 = 4*np.sqrt(m0)
+
+Tm01 = m0/m1
+
+Tm02 = np.sqrt(m0/m2)
+
+Te = m_minus1/m0
+
+Tp_est = 1/f[np.argmax(S_jon)]
+
+print("Hm0:",Hm0)
+
+print("Peak period:",Tp_est)
+
+print("Mean spectral period:",Tm01)
+
+print("Zero-crossing period:",Tm02)
+
+print("Energy period:",Te)
+
+assert np.isclose(
+    Hm0,Hs,
+    rtol=1e-8
+)
+</code></pre>
+
+<h2>12.19 Synthesising waves from a spectrum</h2>
+
+<p>Once the spectrum is known, construct an irregular wave record by discretising the frequency axis.</p>
+
+\[
+a_j=\sqrt{2S(f_j)\Delta f}
+\]
+
+<p>Assign random phases:</p>
+
+\[
+\alpha_j\sim U(0,2\pi)
+\]
+
+<p>Then:</p>
+
+\[
+\boxed{
+\eta(t)=
+\sum_j
+a_j\cos(2\pi f_jt+\alpha_j)
+}
+\]
+
+<p>Different random phase seeds produce different wave realisations with approximately the same statistical properties.</p>
+
+<h2>12.20 Python: Spectral wave synthesis</h2>
+
+<pre><code class="language-python">rng = np.random.default_rng(42)
+
+f = np.linspace(0.01,1.0,1000)
+
+S = jonswap(
+    f,
+    Hs=4,
+    Tp=10,
+    gamma=3.3
+)
+
+df = f[1]-f[0]
+
+weights = np.full_like(f,df)
+
+weights[0] *= 0.5
+weights[-1] *= 0.5
+
+a = np.sqrt(2*S*weights)
+
+phase = rng.uniform(
+    0,2*np.pi,len(f)
+)
+
+t = np.arange(0,1800,0.25)
+
+eta = np.zeros_like(t)
+
+for aj,fj,pj in zip(a,f,phase):
+
+    eta += aj*np.cos(
+        2*np.pi*fj*t+pj
+    )
+
+eta -= eta.mean()
+
+plt.plot(t[:1200],eta[:1200])
+
+plt.xlabel("Time (s)")
+plt.ylabel("Surface elevation (m)")
+
+plt.grid(alpha=0.3)
+plt.show()
+
+print("Estimated Hm0:",
+      4*eta.std())
+</code></pre>
+
+<h2>12.21 Spectral estimation from measurements</h2>
+
+<p>A measured wave elevation record can be analysed using Fourier transforms.</p>
+
+<p>The discrete Fourier transform is:</p>
+
+\[
+X_k=
+\sum_{n=0}^{N-1}
+\eta_n
+e^{-i2\pi kn/N}
+\]
+
+<p>The Fourier coefficients describe the amplitude and phase contributions at discrete frequencies.</p>
+
+<p>A power spectral density estimate is obtained from appropriately normalised squared Fourier magnitudes.</p>
+
+<p>Welch's method improves statistical stability by averaging windowed periodograms from overlapping record segments.</p>
+
+<h2>12.22 Sampling requirements</h2>
+
+<p>If the sampling interval is delta t:</p>
+
+\[
+f_s=\frac1{\Delta t}
+\]
+
+<p>The Nyquist frequency is:</p>
+
+\[
+\boxed{f_N=\frac{f_s}{2}}
+\]
+
+<p>Frequencies above the Nyquist limit can alias into lower frequencies.</p>
+
+<p>For a record of duration Tr, the basic Fourier frequency spacing is:</p>
+
+\[
+\boxed{\Delta f=\frac1{T_r}}
+\]
+
+<p>Longer records provide finer frequency resolution. Welch averaging trades some frequency resolution for reduced estimation variability.</p>
+
+<h2>12.23 Python: Estimate the measured spectrum</h2>
+
+<pre><code class="language-python">from scipy.signal import welch
+
+dt = t[1]-t[0]
+
+fs = 1/dt
+
+f_est,S_est = welch(
+    eta,
+    fs=fs,
+    window="hann",
+    nperseg=1024,
+    noverlap=512,
+    detrend="constant",
+    scaling="density"
+)
+
+m0_est = trapezoid(
+    S_est,
+    f_est
+)
+
+print("Spectral Hm0:",
+      4*np.sqrt(m0_est))
+
+plt.plot(
+    f,
+    S,
+    label="Target spectrum"
+)
+
+plt.plot(
+    f_est,
+    S_est,
+    label="Estimated spectrum"
+)
+
+plt.xlim(0,0.5)
+
+plt.xlabel("Frequency (Hz)")
+
+plt.ylabel("Spectral density (m²/Hz)")
+
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>12.24 Directional wave spectra</h2>
+
+<p>Real ocean waves propagate in multiple directions.</p>
+
+<p>A directional wave spectrum distributes elevation variance across frequency and propagation angle.</p>
+
+\[
+S(f,\theta)
+\]
+
+<p>The total variance is:</p>
+
+\[
+\boxed{
+m_0=
+\int_0^\infty
+\int_{-\pi}^{\pi}
+S(f,\theta)\,d\theta\,df
+}
+\]
+
+<p>A common representation is:</p>
+
+\[
+\boxed{
+S(f,\theta)=S(f)D(f,\theta)
+}
+\]
+
+<p>The directional spreading function must satisfy:</p>
+
+\[
+\boxed{
+\int_{-\pi}^{\pi}
+D(f,\theta)\,d\theta=1
+}
+\]
+
+<p>For simplified engineering calculations, frequency and direction are sometimes treated as independent:</p>
+
+\[
+S(f,\theta)=S(f)D(\theta)
+\]
+
+<p>This assumption is imperfect because swell and wind waves can have different directional spreading, and spreading can vary with frequency.</p>
+
+<h2>12.25 Cosine directional spreading</h2>
+
+<p>A simple directional spreading model is:</p>
+
+\[
+D(\theta)=
+C_s\cos^{2s}
+\left(
+\frac{\theta-\theta_0}{2}
+\right)
+\]
+
+<p>The angular difference is interpreted periodically over a complete directional circle.</p>
+
+<p>The parameter s controls directional concentration.</p>
+
+<ul>
+<li>Small s: broad directional spreading.</li>
+<li>Large s: narrow directional spreading.</li>
+</ul>
+
+<p>The normalisation constant satisfies:</p>
+
+\[
+C_s^{-1}=
+\int_{-\pi}^{\pi}
+\cos^{2s}\left(\frac{\theta}{2}\right)
+d\theta
+\]
+
+<p>Using the gamma function:</p>
+
+\[
+\boxed{
+C_s=
+\frac{\Gamma(s+1)}
+{2\sqrt{\pi}\Gamma(s+1/2)}
+}
+\]
+
+<p>Other spreading formulations are also used in engineering standards.</p>
+
+<h2>12.26 Directional wave-number components</h2>
+
+<p>For a component travelling at angle theta relative to the positive x-axis:</p>
+
+\[
+k_x=k\cos\theta
+\]
+
+\[
+k_y=k\sin\theta
+\]
+
+<p>The phase is:</p>
+
+\[
+\psi=
+k(x\cos\theta+y\sin\theta)
+-\omega t+\alpha
+\]
+
+<p>The directional surface elevation becomes:</p>
+
+\[
+\boxed{
+\eta(x,y,t)=
+\sum_i\sum_j
+a_{ij}
+\cos[
+k_i(x\cos\theta_j+y\sin\theta_j)
+-\omega_it+\alpha_{ij}
+]
+}
+\]
+
+<p>The component amplitudes are:</p>
+
+\[
+\boxed{
+a_{ij}=
+\sqrt{
+2S(f_i,\theta_j)
+\Delta f\Delta\theta
+}
+}
+\]
+
+<p>Angular increments must be expressed consistently with the directional spectrum, normally in radians.</p>
+
+<h2>12.27 Python: Directional spreading</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import trapezoid
+
+theta = np.linspace(
+    -np.pi,np.pi,721
+)
+
+theta0 = np.deg2rad(30)
+
+difference = (
+    (theta-theta0+np.pi)
+    %(2*np.pi)-np.pi
+)
+
+fig,ax = plt.subplots(
+    subplot_kw={"projection":"polar"}
+)
+
+for s in [2,10,40]:
+
+    D = np.cos(
+        difference/2
+    )**(2*s)
+
+    D /= trapezoid(D,theta)
+
+    ax.plot(
+        theta,
+        D,
+        label="s = %s" % s
+    )
+
+    assert np.isclose(
+        trapezoid(D,theta),
+        1
+    )
+
+ax.legend()
+plt.show()
+</code></pre>
+
+<h2>12.28 Python: Generate a directional ocean surface</h2>
+
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq
+
+rng = np.random.default_rng(10)
+
+g = 9.81
+d = 50.0
+
+f = np.linspace(0.05,0.5,60)
+
+S = jonswap(
+    f,
+    Hs=4,
+    Tp=10,
+    gamma=3.3
+)
+
+df = f[1]-f[0]
+
+frequency_weights = np.full_like(f,df)
+
+frequency_weights[0] *= 0.5
+frequency_weights[-1] *= 0.5
+
+theta = np.linspace(
+    -np.pi,
+    np.pi,
+    24,
+    endpoint=False
+)
+
+dtheta = 2*np.pi/len(theta)
+
+D = np.cos(theta/2)**20
+
+D /= D.sum()*dtheta
+
+x = np.linspace(0,200,100)
+
+y = np.linspace(0,200,100)
+
+X,Y = np.meshgrid(x,y)
+
+eta = np.zeros_like(X)
+
+time = 0.0
+
+for i,fi in enumerate(f):
+
+    omega = 2*np.pi*fi
+
+    def residual(k):
+        return g*k*np.tanh(k*d)-omega**2
+
+    upper = max(
+        omega**2/g,
+        omega/np.sqrt(g*d),
+        1/d
+    )
+
+    while residual(upper) &lt; 0:
+        upper *= 2
+
+    k = brentq(residual,0,upper)
+
+    for j,angle in enumerate(theta):
+
+        a = np.sqrt(
+            2*S[i]*D[j]
+            *frequency_weights[i]*dtheta
+        )
+
+        phase = rng.uniform(0,2*np.pi)
+
+        eta += a*np.cos(
+            k*(X*np.cos(angle)+Y*np.sin(angle))
+            -omega*time+phase
+        )
+
+fig = plt.figure()
+
+ax = fig.add_subplot(
+    111,
+    projection="3d"
+)
+
+ax.plot_surface(
+    X,Y,eta,
+    cmap="viridis",
+    linewidth=0
+)
+
+ax.set_xlabel("x (m)")
+ax.set_ylabel("y (m)")
+ax.set_zlabel("Elevation (m)")
+
+plt.show()
+</code></pre>
+
+<h2>12.29 Spectral wave power</h2>
+
+<p>Each frequency component carries an energy contribution proportional to its variance.</p>
+
+<p>For unidirectional linear waves without current:</p>
+
+\[
+\boxed{
+P=
+\rho g
+\int_0^\infty
+S(f)c_g(f)\,df
+}
+\]
+
+<p>In deep water:</p>
+
+\[
+c_g(f)=\frac{g}{4\pi f}
+\]
+
+<p>Therefore:</p>
+
+\[
+P=
+\frac{\rho g^2}{4\pi}
+\int_0^\infty
+\frac{S(f)}f\,df
+\]
+
+<p>Recognise the negative-first spectral moment:</p>
+
+\[
+\boxed{
+P=\frac{\rho g^2}{4\pi}m_{-1}
+}
+\]
+
+<p>Since:</p>
+
+\[
+m_{-1}=T_em_0
+\]
+
+\[
+m_0=\frac{H_{m0}^2}{16}
+\]
+
+<p>We obtain:</p>
+
+\[
+\boxed{
+P=
+\frac{\rho g^2H_{m0}^2T_e}{64\pi}
+}
+\]
+
+<p>For directional waves, the energy flux is a vector obtained by integrating the directional group velocity contributions.</p>
+
+<h2>12.30 Structural response spectra</h2>
+
+<p>For a linear system, a response amplitude operator relates the response amplitude to the incident wave amplitude.</p>
+
+\[
+RAO(f)=
+\frac{\text{Response amplitude}}
+{\text{Incident wave amplitude}}
+\]
+
+<p>The corresponding response spectrum is:</p>
+
+\[
+\boxed{
+S_R(f)=|RAO(f)|^2S_\eta(f)
+}
+\]
+
+<p>The response variance is:</p>
+
+\[
+\boxed{
+\sigma_R^2=
+\int_0^\infty S_R(f)\,df
+}
+\]
+
+<p>For a directional sea:</p>
+
+\[
+\sigma_R^2=
+\int_0^\infty
+\int_{-\pi}^{\pi}
+|RAO(f,\theta)|^2
+S(f,\theta)\,d\theta\,df
+\]
+
+<p>This framework is important for:</p>
+
+<ul>
+<li>Floating platform motions.</li>
+<li>Offshore structural dynamic response.</li>
+<li>Mooring tension analysis.</li>
+<li>Fatigue assessment.</li>
+<li>Wave energy conversion.</li>
+</ul>
+
+<div class="warning">
+
+<p>The simple RAO spectral relationship requires a linear response model. Nonlinear Morison drag, slamming and other nonlinear loads cannot generally be represented by a single linear transfer function without further approximation.</p>
+
+</div>
+
+<h2>12.31 Examination questions</h2>
+
+<h3>Question 1</h3>
+
+<p>A one-sided spectrum has integrated variance of 2.25 square metres. Calculate Hm0.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+H_{m0}=4\sqrt{2.25}
+\]
+
+\[
+\boxed{H_{m0}=6\ \mathrm m}
+\]
+
+</details>
+
+<h3>Question 2</h3>
+
+<p>A spectral component has density 3 square metres per hertz and frequency interval 0.01 Hz. Calculate its amplitude.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+a=\sqrt{2S\Delta f}
+\]
+
+\[
+a=\sqrt{2(3)(0.01)}
+\]
+
+\[
+\boxed{a=0.245\ \mathrm m}
+\]
+
+</details>
+
+<h3>Question 3</h3>
+
+<p>Explain the difference between PM and JONSWAP spectra.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>PM represents an idealised fully developed wind sea. JONSWAP includes a peak enhancement factor to represent the stronger spectral concentration associated with growing, fetch-limited seas. A JONSWAP spectrum with gamma equal to one recovers the underlying PM-shaped spectrum.</p>
+
+</details>
+
+<h3>Question 4</h3>
+
+<p>Why must the directional spreading function integrate to unity?</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+<p>Directionality redistributes the frequency-dependent variance across propagation angles. Normalisation ensures that integrating the directional spectrum over all directions recovers the original frequency spectrum without artificially adding or removing variance.</p>
+
+</details>
+
+<h3>Question 5</h3>
+
+<p>Calculate the Nyquist frequency for a wave sensor sampling every 0.25 seconds.</p>
+
+<details>
+<summary>Reveal solution</summary>
+
+\[
+f_s=\frac1{0.25}=4\ \mathrm{Hz}
+\]
+
+\[
+\boxed{f_N=2\ \mathrm{Hz}}
+\]
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+m_n=\int_0^\infty f^nS(f)\,df
+\]
+
+\[
+H_{m0}=4\sqrt{m_0}
+\]
+
+\[
+T_{m01}=\frac{m_0}{m_1}
+\]
+
+\[
+T_{m02}=\sqrt{\frac{m_0}{m_2}}
+\]
+
+\[
+T_e=\frac{m_{-1}}{m_0}
+\]
+
+\[
+a_j=\sqrt{2S(f_j)\Delta f}
+\]
+
+\[
+S(f,\theta)=S(f)D(f,\theta)
+\]
+
+\[
+S_R(f)=|RAO(f)|^2S_\eta(f)
+\]
+
+</div>
+
+<div class="chapter-summary">
+
+<h2>Wave Mechanics — Module Completion</h2>
+
+<p>You have now covered regular linear waves, wave dispersion, particle kinematics, pressure, energy transport, coastal transformation, nonlinear waves, random seas and directional spectral analysis.</p>
+
+<p>These concepts form the foundation for hydrodynamic loading, coastal engineering, offshore structural design and environmental fluid mechanics.</p>
+
+</div>
+
+`);
