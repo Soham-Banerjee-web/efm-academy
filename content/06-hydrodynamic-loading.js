@@ -8053,3 +8053,4672 @@ k(\Delta x\cos\alpha+\Delta y\sin\alpha)
 </div>
 
 `);
+registerLesson(
+"Hydrodynamic Loading · CIVE70080",
+"Overturning moment",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand moments and structural equilibrium.</li>
+<li>Calculate moments from distributed hydrodynamic forces.</li>
+<li>Derive analytical drag and inertia moments.</li>
+<li>Calculate the contribution of vertical forces.</li>
+<li>Understand foundation load transfer.</li>
+<li>Evaluate the influence of changing water depth.</li>
+</ul>
+</div>
+
+<h2>9.1 Physical meaning of overturning moment</h2>
+
+<p>When waves and currents exert horizontal forces on
+an offshore structure, those forces tend to rotate
+the structure about its foundation.</p>
+
+<p>The rotational effect of a force is called its moment.</p>
+
+\[
+\boxed{\mathbf M=\mathbf r\times\mathbf F}
+\]
+
+<p>For a perpendicular force acting at a distance h
+from the reference point:</p>
+
+\[
+\boxed{M=Fh}
+\]
+
+<p>The SI unit of moment is N m.</p>
+
+<svg viewBox="0 0 700 420" width="100%">
+<defs>
+<marker id="otArrow" markerWidth="8" markerHeight="8"
+refX="6" refY="3" orient="auto">
+<path d="M0 0 L6 3 L0 6 Z" fill="#2563eb"/>
+</marker>
+</defs>
+
+<rect x="0" y="80" width="700" height="280"
+fill="#3b82f6" fill-opacity=".09"/>
+
+<line x1="0" y1="80" x2="700" y2="80"
+stroke="#2563eb" stroke-dasharray="6 4"/>
+
+<rect x="300" y="35" width="55" height="325"
+fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+
+<rect x="220" y="360" width="215" height="20"
+fill="#64748b"/>
+
+<g stroke="#2563eb" stroke-width="3"
+marker-end="url(#otArrow)">
+<line x1="70" y1="105" x2="290" y2="105"/>
+<line x1="120" y1="150" x2="290" y2="150"/>
+<line x1="165" y1="195" x2="290" y2="195"/>
+<line x1="200" y1="240" x2="290" y2="240"/>
+<line x1="230" y1="285" x2="290" y2="285"/>
+<line x1="250" y1="330" x2="290" y2="330"/>
+</g>
+
+<line x1="355" y1="170" x2="535" y2="170"
+stroke="#dc2626" stroke-width="4"
+marker-end="url(#otArrow)"/>
+
+<line x1="420" y1="170" x2="420" y2="360"
+stroke="#64748b" stroke-dasharray="5 4"/>
+
+<path d="M270 335 A70 70 0 0 1 390 320"
+stroke="#dc2626" stroke-width="3"
+fill="none" marker-end="url(#otArrow)"/>
+
+<g fill="currentColor" font-size="15">
+<text x="25" y="65">Still water level</text>
+<text x="450" y="155">Resultant force</text>
+<text x="430" y="265">Lever arm</text>
+<text x="225" y="405">Foundation reference point</text>
+<text x="45" y="190">Distributed load</text>
+</g>
+</svg>
+
+<h2>9.2 Vector moment formulation</h2>
+
+<p>Let the reference point be:</p>
+
+\[
+\mathbf r_0=(x_0,y_0,z_0).
+\]
+
+<p>The position relative to this reference is:</p>
+
+\[
+\mathbf r'=\mathbf r-\mathbf r_0.
+\]
+
+<p>For a force:</p>
+
+\[
+\mathbf F=(F_x,F_y,F_z),
+\]
+
+<p>the cross product gives:</p>
+
+\[
+\boxed{
+\mathbf M=
+\begin{pmatrix}
+y'F_z-z'F_y\\
+z'F_x-x'F_z\\
+x'F_y-y'F_x
+\end{pmatrix}
+}
+\]
+
+<p>For waves propagating along the x-direction,
+the principal overturning moment is commonly
+the moment about the y-axis:</p>
+
+\[
+\boxed{M_y=z'F_x-x'F_z}
+\]
+
+<p>This equation shows that both horizontal and
+vertical forces can contribute to overturning.</p>
+
+<div class="warning">
+<p>Do not automatically discard vertical forces.
+A vertical force acting away from the reference
+axis has a horizontal lever arm.</p>
+</div>
+
+<h2>9.3 Distributed moment</h2>
+
+<p>Consider a differential member length ds.</p>
+
+\[
+d\mathbf F=\mathbf f(s,t)\,ds.
+\]
+
+<p>Its differential moment is:</p>
+
+\[
+d\mathbf M=
+[\mathbf r(s)-\mathbf r_0]\times
+\mathbf f(s,t)\,ds.
+\]
+
+<p>Integrating along the member:</p>
+
+\[
+\boxed{
+\mathbf M(t)=
+\int_L
+[\mathbf r(s)-\mathbf r_0]
+\times\mathbf f(s,t)\,ds
+}
+\]
+
+<p>For a vertical cylinder with horizontal loading,
+using z measured from still water level:</p>
+
+\[
+\boxed{
+M_y(t)=
+\int_{-d}^{0}(z+d)f_x(z,t)\,dz
+}
+\]
+
+<h2>9.4 Uniform current overturning moment</h2>
+
+<p>For a constant current U:</p>
+
+\[
+f_D=\frac12\rho C_DDU|U|.
+\]
+
+<p>The overturning moment is:</p>
+
+\[
+M_D=
+\frac12\rho C_DDU|U|
+\int_{-d}^{0}(z+d)\,dz.
+\]
+
+<p>Introduce the seabed-based coordinate:</p>
+
+\[
+y=z+d.
+\]
+
+<p>The integration becomes:</p>
+
+\[
+M_D=
+\frac12\rho C_DDU|U|
+\int_0^d y\,dy.
+\]
+
+\[
+\int_0^d y\,dy=\frac{d^2}{2}.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+M_D=\frac14\rho C_DDd^2U|U|
+}
+\]
+
+<p>The total force is:</p>
+
+\[
+F_D=\frac12\rho C_DDdU|U|.
+\]
+
+<p>Hence the effective lever arm is:</p>
+
+\[
+\boxed{\frac{M_D}{F_D}=\frac d2}
+\]
+
+<p>A uniform distributed load acts through the
+midpoint of the submerged column.</p>
+
+<h2>9.5 Worked example: steady current</h2>
+
+<div class="worked-example">
+
+\[
+D=4\ \mathrm m,\qquad d=40\ \mathrm m
+\]
+
+\[
+U=1.6\ \mathrm{m/s}
+\]
+
+\[
+\rho=1025\ \mathrm{kg/m^3},
+\qquad C_D=1.2.
+\]
+
+<p>Force per unit length:</p>
+
+\[
+f_D=
+\frac12(1025)(1.2)(4)(1.6)^2.
+\]
+
+\[
+\boxed{f_D=6297.6\ \mathrm{N/m}}
+\]
+
+<p>Total horizontal force:</p>
+
+\[
+F_D=6297.6(40).
+\]
+
+\[
+\boxed{F_D=251.904\ \mathrm{kN}}
+\]
+
+<p>Overturning moment:</p>
+
+\[
+M_D=251904(20).
+\]
+
+\[
+\boxed{M_D=5.03808\ \mathrm{MN\,m}}
+\]
+
+<p>For four identical columns in the same uniform
+current, neglecting interaction:</p>
+
+\[
+\boxed{
+M_{\mathrm{columns}}=20.15232\ \mathrm{MN\,m}
+}
+\]
+
+</div>
+
+<h2>9.6 Wave-induced inertia moment</h2>
+
+<p>From linear wave theory:</p>
+
+\[
+u=
+a\omega
+\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\sin\psi.
+\]
+
+<p>Horizontal acceleration is:</p>
+
+\[
+\dot u=
+a\omega^2
+\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\cos\psi.
+\]
+
+<p>Using Morison's inertia term:</p>
+
+\[
+f_I=
+\rho C_MA_ca\omega^2
+\frac{\cosh[k(z+d)]}{\sinh(kd)}
+\cos\psi.
+\]
+
+<p>The moment is:</p>
+
+\[
+M_I=
+\frac{\rho C_MA_ca\omega^2\cos\psi}
+{\sinh(kd)}
+\int_0^d y\cosh(ky)\,dy.
+\]
+
+<h3>Integration by parts</h3>
+
+<p>Use:</p>
+
+\[
+\int u\,dv=uv-\int v\,du.
+\]
+
+<p>Choose:</p>
+
+\[
+u=y,\qquad dv=\cosh(ky)\,dy.
+\]
+
+\[
+du=dy,\qquad v=\frac{\sinh(ky)}k.
+\]
+
+<p>Therefore:</p>
+
+\[
+\int y\cosh(ky)\,dy
+=
+\frac{y\sinh(ky)}k
+-\frac1k\int\sinh(ky)\,dy.
+\]
+
+\[
+=
+\frac{y\sinh(ky)}k
+-\frac{\cosh(ky)}{k^2}.
+\]
+
+<p>Evaluating the limits:</p>
+
+\[
+\int_0^d y\cosh(ky)\,dy
+=
+\frac{d\sinh(kd)}k
+-\frac{\cosh(kd)-1}{k^2}.
+\]
+
+<p>Substitution gives:</p>
+
+\[
+\boxed{
+M_I=
+\rho C_MA_ca\omega^2
+\left[
+\frac dk-
+\frac{\cosh(kd)-1}{k^2\sinh(kd)}
+\right]\cos\psi
+}
+\]
+
+<p>Using the identity:</p>
+
+\[
+\frac{\cosh q-1}{\sinh q}
+=\tanh\left(\frac q2\right),
+\]
+
+<p>the expression simplifies to:</p>
+
+\[
+\boxed{
+M_I=
+\rho C_MA_ca\omega^2
+\left[
+\frac dk-
+\frac{\tanh(kd/2)}{k^2}
+\right]\cos\psi
+}
+\]
+
+<h2>9.7 Wave-induced drag moment</h2>
+
+<p>The signed drag force is:</p>
+
+\[
+f_D=
+\frac{\rho C_DDa^2\omega^2}
+{2\sinh^2(kd)}
+\cosh^2(ky)\sin\psi|\sin\psi|.
+\]
+
+<p>Therefore:</p>
+
+\[
+M_D=
+\frac{\rho C_DDa^2\omega^2}
+{2\sinh^2(kd)}
+\sin\psi|\sin\psi|
+\int_0^d y\cosh^2(ky)\,dy.
+\]
+
+<p>Use the identity:</p>
+
+\[
+\cosh^2(ky)=\frac{1+\cosh(2ky)}2.
+\]
+
+<p>Then:</p>
+
+\[
+\int_0^d y\cosh^2(ky)\,dy
+=
+\frac12\int_0^d y\,dy
++
+\frac12\int_0^d y\cosh(2ky)\,dy.
+\]
+
+<p>The first integral gives:</p>
+
+\[
+\frac{d^2}{4}.
+\]
+
+<p>Using integration by parts for the second:</p>
+
+\[
+\boxed{
+\int_0^d y\cosh^2(ky)\,dy
+=
+\frac{d^2}{4}
++\frac{d\sinh(2kd)}{4k}
+-\frac{\cosh(2kd)-1}{8k^2}
+}
+\]
+
+<p>Define the drag moment amplitude:</p>
+
+\[
+\boxed{
+J_D=
+\frac{\rho C_DDa^2\omega^2}
+{2\sinh^2(kd)}
+\left[
+\frac{d^2}{4}
++\frac{d\sinh(2kd)}{4k}
+-\frac{\cosh(2kd)-1}{8k^2}
+\right]
+}
+\]
+
+<p>The time-dependent drag moment is:</p>
+
+\[
+\boxed{M_D=J_D\sin\psi|\sin\psi|}
+\]
+
+<h2>9.8 Maximum combined overturning moment</h2>
+
+<p>Define the inertia moment amplitude:</p>
+
+\[
+J_I=
+\rho C_MA_ca\omega^2
+\left[
+\frac dk-
+\frac{\tanh(kd/2)}{k^2}
+\right].
+\]
+
+<p>The combined moment is:</p>
+
+\[
+\boxed{
+M=J_D\sin\psi|\sin\psi|+J_I\cos\psi
+}
+\]
+
+<p>For a single vertical column under zero-mean
+sinusoidal flow:</p>
+
+\[
+\boxed{
+M_{\max}=
+\begin{cases}
+J_I,&amp;J_I\ge2J_D,\\
+J_D+\dfrac{J_I^2}{4J_D},&amp;J_I&lt;2J_D.
+\end{cases}
+}
+\]
+
+<p>When current is present or several members have
+different phases, determine the global maximum
+from the combined signed moment history.</p>
+
+<h2>9.9 Effective centre of loading</h2>
+
+<p>The effective lever arm for a distributed force
+of constant sign is:</p>
+
+\[
+\boxed{
+h_{\mathrm{eff}}=\frac MF
+}
+\]
+
+<p>For wave-induced inertia loading:</p>
+
+\[
+F_I=
+\rho C_MA_c\frac{a\omega^2}{k}\cos\psi.
+\]
+
+<p>Dividing the moment amplitude by the force
+amplitude gives:</p>
+
+\[
+\boxed{
+h_I=d-\frac{\tanh(kd/2)}k
+}
+\]
+
+<h3>Shallow-water limit</h3>
+
+<p>For small kd:</p>
+
+\[
+\tanh(kd/2)\approx kd/2.
+\]
+
+\[
+\boxed{h_I\approx d/2}
+\]
+
+<h3>Deep-water limit</h3>
+
+<p>For large kd:</p>
+
+\[
+\tanh(kd/2)\approx1.
+\]
+
+\[
+\boxed{h_I\approx d-\frac1k}
+\]
+
+<p>The effective inertia load moves towards the
+water surface as wave kinematics become more
+strongly concentrated near the surface.</p>
+
+<p>For deep-water drag, the corresponding approximate
+lever arm is:</p>
+
+\[
+\boxed{h_D\approx d-\frac1{2k}}
+\]
+
+<p>Drag is concentrated even closer to the surface
+because it depends on velocity squared.</p>
+
+<h2>9.10 Effect of increased water depth</h2>
+
+<p>For uniform current loading on a vertical column:</p>
+
+\[
+F_D\propto d,
+\qquad M_D\propto d^2.
+\]
+
+<p>Consider a water-depth increase from 40 m to 42 m.</p>
+
+\[
+\frac{F_{42}}{F_{40}}=\frac{42}{40}=1.05.
+\]
+
+\[
+\boxed{\text{Force increase}=5\%}
+\]
+
+\[
+\frac{M_{42}}{M_{40}}
+=\left(\frac{42}{40}\right)^2.
+\]
+
+\[
+\boxed{\text{Moment increase}=10.25\%}
+\]
+
+<p>These results apply to constant current velocity,
+constant coefficients and an additional submerged
+length of the same vertical cylinder.</p>
+
+<p>For wave loading, the wave number and vertical
+kinematics also change with water depth.</p>
+
+<p>The wave dispersion equation must therefore
+be solved again:</p>
+
+\[
+\omega^2=gk\tanh(kd).
+\]
+
+<h2>9.11 Foundation load transfer</h2>
+
+<p>A piled jacket does not behave exactly like a
+freely resting rigid block.</p>
+
+<p>Overturning is resisted through structural
+internal forces and foundation reactions.</p>
+
+<p>For two foundation rows separated by distance B,
+the idealised axial-force couple satisfies:</p>
+
+\[
+M=\Delta N B.
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{\Delta N=\frac MB}
+\]
+
+<p>Here Delta N is the total axial reaction change
+in each foundation row.</p>
+
+<p>For two equally loaded piles in each row:</p>
+
+\[
+\boxed{
+\Delta N_{\mathrm{pile}}=\frac{M}{2B}
+}
+\]
+
+<h3>Example</h3>
+
+\[
+M=120\ \mathrm{MN\,m},
+\qquad B=30\ \mathrm m.
+\]
+
+\[
+\Delta N_{\mathrm{row}}=\frac{120}{30}=4\ \mathrm{MN}.
+\]
+
+\[
+\boxed{
+\Delta N_{\mathrm{pile}}=2\ \mathrm{MN}
+}
+\]
+
+<p>One row experiences increased compression,
+while the opposite row experiences reduced
+compression or increased tension.</p>
+
+<p>This simplified calculation assumes symmetric
+reaction distribution and neglects pile bending,
+foundation flexibility and structural deformation.</p>
+
+<h2>9.12 Gravity restoring moment</h2>
+
+<p>For an idealised rigid gravity-supported structure
+with effective vertical weight W and base width B:</p>
+
+\[
+M_R=W\frac B2.
+\]
+
+<p>A simplified overturning safety ratio is:</p>
+
+\[
+\boxed{
+FS_{\mathrm{OT}}=\frac{M_R}{M_{\mathrm{applied}}}
+}
+\]
+
+<p>However, effective weight must account for
+buoyancy and other relevant vertical forces.</p>
+
+<div class="warning">
+<p>A large rigid-body overturning safety ratio does
+not demonstrate that a piled jacket is structurally
+safe. Member buckling, joint failure, fatigue and
+pile failure require separate assessment.</p>
+</div>
+
+<h2>9.13 Interactive overturning calculator</h2>
+
+<div class="worked-example">
+
+<label>Column diameter (m)</label>
+<input id="otD" type="number" value="4">
+
+<label>Water depth (m)</label>
+<input id="otDepth" type="number" value="40">
+
+<label>Current velocity (m/s)</label>
+<input id="otU" type="number" value="1.6" step="0.1">
+
+<label>Drag coefficient</label>
+<input id="otCD" type="number" value="1.2" step="0.1">
+
+<label>Density (kg/m³)</label>
+<input id="otRho" type="number" value="1025">
+
+<label>Number of columns</label>
+<input id="otN" type="number" value="4">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const D=get('otD');
+const d=get('otDepth');
+const U=get('otU');
+const CD=get('otCD');
+const rho=get('otRho');
+const n=get('otN');
+const out=document.getElementById('otResult');
+
+if(!(D&gt;0 &amp;&amp; d&gt;0 &amp;&amp; rho&gt;0
+&amp;&amp; CD&gt;=0 &amp;&amp; n&gt;0
+&amp;&amp; Number.isInteger(n))){
+out.textContent='Invalid physical parameters.';
+return;
+}
+
+const f=0.5*rho*CD*D*U*Math.abs(U);
+const F=f*d;
+const M=f*d*d/2;
+
+out.textContent=[
+'Distributed force: '+f.toFixed(2)+' N/m',
+'Single-column force: '+(F/1e6).toFixed(4)+' MN',
+'Single-column moment: '+(M/1e6).toFixed(4)+' MN m',
+'Total column moment: '+(n*M/1e6).toFixed(4)+' MN m',
+'Effective lever arm: '+(d/2).toFixed(2)+' m'
+].join('\n');
+">Calculate overturning moment</button>
+
+<pre id="otResult">Results appear here.</pre>
+
+</div>
+
+<h2>9.14 Python: analytical wave moments</h2>
+
+<pre><code class="language-python">
+import numpy as np
+from scipy.optimize import brentq
+
+
+def column_moment_amplitudes(
+    D, d, H, T,
+    rho=1025.0,
+    CD=1.2,
+    CM=0.8,
+    g=9.81
+):
+
+    if min(D, d, T, rho, g) &lt;= 0:
+        raise ValueError("Positive parameters required")
+
+    if min(H, CD, CM) &lt; 0:
+        raise ValueError("Invalid amplitude or coefficient")
+
+    a = H/2
+    omega = 2*np.pi/T
+
+    def residual(k):
+        return g*k*np.tanh(k*d)-omega**2
+
+    upper = omega**2/g
+
+    while residual(upper) &lt; 0:
+        upper *= 2
+
+    k = brentq(residual, 0, upper)
+
+    q = k*d
+    A = np.pi*D**2/4
+
+    JI = rho*CM*A*a*omega**2*(
+        d/k-np.tanh(q/2)/k**2
+    )
+
+    # Algebraically equivalent expression
+    # avoiding sinh(2*q) overflow.
+
+    inverse_sinh_squared = (
+        4*np.exp(-2*q)
+        /(1-np.exp(-2*q))**2
+    )
+
+    integral = (
+        d**2*inverse_sinh_squared/4
+        + d/(2*k*np.tanh(q))
+        - 1/(4*k**2)
+    )
+
+    JD = (
+        0.5*rho*CD*D*a**2*omega**2
+        *integral
+    )
+
+    return k, JD, JI
+
+
+k, JD, JI = column_moment_amplitudes(
+    D=4,
+    d=40,
+    H=12,
+    T=10
+)
+
+phase = np.linspace(0, 2*np.pi, 2001)
+
+MD = JD*np.sin(phase)*np.abs(np.sin(phase))
+MI = JI*np.cos(phase)
+
+M = MD+MI
+
+print("Wave number:", k)
+print("Drag moment amplitude:", JD/1e6)
+print("Inertia moment amplitude:", JI/1e6)
+print("Peak combined moment:", np.max(M)/1e6)
+</code></pre>
+
+<h2>9.15 Python: water-depth sensitivity</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+depth = np.linspace(20, 60, 300)
+
+rho = 1025
+CD = 1.2
+D = 4
+U = 1.6
+
+F = 0.5*rho*CD*D*U**2*depth
+
+M = 0.25*rho*CD*D*U**2*depth**2
+
+plt.plot(
+    depth,
+    F/F[np.argmin(abs(depth-40))],
+    label="Normalised force"
+)
+
+plt.plot(
+    depth,
+    M/M[np.argmin(abs(depth-40))],
+    label="Normalised moment"
+)
+
+plt.xlabel("Water depth (m)")
+plt.ylabel("Normalised loading")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>9.16 Examination practice</h2>
+
+<details>
+<summary>Question 1: Why is overturning moment
+particularly sensitive to near-surface loading?</summary>
+<p>Near-surface forces generally have larger lever
+arms about the seabed. Wave-induced velocities
+may also be greatest near the surface.</p>
+</details>
+
+<details>
+<summary>Question 2: Derive the overturning moment
+for a uniform distributed load f.</summary>
+
+\[
+M=\int_0^d fy\,dy
+=\frac{fd^2}{2}.
+\]
+
+</details>
+
+<details>
+<summary>Question 3: Water depth increases by 10%.
+Determine the change in uniform-current moment.</summary>
+
+\[
+\frac{M_2}{M_1}=1.1^2=1.21.
+\]
+
+\[
+\boxed{21\%\text{ increase}}
+\]
+
+</details>
+
+<details>
+<summary>Question 4: A vertical force of 500 kN
+acts 15 m from the foundation centre. Calculate
+its moment magnitude.</summary>
+
+\[
+|M|=500000(15).
+\]
+
+\[
+\boxed{|M|=7.5\ \mathrm{MN\,m}}
+\]
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+\mathbf M=\int_L\mathbf r'\times\mathbf f\,ds
+\]
+
+\[
+M_y=z'F_x-x'F_z
+\]
+
+\[
+M_{\mathrm{current}}=
+\frac14\rho C_DDd^2U|U|
+\]
+
+\[
+h_I=d-\frac{\tanh(kd/2)}k
+\]
+
+\[
+\Delta N_{\mathrm{row}}=\frac MB
+\]
+
+</div>
+
+`);
+registerLesson(
+"Hydrodynamic Loading · CIVE70080",
+"Jacket structures",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand offshore jacket structural geometry.</li>
+<li>Calculate local loading on different member types.</li>
+<li>Apply three-dimensional Morison loading.</li>
+<li>Calculate global base shear and overturning moments.</li>
+<li>Compare wave-only, current-only and combined loading.</li>
+<li>Assess wave direction and water-level sensitivity.</li>
+<li>Develop a reusable computational jacket model.</li>
+</ul>
+</div>
+
+<h2>10.1 Introduction to offshore jackets</h2>
+
+<p>A jacket is a tubular space-frame structure commonly
+used to support offshore installations.</p>
+
+<p>Its principal structural components are:</p>
+
+<table>
+<tr><th>Component</th><th>Principal structural function</th></tr>
+<tr><td>Vertical columns</td><td>Transfer gravity loads and
+global axial forces to foundations.</td></tr>
+<tr><td>Horizontal members</td><td>Connect columns and
+provide lateral restraint.</td></tr>
+<tr><td>Diagonal braces</td><td>Transfer shear through
+axial tension and compression.</td></tr>
+<tr><td>Foundations</td><td>Transfer structural loads
+to the supporting soil.</td></tr>
+</table>
+
+<p>Although braces have smaller diameters than columns,
+their structural importance cannot be determined
+solely from their direct hydrodynamic loading.</p>
+
+<h2>10.2 Coursework design parameters</h2>
+
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Number of columns</td><td>4</td></tr>
+<tr><td>Number of horizontal members</td><td>8</td></tr>
+<tr><td>Number of diagonal braces</td><td>4</td></tr>
+<tr><td>Column length</td><td>52 m</td></tr>
+<tr><td>Column diameter</td><td>4 m</td></tr>
+<tr><td>Horizontal member length</td><td>30 m</td></tr>
+<tr><td>Horizontal member diameter</td><td>2 m</td></tr>
+<tr><td>Diagonal brace diameter</td><td>1 m</td></tr>
+<tr><td>Design water depth</td><td>40 m</td></tr>
+<tr><td>Structural mass</td><td>8000 tonnes</td></tr>
+<tr><td>Design wave height</td><td>12 m</td></tr>
+<tr><td>Wave period</td><td>10 s</td></tr>
+<tr><td>Current velocity</td><td>1.6 m/s</td></tr>
+<tr><td>Drag coefficient</td><td>1.2</td></tr>
+<tr><td>Inertia coefficient</td><td>0.8</td></tr>
+</table>
+
+<p>Source: CIVE70080, Coursework: Design Loads
+Acting on a Jacket Structure, Autumn Term 2026.</p>
+
+<p>The seawater density of 1025 kg/m³ used in the
+following computational example is an additional
+modelling assumption.</p>
+
+<h2>10.3 Coordinate system</h2>
+
+<p>Use a fixed global Cartesian coordinate system.</p>
+
+<ul>
+<li>x: horizontal reference direction.</li>
+<li>y: transverse horizontal direction.</li>
+<li>z: vertical coordinate measured from the seabed.</li>
+</ul>
+
+<p>Unlike the previous chapters, this chapter uses
+a seabed-based vertical coordinate Z for geometry.</p>
+
+\[
+Z=0\quad\text{at the seabed}.
+\]
+
+\[
+Z=d\quad\text{at still water level}.
+\]
+
+<p>The corresponding wave-theory coordinate is:</p>
+
+\[
+\boxed{z=Z-d}
+\]
+
+<p>This convention allows the physical jacket geometry
+to remain fixed when water depth changes.</p>
+
+<h2>10.4 Column coordinates</h2>
+
+<p>For a square jacket of side length B:</p>
+
+\[
+B=30\ \mathrm m.
+\]
+
+<p>The four column positions are:</p>
+
+\[
+A=(-15,-15),
+\]
+
+\[
+B=(15,-15),
+\]
+
+\[
+C=(15,15),
+\]
+
+\[
+D=(-15,15).
+\]
+
+<p>Each physical column extends from:</p>
+
+\[
+Z=0
+\]
+
+<p>to:</p>
+
+\[
+Z=52\ \mathrm m.
+\]
+
+<svg viewBox="0 0 700 380" width="100%">
+<rect x="200" y="55" width="300" height="270"
+fill="#3b82f6" fill-opacity=".06"
+stroke="#64748b" stroke-width="3"/>
+
+<g fill="#94a3b8" stroke="#475569" stroke-width="2">
+<circle cx="200" cy="325" r="23"/>
+<circle cx="500" cy="325" r="23"/>
+<circle cx="500" cy="55" r="23"/>
+<circle cx="200" cy="55" r="23"/>
+</g>
+
+<g fill="currentColor" font-size="14">
+<text x="165" y="365">A (-15,-15)</text>
+<text x="465" y="365">B (15,-15)</text>
+<text x="465" y="20">C (15,15)</text>
+<text x="165" y="20">D (-15,15)</text>
+<text x="320" y="180">30 m</text>
+<text x="520" y="190">30 m</text>
+<text x="350" y="210">Origin</text>
+</g>
+
+<g stroke="#dc2626" stroke-width="2">
+<path d="M350 190H440L432 185M440 190L432 195"
+fill="none"/>
+<path d="M350 190V110L345 118M350 110L355 118"
+fill="none"/>
+</g>
+
+<g fill="#dc2626" font-size="15">
+<text x="445" y="190">x</text>
+<text x="355" y="105">y</text>
+</g>
+</svg>
+
+<h2>10.5 General member geometry</h2>
+
+<p>Each member is defined by two endpoints:</p>
+
+\[
+\mathbf r_1=(x_1,y_1,Z_1),
+\]
+
+\[
+\mathbf r_2=(x_2,y_2,Z_2).
+\]
+
+<p>Its length is:</p>
+
+\[
+L=|\mathbf r_2-\mathbf r_1|.
+\]
+
+<p>The unit tangent is:</p>
+
+\[
+\boxed{
+\mathbf e=
+\frac{\mathbf r_2-\mathbf r_1}{L}
+}
+\]
+
+<p>Any point along the member can be represented by:</p>
+
+\[
+\boxed{
+\mathbf r(s)=\mathbf r_1+s\mathbf e
+}
+\]
+
+\[
+0\le s\le L.
+\]
+
+<h2>10.6 Submerged member clipping</h2>
+
+<p>Only the submerged part of each member is included
+in the fixed-waterline Morison calculation.</p>
+
+<p>For the mean-waterline approximation:</p>
+
+\[
+0\le Z\le d.
+\]
+
+<p>A column extending from the seabed to 52 m has
+a submerged centreline length of 40 m when the
+water depth is 40 m.</p>
+
+<p>At a water depth of 42 m, the submerged centreline
+length becomes 42 m.</p>
+
+<p>For inclined members, the submerged length must
+be calculated using the member orientation.</p>
+
+<p>For a straight brace inclined at angle theta
+above the horizontal:</p>
+
+\[
+dZ=\sin\theta\,ds.
+\]
+
+\[
+\boxed{ds=\frac{dZ}{|\sin\theta|}}
+\]
+
+<p>Centreline clipping neglects partial cross-sectional
+immersion near the water surface.</p>
+
+<h2>10.7 Wave direction and phase</h2>
+
+<p>For wave heading alpha:</p>
+
+\[
+\mathbf e_w=
+(\cos\alpha,\sin\alpha,0).
+\]
+
+<p>The wave phase at each structural position is:</p>
+
+\[
+\boxed{
+\psi=\omega t-k(x\cos\alpha+y\sin\alpha)
+}
+\]
+
+<p>For two positions separated by vector Delta r:</p>
+
+\[
+\Delta\psi=k\mathbf e_w\cdot\Delta\mathbf r.
+\]
+
+<p>Consequently, all members must be evaluated
+using their own spatial coordinates.</p>
+
+<h2>10.8 Three-dimensional incident kinematics</h2>
+
+<p>Using the seabed-based coordinate Z:</p>
+
+\[
+u_h=
+a\omega
+\frac{\cosh(kZ)}{\sinh(kd)}
+\sin\psi.
+\]
+
+\[
+w=
+a\omega
+\frac{\sinh(kZ)}{\sinh(kd)}
+\cos\psi.
+\]
+
+<p>The wave velocity vector is:</p>
+
+\[
+\boxed{
+\mathbf u_w=
+u_h\mathbf e_w+w\mathbf e_z
+}
+\]
+
+<p>The acceleration components are:</p>
+
+\[
+a_h=
+a\omega^2
+\frac{\cosh(kZ)}{\sinh(kd)}
+\cos\psi.
+\]
+
+\[
+a_z=
+-a\omega^2
+\frac{\sinh(kZ)}{\sinh(kd)}
+\sin\psi.
+\]
+
+<p>Hence:</p>
+
+\[
+\boxed{
+\mathbf a_w=
+a_h\mathbf e_w+a_z\mathbf e_z
+}
+\]
+
+<h2>10.9 Combined wave and current loading</h2>
+
+<p>For a steady horizontal current:</p>
+
+\[
+\mathbf U_c=
+U_c(\cos\beta,\sin\beta,0).
+\]
+
+<p>The combined velocity is:</p>
+
+\[
+\boxed{\mathbf u=\mathbf u_w+\mathbf U_c}
+\]
+
+<p>Under the simplified incident-wave superposition
+model, acceleration remains:</p>
+
+\[
+\mathbf a=\mathbf a_w.
+\]
+
+<p>This neglects modification of wave dispersion and
+kinematics by the current.</p>
+
+<h2>10.10 Member-normal projection</h2>
+
+<p>For a member with unit tangent e, the component
+of velocity parallel to the member is:</p>
+
+\[
+\mathbf u_{\parallel}
+=(\mathbf u\cdot\mathbf e)\mathbf e.
+\]
+
+<p>The normal velocity is:</p>
+
+\[
+\boxed{
+\mathbf u_n=
+\mathbf u-(\mathbf u\cdot\mathbf e)\mathbf e
+}
+\]
+
+<p>Similarly:</p>
+
+\[
+\boxed{
+\mathbf a_n=
+\mathbf a-(\mathbf a\cdot\mathbf e)\mathbf e
+}
+\]
+
+<p>Using the projection matrix:</p>
+
+\[
+\mathbf P=\mathbf I-\mathbf e\mathbf e^T,
+\]
+
+\[
+\mathbf u_n=\mathbf P\mathbf u,
+\qquad
+\mathbf a_n=\mathbf P\mathbf a.
+\]
+
+<p>The resulting normal Morison force is:</p>
+
+\[
+\boxed{
+\mathbf f=
+\frac12\rho C_DD|\mathbf u_n|\mathbf u_n
++
+\rho C_MA_c\mathbf a_n
+}
+\]
+
+<h2>10.11 Vertical column loading</h2>
+
+<p>For a vertical member:</p>
+
+\[
+\mathbf e=(0,0,1).
+\]
+
+<p>Therefore:</p>
+
+\[
+\mathbf u_n=(u_x,u_y,0).
+\]
+
+<p>Vertical incident particle motion does not
+contribute to ideal normal crossflow loading
+on a perfectly vertical cylinder.</p>
+
+<p>Axial skin friction, end effects and buoyancy
+are separate loading mechanisms.</p>
+
+<h2>10.12 Horizontal member loading</h2>
+
+<p>Consider a horizontal member aligned with x:</p>
+
+\[
+\mathbf e=(1,0,0).
+\]
+
+<p>For waves propagating along x:</p>
+
+\[
+\mathbf u=(u,0,w).
+\]
+
+<p>The normal component is:</p>
+
+\[
+\boxed{\mathbf u_n=(0,0,w)}
+\]
+
+<p>Therefore the ideal horizontal normal force
+is zero, but vertical loading can remain.</p>
+
+<p>For a horizontal member aligned with y:</p>
+
+\[
+\mathbf e=(0,1,0).
+\]
+
+\[
+\boxed{\mathbf u_n=(u,0,w)}
+\]
+
+<p>Both horizontal and vertical wave kinematics
+contribute to the normal velocity magnitude.</p>
+
+<h2>10.13 Diagonal brace loading</h2>
+
+<p>For a brace in the x-Z plane:</p>
+
+\[
+\mathbf e=(\cos\theta,0,\sin\theta).
+\]
+
+<p>For incident velocity:</p>
+
+\[
+\mathbf u=(u,0,w),
+\]
+
+<p>the tangential velocity is:</p>
+
+\[
+u_{\parallel}=u\cos\theta+w\sin\theta.
+\]
+
+<p>Subtracting the tangential component:</p>
+
+\[
+u_{n,x}=
+u\sin^2\theta-w\sin\theta\cos\theta,
+\]
+
+\[
+u_{n,z}=
+w\cos^2\theta-u\sin\theta\cos\theta.
+\]
+
+<p>Alternatively, define a normal unit vector:</p>
+
+\[
+\mathbf n=(-\sin\theta,0,\cos\theta).
+\]
+
+<p>The signed normal velocity is:</p>
+
+\[
+u_n=-u\sin\theta+w\cos\theta.
+\]
+
+<p>The vector drag force is:</p>
+
+\[
+\boxed{
+\mathbf f_D=
+\frac12\rho C_DD u_n|u_n|\mathbf n
+}
+\]
+
+<p>For arbitrary three-dimensional orientations,
+the projection matrix is more convenient.</p>
+
+<h2>10.14 Global force and moment integration</h2>
+
+<p>For member j:</p>
+
+\[
+\mathbf F_j(t)=
+\int_{L_j}\mathbf f_j(s,t)\,ds.
+\]
+
+\[
+\mathbf M_j(t)=
+\int_{L_j}
+(\mathbf r_j-\mathbf r_0)
+\times\mathbf f_j(s,t)\,ds.
+\]
+
+<p>The global hydrodynamic force is:</p>
+
+\[
+\boxed{
+\mathbf F_{\mathrm{global}}(t)=
+\sum_{j=1}^{N_m}\mathbf F_j(t)
+}
+\]
+
+<p>The global moment is:</p>
+
+\[
+\boxed{
+\mathbf M_{\mathrm{global}}(t)=
+\sum_{j=1}^{N_m}\mathbf M_j(t)
+}
+\]
+
+<p>The horizontal base-shear magnitude is:</p>
+
+\[
+F_H(t)=\sqrt{F_x^2(t)+F_y^2(t)}.
+\]
+
+<p>The horizontal overturning moment magnitude is:</p>
+
+\[
+M_{\mathrm{OT}}(t)=
+\sqrt{M_x^2(t)+M_y^2(t)}.
+\]
+
+<p>The maximum values are:</p>
+
+\[
+\boxed{
+F_{H,\max}=\max_t F_H(t)
+}
+\]
+
+\[
+\boxed{
+M_{\mathrm{OT},\max}=\max_t M_{\mathrm{OT}}(t)
+}
+\]
+
+<h2>10.15 Relative member contributions</h2>
+
+<p>Divide the structure into three member groups:</p>
+
+\[
+\mathbf M_{\mathrm{global}}
+=
+\mathbf M_{\mathrm{columns}}
++
+\mathbf M_{\mathrm{horizontal}}
++
+\mathbf M_{\mathrm{diagonal}}.
+\]
+
+<p>Suppose the maximum signed y-axis moment
+occurs at time t*.</p>
+
+<p>The signed contribution of the columns is:</p>
+
+\[
+P_C=
+100\frac{M_{C,y}(t^*)}{M_y(t^*)}.
+\]
+
+<p>Similarly:</p>
+
+\[
+P_H=
+100\frac{M_{H,y}(t^*)}{M_y(t^*)},
+\]
+
+\[
+P_B=
+100\frac{M_{B,y}(t^*)}{M_y(t^*)}.
+\]
+
+<p>Provided the denominator is nonzero:</p>
+
+\[
+\boxed{P_C+P_H+P_B=100\%}
+\]
+
+<p>A negative percentage means that a member group
+opposes the total moment at that instant.</p>
+
+<div class="warning">
+<p>Do not calculate contribution percentages by
+dividing independently occurring group maxima
+by the maximum global moment.</p>
+
+<p>Independent maxima generally occur at different
+times and are not additive.</p>
+</div>
+
+<h2>10.16 Computational workflow</h2>
+
+<svg viewBox="0 0 700 550" width="100%">
+<g fill="#3b82f6" fill-opacity=".08"
+stroke="#64748b" stroke-width="1.5">
+<rect x="150" y="15" width="400" height="50" rx="7"/>
+<rect x="150" y="90" width="400" height="50" rx="7"/>
+<rect x="150" y="165" width="400" height="50" rx="7"/>
+<rect x="150" y="240" width="400" height="50" rx="7"/>
+<rect x="150" y="315" width="400" height="50" rx="7"/>
+<rect x="150" y="390" width="400" height="50" rx="7"/>
+<rect x="150" y="465" width="400" height="65" rx="7"/>
+</g>
+
+<g stroke="#64748b" stroke-width="2" fill="none">
+<path d="M350 65V90L345 83M350 90L355 83"/>
+<path d="M350 140V165L345 158M350 165L355 158"/>
+<path d="M350 215V240L345 233M350 240L355 233"/>
+<path d="M350 290V315L345 308M350 315L355 308"/>
+<path d="M350 365V390L345 383M350 390L355 383"/>
+<path d="M350 440V465L345 458M350 465L355 458"/>
+</g>
+
+<g fill="currentColor" font-size="15" text-anchor="middle">
+<text x="350" y="45">Define geometry and environmental conditions</text>
+<text x="350" y="120">Solve the wave dispersion equation</text>
+<text x="350" y="195">Clip and discretise submerged members</text>
+<text x="350" y="270">Evaluate local velocity and acceleration</text>
+<text x="350" y="345">Project onto member-normal plane</text>
+<text x="350" y="420">Integrate Morison forces and vector moments</text>
+<text x="350" y="490">Sum signed histories and determine peaks</text>
+<text x="350" y="512">Compare cases and check convergence</text>
+</g>
+</svg>
+
+<h2>10.17 Python: complete educational jacket solver</h2>
+
+<p>The following standalone Python program implements
+all three structural member groups.</p>
+
+<p>The horizontal elevations of 5 m and 47 m above
+the seabed are illustrative modelling choices.
+Verify these elevations and the brace orientations
+against the original coursework geometry before
+using the model to reproduce assessed results.</p>
+
+<pre><code class="language-python">
+from dataclasses import dataclass
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.optimize import brentq
+
+
+@dataclass
+class Member:
+
+    name: str
+    group: str
+    start: tuple
+    end: tuple
+    diameter: float
+
+
+@dataclass
+class Environment:
+
+    depth: float = 40.0
+    height: float = 12.0
+    period: float = 10.0
+
+    current: float = 1.6
+
+    wave_heading: float = 0.0
+    current_heading: float = 0.0
+
+    rho: float = 1025.0
+    gravity: float = 9.81
+
+    CD: float = 1.2
+    CM: float = 0.8
+
+
+def build_jacket(
+    width=30.0,
+    height=52.0,
+    lower=5.0,
+    upper=47.0
+):
+
+    if not 0 &lt;= lower &lt; upper &lt;= height:
+        raise ValueError("Invalid member elevations")
+
+    if width &lt;= 0:
+        raise ValueError("Invalid jacket width")
+
+    b = width/2
+
+    corners = [
+        (-b, -b),
+        ( b, -b),
+        ( b,  b),
+        (-b,  b)
+    ]
+
+    members = []
+
+    # Four vertical columns.
+
+    for i, (x, y) in enumerate(corners):
+
+        members.append(
+            Member(
+                name="Column_"+str(i+1),
+                group="columns",
+                start=(x, y, 0.0),
+                end=(x, y, height),
+                diameter=4.0
+            )
+        )
+
+    # Eight horizontal members:
+    # four at each selected elevation.
+
+    for level, z in [
+        ("Lower", lower),
+        ("Upper", upper)
+    ]:
+
+        for i in range(4):
+
+            x1, y1 = corners[i]
+            x2, y2 = corners[(i+1) % 4]
+
+            members.append(
+                Member(
+                    name=level+"_"+str(i+1),
+                    group="horizontal",
+                    start=(x1, y1, z),
+                    end=(x2, y2, z),
+                    diameter=2.0
+                )
+            )
+
+    # One diagonal brace on each face.
+
+    for i in range(4):
+
+        x1, y1 = corners[i]
+        x2, y2 = corners[(i+1) % 4]
+
+        members.append(
+            Member(
+                name="Brace_"+str(i+1),
+                group="diagonal",
+                start=(x1, y1, lower),
+                end=(x2, y2, upper),
+                diameter=1.0
+            )
+        )
+
+    return members
+
+
+def wave_number(env):
+
+    omega = 2*np.pi/env.period
+
+    def residual(k):
+
+        return (
+            env.gravity*k*np.tanh(k*env.depth)
+            - omega**2
+        )
+
+    upper = omega**2/env.gravity
+
+    while residual(upper) &lt; 0:
+
+        upper *= 2
+
+    return brentq(residual, 0, upper)
+
+
+def clip_member(member, depth):
+
+    p = np.asarray(member.start, dtype=float)
+    q = np.asarray(member.end, dtype=float)
+
+    v = q-p
+
+    if np.linalg.norm(v) == 0:
+
+        raise ValueError("Zero-length member")
+
+    if abs(v[2]) &lt; 1e-12:
+
+        if 0 &lt;= p[2] &lt;= depth:
+
+            return p, q
+
+        return None
+
+    a = -p[2]/v[2]
+    b = (depth-p[2])/v[2]
+
+    lo = max(0.0, min(a, b))
+    hi = min(1.0, max(a, b))
+
+    if hi &lt;= lo:
+
+        return None
+
+    return p+lo*v, p+hi*v
+
+
+def incident_kinematics(
+    r, t, env, k, mode
+):
+
+    x, y, Z = r.T
+
+    omega = 2*np.pi/env.period
+    a = env.height/2
+
+    alpha = np.radians(env.wave_heading)
+    beta = np.radians(env.current_heading)
+
+    ew = np.array([
+        np.cos(alpha),
+        np.sin(alpha),
+        0.0
+    ])
+
+    ec = np.array([
+        np.cos(beta),
+        np.sin(beta),
+        0.0
+    ])
+
+    phase = (
+        omega*t[None, :]
+        - k*(x*np.cos(alpha)+y*np.sin(alpha))[:, None]
+    )
+
+    # Stable hyperbolic ratios.
+
+    q = k*env.depth
+
+    denominator = -np.expm1(-2*q)
+
+    common = np.exp(k*(Z-env.depth))
+
+    C = (
+        common*(1+np.exp(-2*k*Z))
+        /denominator
+    )
+
+    S = (
+        common*(-np.expm1(-2*k*Z))
+        /denominator
+    )
+
+    velocity = np.zeros((len(r), len(t), 3))
+    acceleration = np.zeros_like(velocity)
+
+    if mode in ("wave", "combined"):
+
+        uh = a*omega*C[:, None]*np.sin(phase)
+
+        w = a*omega*S[:, None]*np.cos(phase)
+
+        ah = (
+            a*omega**2*C[:, None]*np.cos(phase)
+        )
+
+        az = (
+            -a*omega**2*S[:, None]*np.sin(phase)
+        )
+
+        velocity += uh[:, :, None]*ew
+
+        velocity[:, :, 2] += w
+
+        acceleration += ah[:, :, None]*ew
+
+        acceleration[:, :, 2] += az
+
+    if mode in ("current", "combined"):
+
+        velocity += env.current*ec
+
+    return velocity, acceleration
+
+
+def member_load(
+    member, t, env, k,
+    mode="combined",
+    n=201,
+    reference=(0, 0, 0)
+):
+
+    if mode not in ("wave", "current", "combined"):
+
+        raise ValueError("Unknown loading mode")
+
+    if n &lt; 2:
+
+        raise ValueError("At least two points required")
+
+    clipped = clip_member(member, env.depth)
+
+    if clipped is None:
+
+        zeros = np.zeros((len(t), 3))
+
+        return zeros.copy(), zeros.copy()
+
+    p, q = clipped
+
+    length = np.linalg.norm(q-p)
+
+    axis = (q-p)/length
+
+    s = np.linspace(0, length, n)
+
+    r = p+s[:, None]*axis
+
+    P = np.eye(3)-np.outer(axis, axis)
+
+    u, acceleration = incident_kinematics(
+        r, t, env, k, mode
+    )
+
+    un = u @ P
+    an = acceleration @ P
+
+    speed = np.linalg.norm(
+        un,
+        axis=-1,
+        keepdims=True
+    )
+
+    D = member.diameter
+
+    area = np.pi*D**2/4
+
+    drag = (
+        0.5*env.rho*env.CD*D
+        *speed*un
+    )
+
+    inertia = (
+        env.rho*env.CM*area*an
+    )
+
+    force_density = drag+inertia
+
+    lever = (
+        r-np.asarray(reference)
+    )[:, None, :]
+
+    moment_density = np.cross(
+        lever,
+        force_density
+    )
+
+    F = np.trapezoid(
+        force_density,
+        s,
+        axis=0
+    )
+
+    M = np.trapezoid(
+        moment_density,
+        s,
+        axis=0
+    )
+
+    return F, M
+
+
+def solve_jacket(
+    members,
+    env,
+    mode="combined",
+    n_space=201,
+    n_time=721
+):
+
+    if min(
+        env.depth,
+        env.period,
+        env.rho,
+        env.gravity
+    ) &lt;= 0:
+
+        raise ValueError("Invalid environment")
+
+    if min(env.height, env.CD, env.CM) &lt; 0:
+
+        raise ValueError("Invalid coefficients")
+
+    if min(n_space, n_time) &lt; 2:
+
+        raise ValueError("Insufficient resolution")
+
+    t = np.linspace(
+        0, env.period, n_time
+    )
+
+    k = wave_number(env)
+
+    groups = {}
+
+    for group in [
+        "columns",
+        "horizontal",
+        "diagonal"
+    ]:
+
+        groups[group] = {
+            "F": np.zeros((n_time, 3)),
+            "M": np.zeros((n_time, 3))
+        }
+
+    individual = {}
+
+    for member in members:
+
+        F, M = member_load(
+            member,
+            t,
+            env,
+            k,
+            mode,
+            n_space
+        )
+
+        groups[member.group]["F"] += F
+        groups[member.group]["M"] += M
+
+        individual[member.name] = {
+            "F": F,
+            "M": M
+        }
+
+    total_F = sum(
+        group["F"]
+        for group in groups.values()
+    )
+
+    total_M = sum(
+        group["M"]
+        for group in groups.values()
+    )
+
+    horizontal_force = np.linalg.norm(
+        total_F[:, :2],
+        axis=1
+    )
+
+    overturning = np.linalg.norm(
+        total_M[:, :2],
+        axis=1
+    )
+
+    peak_index = np.argmax(overturning)
+
+    peak_vector = total_M[peak_index, :2]
+
+    peak_magnitude = overturning[peak_index]
+
+    contributions = {}
+
+    if peak_magnitude &gt; 0:
+
+        direction = peak_vector/peak_magnitude
+
+        for name, group in groups.items():
+
+            projected = (
+                group["M"][peak_index, :2]
+                @ direction
+            )
+
+            contributions[name] = (
+                100*projected/peak_magnitude
+            )
+
+    return {
+        "time": t,
+        "k": k,
+        "wavelength": 2*np.pi/k,
+        "F": total_F,
+        "M": total_M,
+        "groups": groups,
+        "individual": individual,
+        "peak_base_shear": np.max(horizontal_force),
+        "peak_overturning": peak_magnitude,
+        "peak_time": t[peak_index],
+        "contributions": contributions
+    }
+
+
+if __name__ == "__main__":
+
+    members = build_jacket()
+
+    env = Environment()
+
+    assert len(members) == 16
+
+    for mode in ["wave", "current", "combined"]:
+
+        result = solve_jacket(
+            members,
+            env,
+            mode
+        )
+
+        print()
+        print("Loading case:", mode)
+
+        print(
+            "Wavelength:",
+            result["wavelength"]
+        )
+
+        print(
+            "Peak base shear (MN):",
+            result["peak_base_shear"]/1e6
+        )
+
+        print(
+            "Peak overturning (MN m):",
+            result["peak_overturning"]/1e6
+        )
+
+        print(
+            "Peak time:",
+            result["peak_time"]
+        )
+
+        print(
+            "Member contributions:",
+            result["contributions"]
+        )
+
+        if result["contributions"]:
+
+            assert np.isclose(
+                sum(result["contributions"].values()),
+                100.0
+            )
+
+        plt.plot(
+            result["time"],
+            result["M"][:, 1]/1e6,
+            label=mode
+        )
+
+    plt.xlabel("Time (s)")
+    plt.ylabel("Signed y-axis moment (MN m)")
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.show()
+</code></pre>
+
+<h2>10.18 Comparing water depths</h2>
+
+<p>After saving the preceding Python program as
+jacket_solver.py, use:</p>
+
+<pre><code class="language-python">
+from dataclasses import replace
+
+from jacket_solver import (
+    Environment,
+    build_jacket,
+    solve_jacket
+)
+
+members = build_jacket()
+
+base = Environment(depth=40)
+
+for depth in [40, 42]:
+
+    env = replace(base, depth=depth)
+
+    result = solve_jacket(
+        members,
+        env,
+        mode="combined"
+    )
+
+    print(
+        "Depth:", depth,
+        "Wave number:", result["k"],
+        "Peak moment:", result["peak_overturning"]/1e6
+    )
+</code></pre>
+
+<p>The physical member coordinates remain fixed.
+Only the water depth, wave number, kinematics
+and submerged member portions change.</p>
+
+<h2>10.19 Wave-heading sensitivity</h2>
+
+<pre><code class="language-python">
+from dataclasses import replace
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from jacket_solver import (
+    Environment,
+    build_jacket,
+    solve_jacket
+)
+
+members = build_jacket()
+
+base = Environment()
+
+headings = np.arange(0, 91, 5)
+
+moments = []
+
+for heading in headings:
+
+    env = replace(
+        base,
+        wave_heading=float(heading),
+        current_heading=float(heading)
+    )
+
+    result = solve_jacket(
+        members,
+        env,
+        mode="combined",
+        n_space=101,
+        n_time=361
+    )
+
+    moments.append(
+        result["peak_overturning"]/1e6
+    )
+
+plt.plot(headings, moments, marker="o")
+
+plt.xlabel("Wave and current heading (degrees)")
+plt.ylabel("Peak overturning moment (MN m)")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<p>Refine the heading interval near the largest
+computed response.</p>
+
+<p>Do not assume that a head-on wave always
+produces the most severe loading.</p>
+
+<h2>10.20 Member contribution visualisation</h2>
+
+<pre><code class="language-python">
+import matplotlib.pyplot as plt
+
+from jacket_solver import (
+    Environment,
+    build_jacket,
+    solve_jacket
+)
+
+result = solve_jacket(
+    build_jacket(),
+    Environment(),
+    mode="combined"
+)
+
+t = result["time"]
+
+for name, group in result["groups"].items():
+
+    plt.plot(
+        t,
+        group["M"][:, 1]/1e6,
+        label=name
+    )
+
+plt.plot(
+    t,
+    result["M"][:, 1]/1e6,
+    linewidth=3,
+    label="Global moment"
+)
+
+plt.axvline(
+    result["peak_time"],
+    linestyle="--",
+    label="Peak overturning instant"
+)
+
+plt.xlabel("Time (s)")
+plt.ylabel("Signed moment (MN m)")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>10.21 Three-dimensional geometry visualisation</h2>
+
+<pre><code class="language-python">
+import matplotlib.pyplot as plt
+import numpy as np
+
+from jacket_solver import build_jacket
+
+members = build_jacket()
+
+fig = plt.figure(figsize=(9, 9))
+
+ax = fig.add_subplot(
+    111,
+    projection="3d"
+)
+
+colors = {
+    "columns": "steelblue",
+    "horizontal": "slategray",
+    "diagonal": "teal"
+}
+
+for member in members:
+
+    r = np.array([
+        member.start,
+        member.end
+    ])
+
+    ax.plot(
+        r[:, 0],
+        r[:, 1],
+        r[:, 2],
+        color=colors[member.group],
+        linewidth=member.diameter+1
+    )
+
+X, Y = np.meshgrid(
+    np.linspace(-22, 22, 10),
+    np.linspace(-22, 22, 10)
+)
+
+Z = np.full_like(X, 40)
+
+ax.plot_surface(
+    X, Y, Z,
+    alpha=0.2,
+    color="royalblue"
+)
+
+ax.set_xlabel("x (m)")
+ax.set_ylabel("y (m)")
+ax.set_zlabel("Height above seabed (m)")
+
+ax.set_box_aspect((44, 44, 52))
+
+ax.set_title("Educational offshore jacket model")
+
+plt.show()
+</code></pre>
+
+<h2>10.22 Numerical verification</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+from jacket_solver import (
+    Environment,
+    build_jacket,
+    solve_jacket
+)
+
+members = build_jacket()
+
+env = Environment()
+
+# Check the current-only column moment against
+# the independent analytical solution.
+
+columns = [
+    m for m in members
+    if m.group == "columns"
+]
+
+result = solve_jacket(
+    columns,
+    env,
+    mode="current"
+)
+
+expected = (
+    4*0.25*env.rho*env.CD*4
+    *env.depth**2*env.current**2
+)
+
+assert np.allclose(
+    result["M"][:, 1],
+    expected,
+    rtol=1e-8
+)
+
+print("Analytical column moment check passed")
+
+# Spatial and temporal refinement.
+
+for n in [51, 101, 201, 401]:
+
+    result = solve_jacket(
+        members,
+        env,
+        mode="combined",
+        n_space=n,
+        n_time=721
+    )
+
+    print(
+        "Spatial points:", n,
+        "Moment:", result["peak_overturning"]/1e6
+    )
+</code></pre>
+
+<h2>10.23 Structural resistance and failure mechanisms</h2>
+
+<p>Hydrodynamic loading is only one side of the
+structural design problem.</p>
+
+<p>After determining applied forces and moments,
+a structural model must determine internal forces,
+stresses and deformation.</p>
+
+<h3>Axial stress</h3>
+
+\[
+\sigma_a=\frac NA.
+\]
+
+<h3>Bending stress</h3>
+
+\[
+\sigma_b=\frac{Mc}{I}.
+\]
+
+<h3>Ideal Euler buckling load</h3>
+
+\[
+\boxed{
+P_{\mathrm{cr}}=
+\frac{\pi^2EI}{(K_eL)^2}
+}
+\]
+
+<p>Here Ke is the effective length factor.</p>
+
+<p>For a circular hollow section:</p>
+
+\[
+A=\frac{\pi}{4}(D_o^2-D_i^2).
+\]
+
+\[
+I=\frac{\pi}{64}(D_o^4-D_i^4).
+\]
+
+<p>Structural wall thickness is therefore essential
+for resistance calculations.</p>
+
+<p>Hydrodynamic displaced area and structural
+steel cross-sectional area are not the same.</p>
+
+<h2>10.24 Limitations of the computational model</h2>
+
+<div class="warning">
+
+<ul>
+<li>Linear regular-wave kinematics.</li>
+<li>Fixed mean waterline.</li>
+<li>Constant hydrodynamic coefficients.</li>
+<li>Independent member loading.</li>
+<li>No wake shielding or joint corrections.</li>
+<li>No member flexibility or structural motion.</li>
+<li>No axial skin friction or end-cap forces.</li>
+<li>No explicit buoyancy or hydrostatic restoring forces.</li>
+<li>No wave slamming or wave-in-deck impact.</li>
+<li>No nonlinear wave-current interaction.</li>
+<li>No foundation or soil-structure interaction.</li>
+</ul>
+
+<p>The solver estimates applied hydrodynamic
+resultants. It is not a complete offshore structural
+design or certification tool.</p>
+
+</div>
+
+<h2>10.25 Examination practice</h2>
+
+<details>
+<summary>Question 1: Why must drag and inertia
+be projected normal to each member?</summary>
+
+<p>Morison crossflow loading depends on the velocity
+and acceleration perpendicular to the member axis.
+The projection removes the tangential component.</p>
+
+</details>
+
+<details>
+<summary>Question 2: Why does a smaller direct
+hydrodynamic force not imply that a brace is
+structurally unimportant?</summary>
+
+<p>Braces transfer global structural loads through
+axial forces. Their internal stresses and buckling
+resistance depend on the entire structural response.</p>
+
+</details>
+
+<details>
+<summary>Question 3: Explain the correct procedure
+for comparing member moment contributions.</summary>
+
+<p>Determine the time of maximum global overturning
+moment. Evaluate each member-group moment at
+that same instant and project onto the global
+moment direction.</p>
+
+</details>
+
+<details>
+<summary>Question 4: Why is increasing water depth
+not equivalent to increasing every member length?</summary>
+
+<p>The physical structure remains unchanged.
+Water depth changes submerged member portions,
+wave dispersion, local kinematics and air gap.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+\mathbf P=\mathbf I-\mathbf e\mathbf e^T
+\]
+
+\[
+\mathbf f=
+\frac12\rho C_DD|\mathbf P\mathbf u|\mathbf P\mathbf u
++\rho C_MA_c\mathbf P\mathbf a
+\]
+
+\[
+\mathbf F=\sum_j\int_{L_j}\mathbf f_j\,ds
+\]
+
+\[
+\mathbf M=\sum_j\int_{L_j}
+(\mathbf r_j-\mathbf r_0)\times\mathbf f_j\,ds
+\]
+
+\[
+M_{\mathrm{OT}}=\sqrt{M_x^2+M_y^2}
+\]
+
+</div>
+
+`);
+registerLesson(
+"Hydrodynamic Loading · CIVE70080",
+"Slamming",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand impulsive hydrodynamic loading.</li>
+<li>Distinguish slamming from conventional Morison loading.</li>
+<li>Understand water-entry added-mass theory.</li>
+<li>Calculate impact pressure and force impulse.</li>
+<li>Assess air-gap and wave-in-deck conditions.</li>
+<li>Understand dynamic response to short-duration loads.</li>
+</ul>
+</div>
+
+<h2>11.1 Physical meaning of slamming</h2>
+
+<p>Slamming occurs when a body and water surface
+interact rapidly, producing a short-duration,
+high-intensity hydrodynamic load.</p>
+
+<p>Examples include:</p>
+
+<ul>
+<li>Breaking waves striking offshore columns.</li>
+<li>Wave crests impacting horizontal braces.</li>
+<li>Water entry of marine structures.</li>
+<li>Waves impacting the underside of offshore decks.</li>
+<li>Rapid re-entry of floating structural components.</li>
+</ul>
+
+<p>The rapid change in wetted area and accelerated
+fluid mass distinguishes impact loading from
+ordinary slowly varying hydrodynamic loading.</p>
+
+<h2>11.2 Conventional loading versus impact loading</h2>
+
+<table>
+<tr><th>Ordinary wave loading</th><th>Slamming</th></tr>
+<tr><td>Typically varies over wave-period timescales</td>
+<td>May develop over a small fraction of a wave period</td></tr>
+<tr><td>Distributed velocity and acceleration forces</td>
+<td>Rapid local pressure development</td></tr>
+<tr><td>Morison or diffraction models</td>
+<td>Water-entry or impact-specific models</td></tr>
+<tr><td>Often suitable for quasi-static approximation</td>
+<td>Dynamic response may be essential</td></tr>
+</table>
+
+<h2>11.3 Momentum interpretation</h2>
+
+<p>Newton's second law in momentum form is:</p>
+
+\[
+\boxed{F=\frac{dP}{dt}}
+\]
+
+<p>For an idealised effective fluid mass m moving
+with velocity V:</p>
+
+\[
+P=mV.
+\]
+
+<p>Differentiating:</p>
+
+\[
+F=\frac{d(mV)}{dt}.
+\]
+
+<p>Applying the product rule:</p>
+
+\[
+\boxed{
+F=m\frac{dV}{dt}+V\frac{dm}{dt}
+}
+\]
+
+<p>During water entry, the effective added mass
+can increase rapidly as the wetted region grows.</p>
+
+<p>Consequently, a large force can develop even
+when the entry velocity is approximately constant.</p>
+
+<h2>11.4 Added-mass water-entry model</h2>
+
+<p>Let the penetration distance be h(t).</p>
+
+\[
+V=\frac{dh}{dt}.
+\]
+
+<p>Represent the hydrodynamic momentum through
+a penetration-dependent added mass:</p>
+
+\[
+P=m_a(h)V.
+\]
+
+<p>For a simplified momentum-based water-entry model:</p>
+
+\[
+F_{\mathrm{impact}}
+=
+\frac{d}{dt}[m_a(h)V].
+\]
+
+<p>Applying the product and chain rules:</p>
+
+\[
+\boxed{
+F_{\mathrm{impact}}
+=
+m_a(h)\dot V+
+V^2\frac{dm_a}{dh}
+}
+\]
+
+<p>The force above is the momentum-transfer magnitude
+under the adopted entry-direction convention.
+The hydrodynamic reaction on the entering body
+opposes the corresponding momentum transfer.</p>
+
+<p>For constant entry velocity:</p>
+
+\[
+\boxed{
+F_{\mathrm{impact}}=
+V^2\frac{dm_a}{dh}
+}
+\]
+
+<p>This expression is a simplified water-entry
+approximation rather than a universal impact law.</p>
+
+<h2>11.5 Simplified circular-cylinder water entry</h2>
+
+<p>Consider a horizontal circular cylinder of radius R
+entering an initially flat water surface.</p>
+
+<p>Let h be the penetration measured from the
+initial contact point.</p>
+
+<p>The geometric half-width of the wetted intersection is:</p>
+
+\[
+c^2=R^2-(R-h)^2.
+\]
+
+<p>Expanding:</p>
+
+\[
+\boxed{c^2=2Rh-h^2}
+\]
+
+<p>For small penetration:</p>
+
+\[
+h\ll R,
+\]
+
+\[
+c^2\approx2Rh.
+\]
+
+<p>A simplified von Karman-type approximation
+uses the added mass of an equivalent flat plate
+in an unbounded two-dimensional fluid:</p>
+
+\[
+m_a'\approx\frac{\pi}{2}\rho c^2.
+\]
+
+<p>Substitute the geometric contact width:</p>
+
+\[
+m_a'\approx
+\frac{\pi}{2}\rho(2Rh-h^2).
+\]
+
+<p>Differentiating with respect to penetration:</p>
+
+\[
+\frac{dm_a'}{dh}
+=
+\pi\rho(R-h).
+\]
+
+<p>At the initial contact limit:</p>
+
+\[
+\frac{dm_a'}{dh}\approx\pi\rho R.
+\]
+
+<p>For approximately constant entry velocity:</p>
+
+\[
+f_s\approx\pi\rho RV^2.
+\]
+
+<p>Since \(D=2R\):</p>
+
+\[
+\boxed{
+f_s\approx\frac{\pi}{2}\rho DV^2
+}
+\]
+
+<p>This is an illustrative initial-impact estimate.
+It neglects free-surface pile-up, spray, air
+entrapment, compressibility and structural motion.</p>
+
+<h2>11.6 Slamming coefficient formulation</h2>
+
+<p>An engineering representation of slamming force
+per unit length is:</p>
+
+\[
+\boxed{
+f_s=\frac12\rho C_sDV_n^2
+}
+\]
+
+<p>Where:</p>
+
+<table>
+<tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr>
+<tr><td>\(C_s\)</td><td>Slamming coefficient</td><td>Dimensionless</td></tr>
+<tr><td>\(D\)</td><td>Characteristic member diameter</td><td>m</td></tr>
+<tr><td>\(V_n\)</td><td>Relative normal impact velocity</td><td>m/s</td></tr>
+<tr><td>\(f_s\)</td><td>Impact force per unit length</td><td>N/m</td></tr>
+</table>
+
+<p>Under the preceding simplified initial-entry model:</p>
+
+\[
+C_s\approx\pi.
+\]
+
+<p>Actual coefficients depend on geometry,
+impact conditions and the adopted force model.</p>
+
+<div class="warning">
+
+<p>Do not use a universal slamming coefficient
+for every offshore impact problem. Coefficient
+definitions and experimental calibrations differ.</p>
+
+</div>
+
+<h2>11.7 Impact pressure</h2>
+
+<p>A simplified dynamic-pressure-based estimate is:</p>
+
+\[
+\boxed{
+p_s=\frac12\rho C_pV_n^2
+}
+\]
+
+<p>The pressure coefficient Cp must represent the
+specific impact geometry and conditions.</p>
+
+<p>The total impact force is obtained by integration
+over the instantaneous wetted surface:</p>
+
+\[
+\boxed{
+\mathbf F_s=
+-\int_{S_w(t)}p_s\mathbf n\,dS
+}
+\]
+
+<p>A spatially uniform pressure approximation gives:</p>
+
+\[
+F_s\approx p_sA_{\mathrm{impact}}.
+\]
+
+<p>Local peak pressure and spatially averaged
+impact pressure are not generally equal.</p>
+
+<h2>11.8 Worked example: impact force</h2>
+
+<div class="worked-example">
+
+<p>Consider an illustrative horizontal member:</p>
+
+\[
+D=2\ \mathrm m,\qquad
+L_{\mathrm{impact}}=10\ \mathrm m.
+\]
+
+\[
+V_n=4\ \mathrm{m/s},
+\qquad
+\rho=1025\ \mathrm{kg/m^3}.
+\]
+
+<p>Assume:</p>
+
+\[
+C_s=\pi.
+\]
+
+<p>The impact force per unit length is:</p>
+
+\[
+f_s=
+\frac12(1025)\pi(2)(4)^2.
+\]
+
+\[
+\boxed{f_s\approx51.52\ \mathrm{kN/m}}
+\]
+
+<p>For the assumed simultaneously impacted length:</p>
+
+\[
+F_s=f_sL_{\mathrm{impact}}.
+\]
+
+\[
+\boxed{F_s\approx515.22\ \mathrm{kN}}
+\]
+
+<p>If the force acts horizontally at an elevation
+of 45 m above the foundation:</p>
+
+\[
+M_s=F_s(45).
+\]
+
+\[
+\boxed{M_s\approx23.18\ \mathrm{MN\,m}}
+\]
+
+<p>This is an illustrative peak applied moment,
+not a dynamically amplified structural response.</p>
+
+</div>
+
+<h2>11.9 Force impulse</h2>
+
+<p>Impact duration is as important as peak force.</p>
+
+<p>The force impulse is:</p>
+
+\[
+\boxed{
+J=\int_{t_1}^{t_2}F(t)\,dt
+}
+\]
+
+<p>Its units are:</p>
+
+\[
+[J]=\mathrm{N\,s}.
+\]
+
+<p>From the momentum equation:</p>
+
+\[
+\boxed{J=\Delta P}
+\]
+
+<h3>Rectangular pulse</h3>
+
+\[
+J=F_{\max}\tau.
+\]
+
+<h3>Triangular pulse</h3>
+
+\[
+\boxed{
+J=\frac12F_{\max}\tau
+}
+\]
+
+<h3>Half-sine pulse</h3>
+
+<p>Let:</p>
+
+\[
+F(t)=F_{\max}\sin\left(\frac{\pi t}{\tau}\right).
+\]
+
+<p>Integrating between zero and tau:</p>
+
+\[
+J=
+F_{\max}
+\int_0^\tau
+\sin\left(\frac{\pi t}{\tau}\right)\,dt.
+\]
+
+\[
+\boxed{
+J=\frac{2F_{\max}\tau}{\pi}
+}
+\]
+
+<p>Different pulse shapes with the same peak force
+and duration can produce different impulses.</p>
+
+<h2>11.10 Structural response to impact</h2>
+
+<p>Consider a single-degree-of-freedom structure:</p>
+
+\[
+m\ddot x+c\dot x+Kx=F(t).
+\]
+
+<p>Its undamped natural frequency is:</p>
+
+\[
+\omega_n=\sqrt{\frac Km}.
+\]
+
+<p>Its natural period is:</p>
+
+\[
+T_n=\frac{2\pi}{\omega_n}.
+\]
+
+<p>Define the impact-duration ratio:</p>
+
+\[
+\boxed{\chi=\frac{\tau}{T_n}}
+\]
+
+<p>When the impact duration is very short relative
+to the natural period, an impulse approximation
+may be appropriate.</p>
+
+<h2>11.11 Impulsive response derivation</h2>
+
+<p>Integrate the structural equation over a very
+short impact interval:</p>
+
+\[
+\int m\ddot x\,dt+
+\int c\dot x\,dt+
+\int Kx\,dt
+=
+\int F(t)\,dt.
+\]
+
+<p>If displacement changes negligibly during the
+short pulse and the restoring and damping
+impulses are small:</p>
+
+\[
+m\Delta\dot x\approx J.
+\]
+
+\[
+\boxed{\Delta\dot x=\frac Jm}
+\]
+
+<p>For an initially stationary undamped system:</p>
+
+\[
+x(0)=0,\qquad
+\dot x(0^+)=\frac Jm.
+\]
+
+<p>The subsequent free vibration is:</p>
+
+\[
+\boxed{
+x(t)=\frac{J}{m\omega_n}\sin(\omega_nt)
+}
+\]
+
+<p>Its maximum displacement is:</p>
+
+\[
+\boxed{
+x_{\max}=\frac{J}{m\omega_n}
+=\frac J{\sqrt{Km}}
+}
+\]
+
+<h2>11.12 Air gap</h2>
+
+<p>Air gap is the vertical clearance between the
+water surface and the lowest relevant structural
+component.</p>
+
+<p>For a fixed structure:</p>
+
+\[
+G(t)=Z_{\mathrm{underside}}-d-\eta(t).
+\]
+
+<p>For a regular linear wave:</p>
+
+\[
+\eta_{\max}=a=\frac H2.
+\]
+
+<p>The minimum idealised clearance is:</p>
+
+\[
+\boxed{
+G_{\min}=Z_{\mathrm{underside}}-d-a
+}
+\]
+
+<p>If:</p>
+
+\[
+G_{\min}\le0,
+\]
+
+<p>water contact is predicted by the simplified
+geometric screening calculation.</p>
+
+<p>Actual design air-gap assessment may require
+nonlinear crests, local run-up, tides, storm surge,
+structural motion and diffraction effects.</p>
+
+<svg viewBox="0 0 700 320" width="100%">
+<rect x="100" y="35" width="500" height="45"
+fill="#64748b" stroke="#475569"/>
+
+<rect x="130" y="80" width="25" height="240"
+fill="#94a3b8"/>
+
+<rect x="545" y="80" width="25" height="240"
+fill="#94a3b8"/>
+
+<path d="M0 220 Q100 220 180 170
+Q250 100 350 90
+Q450 100 520 170 Q600 220 700 220
+V320 H0 Z"
+fill="#3b82f6" fill-opacity=".16"/>
+
+<path d="M0 220 Q100 220 180 170
+Q250 100 350 90
+Q450 100 520 170 Q600 220 700 220"
+stroke="#2563eb" stroke-width="3" fill="none"/>
+
+<line x1="0" y1="220" x2="700" y2="220"
+stroke="#64748b" stroke-dasharray="6 5"/>
+
+<line x1="350" y1="80" x2="350" y2="90"
+stroke="#dc2626" stroke-width="4"/>
+
+<g fill="currentColor" font-size="15">
+<text x="290" y="62" fill="white">Deck underside</text>
+<text x="365" y="105" fill="#dc2626">Minimum air gap</text>
+<text x="15" y="210">Still water level</text>
+<text x="280" y="260">Wave crest</text>
+</g>
+</svg>
+
+<h2>11.13 Worked example: changing water level</h2>
+
+<div class="worked-example">
+
+<p>Consider an illustrative upper horizontal
+member with centreline elevation:</p>
+
+\[
+Z_c=47\ \mathrm m.
+\]
+
+<p>Its diameter is 2 m, so its lowest point is:</p>
+
+\[
+Z_{\mathrm{underside}}=47-1=46\ \mathrm m.
+\]
+
+<p>The design wave height is:</p>
+
+\[
+H=12\ \mathrm m.
+\]
+
+\[
+a=6\ \mathrm m.
+\]
+
+<h3>Water depth of 40 m</h3>
+
+\[
+G_{\min}=46-40-6=0.
+\]
+
+<p>The linear crest just reaches the member underside.</p>
+
+<h3>Water depth of 42 m</h3>
+
+\[
+G_{\min}=46-42-6=-2\ \mathrm m.
+\]
+
+<p>The linear crest exceeds the underside elevation
+by 2 m.</p>
+
+<p>This indicates potential wave contact, but does
+not by itself establish the magnitude or occurrence
+of a violent slamming event.</p>
+
+</div>
+
+<h2>11.14 Wave-in-deck loading</h2>
+
+<p>When a wave reaches an offshore deck, forces
+may develop through several mechanisms:</p>
+
+<ul>
+<li>Initial impact against the underside.</li>
+<li>Horizontal impact against exposed deck faces.</li>
+<li>Buoyancy and displacement of water.</li>
+<li>Flow acceleration through structural openings.</li>
+<li>Trapped air and water interaction.</li>
+</ul>
+
+<p>The impacted area can be much larger than the
+projected area of a slender tubular member.</p>
+
+<p>Consequently, wave-in-deck loading may produce
+large global forces and overturning moments.</p>
+
+<h2>11.15 Springing and ringing</h2>
+
+<p>Nonlinear wave loading can contain harmonics
+at multiples of the incident wave frequency.</p>
+
+\[
+F(t)=
+F_1\cos\omega t+
+F_2\cos2\omega t+
+F_3\cos3\omega t+\cdots
+\]
+
+<p>If a higher harmonic lies near a structural natural
+frequency, substantial dynamic response may occur.</p>
+
+<h3>Springing</h3>
+
+<p>Springing refers to sustained resonant structural
+response associated with nonlinear wave excitation,
+often involving higher-order frequency components.</p>
+
+<h3>Ringing</h3>
+
+<p>Ringing refers to transient high-frequency
+structural oscillation following strong nonlinear
+wave excitation or a short-duration load event.</p>
+
+<p>These mechanisms are not captured fully by a
+linear quasi-static wave-force calculation.</p>
+
+<h2>11.16 Interactive slamming laboratory</h2>
+
+<div class="worked-example">
+
+<label>Member diameter (m)</label>
+<input id="slamD" type="number" value="2">
+
+<label>Impacted length (m)</label>
+<input id="slamL" type="number" value="10">
+
+<label>Impact velocity (m/s)</label>
+<input id="slamV" type="number" value="4">
+
+<label>Slamming coefficient</label>
+<input id="slamC" type="number" value="3.14159">
+
+<label>Triangular pulse duration (s)</label>
+<input id="slamT" type="number" value="0.1" step="0.01">
+
+<label>Effective structural mass (kg)</label>
+<input id="slamMass" type="number" value="200000">
+
+<label>Structural stiffness (N/m)</label>
+<input id="slamK" type="number" value="8000000">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const D=get('slamD');
+const L=get('slamL');
+const V=get('slamV');
+const C=get('slamC');
+const tau=get('slamT');
+const m=get('slamMass');
+const K=get('slamK');
+const out=document.getElementById('slamResult');
+
+if(!(D&gt;0 &amp;&amp; L&gt;0 &amp;&amp; V&gt;=0
+&amp;&amp; C&gt;=0 &amp;&amp; tau&gt;0
+&amp;&amp; m&gt;0 &amp;&amp; K&gt;0)){
+out.textContent='Invalid physical parameters.';
+return;
+}
+
+const F=0.5*1025*C*D*L*V*V;
+const J=F*tau/2;
+const omega=Math.sqrt(K/m);
+const Tn=2*Math.PI/omega;
+const x=J/Math.sqrt(K*m);
+
+out.textContent=[
+'Peak force: '+(F/1000).toFixed(3)+' kN',
+'Impulse: '+J.toFixed(3)+' N s',
+'Natural period: '+Tn.toFixed(4)+' s',
+'Duration ratio: '+(tau/Tn).toFixed(4),
+'Ideal impulsive displacement: '+(x*1000).toFixed(3)+' mm',
+tau/Tn&gt;0.1
+?'Caution: finite-duration response may be important.'
+:'Short-pulse approximation may be appropriate.'
+].join('\n');
+">Calculate impact response</button>
+
+<pre id="slamResult">Results appear here.</pre>
+
+</div>
+
+<h2>11.17 Python: finite-duration structural response</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.integrate import solve_ivp
+
+mass = 200000.0
+stiffness = 8e6
+
+zeta = 0.03
+
+omega_n = np.sqrt(stiffness/mass)
+
+damping = (
+    2*zeta*np.sqrt(stiffness*mass)
+)
+
+Fmax = 515220.0
+
+duration = 0.1
+
+
+def force(t):
+
+    if 0 &lt;= t &lt;= duration/2:
+
+        return 2*Fmax*t/duration
+
+    if duration/2 &lt; t &lt;= duration:
+
+        return 2*Fmax*(1-t/duration)
+
+    return 0.0
+
+
+def rhs(t, state):
+
+    x, v = state
+
+    acceleration = (
+        force(t)-damping*v-stiffness*x
+    )/mass
+
+    return [v, acceleration]
+
+
+t = np.linspace(0, 5, 5001)
+
+solution = solve_ivp(
+    rhs,
+    (0, 5),
+    [0, 0],
+    t_eval=t,
+    max_step=duration/100,
+    rtol=1e-8,
+    atol=1e-10
+)
+
+x = solution.y[0]
+
+impulse = 0.5*Fmax*duration
+
+impulse_estimate = (
+    impulse/np.sqrt(stiffness*mass)
+)
+
+print(
+    "Peak numerical displacement:",
+    np.max(np.abs(x))
+)
+
+print(
+    "Ideal impulse estimate:",
+    impulse_estimate
+)
+
+plt.plot(t, x*1000)
+
+plt.xlabel("Time (s)")
+plt.ylabel("Structural displacement (mm)")
+plt.title("Response to triangular impact pulse")
+plt.grid(alpha=0.3)
+plt.show()
+</code></pre>
+
+<h2>11.18 Impact modelling approaches</h2>
+
+<table>
+<tr><th>Approach</th><th>Application</th></tr>
+<tr><td>Empirical slamming coefficient</td>
+<td>Preliminary impact-force estimation</td></tr>
+<tr><td>Von Karman-type water entry</td>
+<td>Simplified momentum-based impact analysis</td></tr>
+<tr><td>Wagner-type theory</td>
+<td>Water entry with free-surface contact correction</td></tr>
+<tr><td>Volume-of-fluid CFD</td>
+<td>Nonlinear free-surface and impact simulations</td></tr>
+<tr><td>Fluid-structure interaction</td>
+<td>Coupled fluid loading and structural response</td></tr>
+<tr><td>Physical experiments</td>
+<td>Validation of impact loads and pressure histories</td></tr>
+</table>
+
+<h2>11.19 CFD considerations</h2>
+
+<p>Impact simulation is particularly sensitive to:</p>
+
+<ul>
+<li>Mesh resolution near the contact region.</li>
+<li>Time-step resolution of the impact pulse.</li>
+<li>Free-surface capturing accuracy.</li>
+<li>Air entrainment and compressibility.</li>
+<li>Pressure sampling frequency.</li>
+<li>Structural deformation and motion.</li>
+</ul>
+
+<p>Convergence of peak pressure alone may be difficult.
+Integrated force and impulse should also be examined.</p>
+
+<h2>11.20 Examination practice</h2>
+
+<details>
+<summary>Question 1: Why can slamming occur
+at approximately constant entry velocity?</summary>
+
+<p>The effective added mass increases as the
+wetted region grows. The momentum derivative
+therefore contains a nonzero mass-growth term.</p>
+
+</details>
+
+<details>
+<summary>Question 2: Impact velocity doubles.
+What happens to the simplified impact force?</summary>
+
+\[
+F_s\propto V_n^2.
+\]
+
+\[
+\boxed{F_{s,2}=4F_{s,1}}
+\]
+
+<p>Assuming unchanged geometry and coefficient.</p>
+
+</details>
+
+<details>
+<summary>Question 3: A triangular force pulse has
+a peak of 1 MN and duration of 0.05 s.
+Determine its impulse.</summary>
+
+\[
+J=\frac12(10^6)(0.05).
+\]
+
+\[
+\boxed{J=25000\ \mathrm{N\,s}}
+\]
+
+</details>
+
+<details>
+<summary>Question 4: Does negative air gap
+automatically determine slamming force?</summary>
+
+<p>No. It indicates possible water contact.
+Impact velocity, geometry, wave shape, wetted
+area and other physical conditions are required
+to estimate impact loading.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+F_{\mathrm{impact}}=
+m_a\dot V+V^2\frac{dm_a}{dh}
+\]
+
+\[
+f_s=\frac12\rho C_sDV_n^2
+\]
+
+\[
+J=\int F(t)\,dt
+\]
+
+\[
+x_{\max}\approx\frac J{\sqrt{Km}}
+\]
+
+\[
+G_{\min}=Z_{\mathrm{underside}}-d-a
+\]
+
+</div>
+
+`);
+registerLesson(
+"Hydrodynamic Loading · CIVE70080",
+"Reliability",
+String.raw`
+
+<div class="learning-objectives">
+<h3>Learning objectives</h3>
+<ul>
+<li>Understand structural resistance and applied loading.</li>
+<li>Distinguish deterministic and probabilistic design.</li>
+<li>Calculate return periods and exceedance probabilities.</li>
+<li>Understand limit-state functions.</li>
+<li>Calculate reliability indices and failure probabilities.</li>
+<li>Understand structural resonance and fatigue.</li>
+<li>Perform Monte Carlo reliability calculations.</li>
+<li>Evaluate the limitations of simplified offshore design.</li>
+</ul>
+</div>
+
+<h2>12.1 Structural reliability</h2>
+
+<p>Offshore structural design requires a balance
+between applied loading and structural resistance.</p>
+
+<p>Define:</p>
+
+\[
+R=\text{structural resistance},
+\]
+
+\[
+S=\text{applied load effect}.
+\]
+
+<p>Failure of a specified limit state occurs when:</p>
+
+\[
+\boxed{S&gt;R}
+\]
+
+<p>For example, R and S could represent:</p>
+
+<ul>
+<li>Moment capacity and applied overturning moment.</li>
+<li>Buckling resistance and compressive axial force.</li>
+<li>Yield resistance and applied stress.</li>
+<li>Pile uplift resistance and applied tension.</li>
+</ul>
+
+<p>Both quantities must refer to the same physical
+failure mechanism and have compatible units.</p>
+
+<h2>12.2 Sources of uncertainty</h2>
+
+<table>
+<tr><th>Environmental loading</th><th>Structural resistance</th></tr>
+<tr><td>Wave height and period</td><td>Material strength</td></tr>
+<tr><td>Wave direction</td><td>Geometric imperfections</td></tr>
+<tr><td>Current velocity</td><td>Corrosion and wall thickness</td></tr>
+<tr><td>Water level</td><td>Weld and joint properties</td></tr>
+<tr><td>Hydrodynamic coefficients</td><td>Foundation resistance</td></tr>
+<tr><td>Model uncertainty</td><td>Fatigue damage</td></tr>
+</table>
+
+<p>Aleatory uncertainty describes inherent variability.</p>
+
+<p>Epistemic uncertainty describes limitations in
+knowledge, measurement or modelling.</p>
+
+<p>More observations may reduce epistemic uncertainty,
+but do not necessarily eliminate inherent variability.</p>
+
+<h2>12.3 Deterministic safety factor</h2>
+
+<p>A simplified resistance-to-load ratio is:</p>
+
+\[
+\boxed{FS=\frac RS}
+\]
+
+<p>For positive resistance and load:</p>
+
+\[
+FS&gt;1
+\]
+
+<p>indicates resistance greater than the applied load
+for the particular deterministic calculation.</p>
+
+<p>However, it does not directly establish the
+probability of failure.</p>
+
+<p>Two structures with the same safety factor can
+have different reliability if their uncertainties differ.</p>
+
+<h2>12.4 Limit-state function</h2>
+
+<p>Define the limit-state function:</p>
+
+\[
+\boxed{G=R-S}
+\]
+
+<p>Then:</p>
+
+\[
+G&gt;0\quad\text{safe region},
+\]
+
+\[
+G=0\quad\text{limit-state boundary},
+\]
+
+\[
+G&lt;0\quad\text{failure region}.
+\]
+
+<p>The failure probability is:</p>
+
+\[
+\boxed{P_f=P(G&lt;0)}
+\]
+
+<p>For continuous distributions, including or excluding
+the exact boundary does not change the probability.</p>
+
+<h2>12.5 Probability density and cumulative probability</h2>
+
+<p>For a continuous random variable X with probability
+density function f:</p>
+
+\[
+\int_{-\infty}^{\infty}f_X(x)\,dx=1.
+\]
+
+<p>The cumulative distribution function is:</p>
+
+\[
+\boxed{
+F_X(x)=P(X\le x)
+=\int_{-\infty}^{x}f_X(u)\,du
+}
+\]
+
+<p>The exceedance probability is:</p>
+
+\[
+\boxed{P(X&gt;x)=1-F_X(x)}
+\]
+
+<h2>12.6 Normal distribution</h2>
+
+<p>A normally distributed variable is described by
+its mean mu and standard deviation sigma.</p>
+
+\[
+X\sim\mathcal N(\mu,\sigma^2).
+\]
+
+<p>Its probability density is:</p>
+
+\[
+f_X(x)=
+\frac1{\sigma\sqrt{2\pi}}
+\exp\left[
+-\frac{(x-\mu)^2}{2\sigma^2}
+\right].
+\]
+
+<p>The standard normal variable is:</p>
+
+\[
+\boxed{Z=\frac{X-\mu}{\sigma}}
+\]
+
+<p>Its cumulative distribution function is
+represented by capital Phi.</p>
+
+<h2>12.7 Analytical reliability calculation</h2>
+
+<p>Assume resistance and load are jointly normally
+distributed:</p>
+
+\[
+R\sim\mathcal N(\mu_R,\sigma_R^2),
+\]
+
+\[
+S\sim\mathcal N(\mu_S,\sigma_S^2).
+\]
+
+<p>The limit state is:</p>
+
+\[
+G=R-S.
+\]
+
+<p>The mean is:</p>
+
+\[
+\boxed{\mu_G=\mu_R-\mu_S}
+\]
+
+<p>The variance is:</p>
+
+\[
+\sigma_G^2=
+\sigma_R^2+\sigma_S^2
+-2\operatorname{Cov}(R,S).
+\]
+
+<p>Using correlation coefficient rho_RS:</p>
+
+\[
+\boxed{
+\sigma_G^2=
+\sigma_R^2+\sigma_S^2
+-2\rho_{RS}\sigma_R\sigma_S
+}
+\]
+
+<p>For independent resistance and loading:</p>
+
+\[
+\boxed{
+\sigma_G=
+\sqrt{\sigma_R^2+\sigma_S^2}
+}
+\]
+
+<h2>12.8 Reliability index</h2>
+
+<p>Define:</p>
+
+\[
+\boxed{
+\beta=\frac{\mu_G}{\sigma_G}
+}
+\]
+
+<p>For independent normal resistance and load:</p>
+
+\[
+\boxed{
+\beta=
+\frac{\mu_R-\mu_S}
+{\sqrt{\sigma_R^2+\sigma_S^2}}
+}
+\]
+
+<p>The failure probability is:</p>
+
+\[
+P_f=P(G&lt;0).
+\]
+
+<p>Standardising the limit-state variable:</p>
+
+\[
+P_f=
+P\left(
+Z&lt;\frac{0-\mu_G}{\sigma_G}
+\right).
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{P_f=\Phi(-\beta)}
+\]
+
+<p>This analytical expression is exact for the
+specified linear Gaussian limit-state model.</p>
+
+<h2>12.9 Reliability targets</h2>
+
+<table>
+<tr><th>Failure probability</th><th>Reliability index</th></tr>
+<tr><td>0.1</td><td>1.282</td></tr>
+<tr><td>0.01</td><td>2.326</td></tr>
+<tr><td>0.001</td><td>3.090</td></tr>
+<tr><td>0.0001</td><td>3.719</td></tr>
+<tr><td>0.00001</td><td>4.265</td></tr>
+<tr><td>0.000001</td><td>4.753</td></tr>
+</table>
+
+<p>The introductory CIVE70080 lecture discusses
+an annual failure probability of 10^-4 as an
+illustrative offshore reliability target.</p>
+
+<p>Actual required targets depend on the applicable
+design standard, consequence class, failure mode
+and reference period.</p>
+
+<h2>12.10 Worked example: overturning reliability</h2>
+
+<div class="worked-example">
+
+<p>Assume independent normally distributed moment
+resistance and applied moment:</p>
+
+\[
+\mu_R=150\ \mathrm{MN\,m},
+\]
+
+\[
+\sigma_R=10\ \mathrm{MN\,m}.
+\]
+
+\[
+\mu_S=100\ \mathrm{MN\,m},
+\]
+
+\[
+\sigma_S=15\ \mathrm{MN\,m}.
+\]
+
+<p>The mean safety ratio is:</p>
+
+\[
+FS=\frac{150}{100}=1.5.
+\]
+
+<p>The mean limit-state margin is:</p>
+
+\[
+\mu_G=150-100=50.
+\]
+
+<p>Its standard deviation is:</p>
+
+\[
+\sigma_G=\sqrt{10^2+15^2}.
+\]
+
+\[
+\sigma_G=\sqrt{325}=18.028.
+\]
+
+<p>The reliability index is:</p>
+
+\[
+\beta=\frac{50}{18.028}.
+\]
+
+\[
+\boxed{\beta\approx2.774}
+\]
+
+<p>The corresponding failure probability is:</p>
+
+\[
+P_f=\Phi(-2.774).
+\]
+
+\[
+\boxed{P_f\approx0.00277}
+\]
+
+<p>This is approximately 0.277 percent over the
+reference period represented by the input
+distributions.</p>
+
+<p>A mean safety ratio of 1.5 does not guarantee
+a small enough probability of failure.</p>
+
+</div>
+
+<h2>12.11 Return period</h2>
+
+<p>For an annual maximum environmental variable,
+let p be the annual exceedance probability of
+a specified threshold.</p>
+
+<p>The corresponding return period is:</p>
+
+\[
+\boxed{T_R=\frac1p}
+\]
+
+<p>For a 100-year return level:</p>
+
+\[
+p=\frac1{100}=0.01.
+\]
+
+<p>This means a one percent annual probability
+of exceeding the specified level under stationary
+annual-maximum assumptions.</p>
+
+<div class="warning">
+
+<p>A 100-year event does not occur exactly once
+every 100 years. It may occur in consecutive
+years or not occur for several centuries.</p>
+
+</div>
+
+<h2>12.12 Lifetime exceedance probability</h2>
+
+<p>Assume independent years and a constant annual
+exceedance probability p.</p>
+
+<p>The probability of no exceedance in one year is:</p>
+
+\[
+1-p.
+\]
+
+<p>For N independent years:</p>
+
+\[
+P(\text{no exceedance})=(1-p)^N.
+\]
+
+<p>Therefore:</p>
+
+\[
+\boxed{
+P_N=1-(1-p)^N
+}
+\]
+
+<h3>Worked example</h3>
+
+<p>For a 100-year return level and a 25-year
+operating lifetime:</p>
+
+\[
+P_{25}=1-(0.99)^{25}.
+\]
+
+\[
+\boxed{P_{25}\approx22.22\%}
+\]
+
+<p>Exceedance of an environmental design level
+does not necessarily imply structural failure.</p>
+
+<p>Environmental return periods and structural
+failure probabilities are different quantities.</p>
+
+<h2>12.13 Extreme-value distributions</h2>
+
+<p>Long-term offshore design often requires estimation
+of rare environmental conditions from a limited
+record of measurements or hindcast data.</p>
+
+<p>One model for annual maxima is the Gumbel
+distribution:</p>
+
+\[
+\boxed{
+F_X(x)=
+\exp\left[
+-\exp\left(-\frac{x-\mu}{b}\right)
+\right]
+}
+\]
+
+<p>Here mu is the location parameter and b is a
+positive scale parameter.</p>
+
+<p>For return period TR:</p>
+
+\[
+F_X(x_T)=1-\frac1{T_R}.
+\]
+
+<p>Substituting the Gumbel distribution:</p>
+
+\[
+1-\frac1{T_R}
+=
+\exp\left[
+-\exp\left(-\frac{x_T-\mu}{b}\right)
+\right].
+\]
+
+<p>Taking logarithms twice and rearranging:</p>
+
+\[
+\boxed{
+x_T=
+\mu-b\ln\left[
+-\ln\left(1-\frac1{T_R}\right)
+\right]
+}
+\]
+
+<p>Other important extreme-value approaches include
+the generalised extreme-value distribution and
+peaks-over-threshold modelling.</p>
+
+<p>Choice of distribution must be supported by data
+and appropriate statistical diagnostics.</p>
+
+<h2>12.14 Nonlinear environmental loading</h2>
+
+<p>Hydrodynamic drag depends on velocity squared:</p>
+
+\[
+F_D\propto U^2.
+\]
+
+<p>Therefore a normally distributed environmental
+velocity does not generally produce normally
+distributed drag loading.</p>
+
+<p>For a positive velocity model:</p>
+
+\[
+E[U^2]=\mu_U^2+\sigma_U^2.
+\]
+
+<p>Consequently:</p>
+
+\[
+E[F_D]\propto\mu_U^2+\sigma_U^2.
+\]
+
+<p>Evaluating drag only at the mean velocity neglects
+the contribution of velocity variability.</p>
+
+<p>For signed drag, flow reversal requires treatment
+of the full nonlinear expression \(U|U|\).</p>
+
+<h2>12.15 Monte Carlo simulation</h2>
+
+<p>Monte Carlo simulation estimates failure probability
+by generating random realisations of uncertain inputs.</p>
+
+<p>For each sample i:</p>
+
+\[
+G_i=R_i-S_i.
+\]
+
+<p>Define the failure indicator:</p>
+
+\[
+I_i=
+\begin{cases}
+1,&amp;G_i&lt;0,\\
+0,&amp;G_i\ge0.
+\end{cases}
+\]
+
+<p>The estimated probability is:</p>
+
+\[
+\boxed{
+\widehat P_f=\frac1N\sum_{i=1}^NI_i
+}
+\]
+
+<p>For independent samples, its approximate standard
+error is:</p>
+
+\[
+\boxed{
+SE=
+\sqrt{\frac{P_f(1-P_f)}N}
+}
+\]
+
+<p>For rare failure probabilities:</p>
+
+\[
+\frac{SE}{P_f}
+\approx\frac1{\sqrt{NP_f}}.
+\]
+
+<p>To obtain a relative standard error of about 10%
+for a failure probability of 0.0001 requires
+approximately:</p>
+
+\[
+N\approx\frac1{0.1^2(0.0001)}.
+\]
+
+\[
+\boxed{N\approx10^6}
+\]
+
+<p>Rare-event simulation can therefore be
+computationally expensive.</p>
+
+<h2>12.16 Python: analytical and Monte Carlo reliability</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.stats import norm
+
+mu_R = 150.0
+sigma_R = 10.0
+
+mu_S = 100.0
+sigma_S = 15.0
+
+beta = (
+    (mu_R-mu_S)
+    /np.sqrt(sigma_R**2+sigma_S**2)
+)
+
+pf_exact = norm.sf(beta)
+
+rng = np.random.default_rng(42)
+
+N = 1_000_000
+
+R = rng.normal(mu_R, sigma_R, N)
+
+S = rng.normal(mu_S, sigma_S, N)
+
+G = R-S
+
+failures = np.count_nonzero(G &lt; 0)
+
+pf_mc = failures/N
+
+se = np.sqrt(
+    pf_mc*(1-pf_mc)/N
+)
+
+print("Reliability index:", beta)
+print("Analytical probability:", pf_exact)
+print("Monte Carlo probability:", pf_mc)
+print("Estimated standard error:", se)
+print("Number of failures:", failures)
+
+x = np.linspace(30, 200, 1000)
+
+plt.plot(
+    x,
+    norm.pdf(x, mu_R, sigma_R),
+    label="Resistance"
+)
+
+plt.plot(
+    x,
+    norm.pdf(x, mu_S, sigma_S),
+    label="Applied load"
+)
+
+plt.xlabel("Moment (MN m)")
+plt.ylabel("Probability density")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<p>For a simulation with no observed failures,
+do not conclude that the true failure probability
+is zero. Additional samples or rare-event methods
+may be required.</p>
+
+<h2>12.17 Reliability methods beyond Monte Carlo</h2>
+
+<table>
+<tr><th>Method</th><th>Purpose</th></tr>
+<tr><td>Analytical probability</td><td>Simple limit-state models
+with tractable distributions</td></tr>
+<tr><td>FORM</td><td>First-order approximation near the
+most probable failure point</td></tr>
+<tr><td>SORM</td><td>Includes local curvature of the
+limit-state boundary</td></tr>
+<tr><td>Importance sampling</td><td>Concentrates samples in
+important failure regions</td></tr>
+<tr><td>Subset simulation</td><td>Estimates rare probabilities
+through intermediate events</td></tr>
+<tr><td>Surrogate models</td><td>Reduce repeated expensive
+hydrodynamic or structural evaluations</td></tr>
+</table>
+
+<h2>12.18 Structural dynamics</h2>
+
+<p>For a linear single-degree-of-freedom system
+subjected to harmonic loading:</p>
+
+\[
+m\ddot x+c\dot x+Kx=F_0\cos\omega t.
+\]
+
+<p>The undamped natural frequency is:</p>
+
+\[
+\omega_n=\sqrt{\frac Km}.
+\]
+
+<p>The damping ratio is:</p>
+
+\[
+\zeta=\frac{c}{2\sqrt{Km}}.
+\]
+
+<p>Define the frequency ratio:</p>
+
+\[
+r=\frac{\omega}{\omega_n}.
+\]
+
+<p>The static displacement amplitude is:</p>
+
+\[
+x_{\mathrm{static}}=\frac{F_0}{K}.
+\]
+
+<p>The steady-state dynamic amplification factor is:</p>
+
+\[
+\boxed{
+DAF=
+\frac1{\sqrt{(1-r^2)^2+(2\zeta r)^2}}
+}
+\]
+
+<p>The displacement amplitude becomes:</p>
+
+\[
+\boxed{
+X=\frac{F_0}{K}DAF
+}
+\]
+
+<h2>12.19 Resonance</h2>
+
+<p>When the forcing frequency approaches the
+natural frequency:</p>
+
+\[
+r\approx1,
+\]
+
+<p>dynamic amplification may become substantial.</p>
+
+<p>At exactly r = 1:</p>
+
+\[
+\boxed{DAF=\frac1{2\zeta}}
+\]
+
+<p>For a damping ratio of 0.02:</p>
+
+\[
+DAF=\frac1{0.04}=25.
+\]
+
+<p>This is the ideal linear steady-state response
+at the undamped natural frequency. Actual response
+depends on excitation duration, damping,
+nonlinearity and structural behaviour.</p>
+
+<h2>12.20 Python: dynamic amplification</h2>
+
+<pre><code class="language-python">
+import numpy as np
+import matplotlib.pyplot as plt
+
+r = np.linspace(0, 3, 2000)
+
+for zeta in [0.02, 0.05, 0.1, 0.2]:
+
+    DAF = 1/np.sqrt(
+        (1-r**2)**2
+        +(2*zeta*r)**2
+    )
+
+    plt.plot(
+        r,
+        DAF,
+        label="Damping ratio "+str(zeta)
+    )
+
+plt.xlabel("Frequency ratio")
+plt.ylabel("Dynamic amplification factor")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.show()
+</code></pre>
+
+<h2>12.21 Fatigue</h2>
+
+<p>Fatigue is progressive material damage caused
+by repeated stress cycles.</p>
+
+<p>A structure may experience fatigue failure even
+when individual stress cycles remain below
+the material yield strength.</p>
+
+<p>Important offshore fatigue sources include:</p>
+
+<ul>
+<li>Repeated wave loading.</li>
+<li>Vortex-induced vibration.</li>
+<li>Wind-induced structural response.</li>
+<li>Operational machinery loads.</li>
+<li>Stress concentrations at welded joints.</li>
+</ul>
+
+<h2>12.22 S-N curves</h2>
+
+<p>An idealised S-N relationship is:</p>
+
+\[
+\boxed{
+N_f=A(\Delta\sigma)^{-m}
+}
+\]
+
+<p>Where:</p>
+
+<ul>
+<li>Nf is the number of cycles to fatigue failure.</li>
+<li>Delta sigma is the stress range.</li>
+<li>A and m are fatigue curve parameters.</li>
+</ul>
+
+<p>Taking logarithms:</p>
+
+\[
+\log N_f=\log A-m\log\Delta\sigma.
+\]
+
+<p>Increasing stress range decreases the predicted
+number of cycles to failure.</p>
+
+<p>The stress units must match the calibration
+of the S-N curve parameters.</p>
+
+<h2>12.23 Palmgren-Miner cumulative damage</h2>
+
+<p>For a stress-range category i:</p>
+
+\[
+D_i=\frac{n_i}{N_i}.
+\]
+
+<p>The cumulative damage estimate is:</p>
+
+\[
+\boxed{
+D=\sum_i\frac{n_i}{N_i}
+}
+\]
+
+<p>A nominal failure criterion is:</p>
+
+\[
+D\ge1.
+\]
+
+<p>Actual design fatigue limits may include fatigue
+design factors and other safety requirements.</p>
+
+<p>Miner's rule assumes linear cumulative damage
+and does not explicitly represent load-sequence
+effects or all crack-growth mechanisms.</p>
+
+<h2>12.24 Worked example: fatigue damage</h2>
+
+<div class="worked-example">
+
+<table>
+<tr><th>Stress range</th><th>Applied cycles</th>
+<th>Cycles to failure</th><th>Damage</th></tr>
+<tr><td>Low</td><td>1,000,000</td><td>10,000,000</td>
+<td>0.10</td></tr>
+<tr><td>Medium</td><td>100,000</td><td>500,000</td>
+<td>0.20</td></tr>
+<tr><td>High</td><td>10,000</td><td>20,000</td>
+<td>0.50</td></tr>
+</table>
+
+<p>Total damage:</p>
+
+\[
+D=0.10+0.20+0.50.
+\]
+
+\[
+\boxed{D=0.80}
+\]
+
+<p>Although the highest stress range occurs least
+frequently, it produces the largest damage
+contribution in this example.</p>
+
+</div>
+
+<h2>12.25 Python: fatigue damage calculation</h2>
+
+<pre><code class="language-python">
+import numpy as np
+
+cycles = np.array([
+    1_000_000,
+    100_000,
+    10_000
+])
+
+cycles_to_failure = np.array([
+    10_000_000,
+    500_000,
+    20_000
+])
+
+damage = cycles/cycles_to_failure
+
+total_damage = damage.sum()
+
+print("Individual damage:", damage)
+print("Total damage:", total_damage)
+
+assert np.isclose(total_damage, 0.8)
+</code></pre>
+
+<h2>12.26 Interactive reliability calculator</h2>
+
+<div class="worked-example">
+
+<label>Mean resistance</label>
+<input id="relR" type="number" value="150">
+
+<label>Resistance standard deviation</label>
+<input id="relSR" type="number" value="10">
+
+<label>Mean applied load</label>
+<input id="relS" type="number" value="100">
+
+<label>Load standard deviation</label>
+<input id="relSS" type="number" value="15">
+
+<button onclick="
+const get=id=>Number(document.getElementById(id).value);
+const R=get('relR');
+const S=get('relS');
+const sr=get('relSR');
+const ss=get('relSS');
+const out=document.getElementById('relResult');
+
+if(!(sr&gt;=0 &amp;&amp; ss&gt;=0
+&amp;&amp; sr*sr+ss*ss&gt;0)){
+out.textContent='Invalid standard deviations.';
+return;
+}
+
+const beta=(R-S)/Math.sqrt(sr*sr+ss*ss);
+
+const x=Math.abs(beta);
+const t=1/(1+0.2316419*x);
+
+const tail=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)
+*(0.319381530*t
+-0.356563782*t*t
++1.781477937*t**3
+-1.821255978*t**4
++1.330274429*t**5);
+
+const pf=beta&gt;=0?tail:1-tail;
+
+out.textContent=[
+'Reliability index: '+beta.toFixed(5),
+'Failure probability: '+pf.toExponential(5),
+'Failure percentage: '+(100*pf).toPrecision(5)+'%',
+'Reference period must match the input distributions.'
+].join('\n');
+">Calculate reliability</button>
+
+<pre id="relResult">Results appear here.</pre>
+
+<p>The calculator assumes independent normal
+resistance and loading and uses an approximate
+normal-distribution tail calculation.</p>
+
+</div>
+
+<h2>12.27 Interactive lifetime exceedance calculator</h2>
+
+<div class="worked-example">
+
+<label>Environmental return period (years)</label>
+<input id="relReturn" type="number" value="100">
+
+<label>Operating lifetime (years)</label>
+<input id="relLife" type="number" value="25">
+
+<button onclick="
+const T=Number(document.getElementById('relReturn').value);
+const N=Number(document.getElementById('relLife').value);
+const out=document.getElementById('relLifeResult');
+
+if(!(T&gt;=1 &amp;&amp; N&gt;=1
+&amp;&amp; Number.isInteger(N))){
+out.textContent='Invalid return period or lifetime.';
+return;
+}
+
+const p=1/T;
+const P=1-Math.pow(1-p,N);
+
+out.textContent=[
+'Annual exceedance probability: '+(100*p).toFixed(4)+'%',
+'Lifetime exceedance probability: '+(100*P).toFixed(4)+'%',
+'Assumes independent stationary annual events.'
+].join('\n');
+">Calculate lifetime probability</button>
+
+<pre id="relLifeResult">Results appear here.</pre>
+
+</div>
+
+<h2>12.28 Offshore limit states</h2>
+
+<table>
+<tr><th>Limit state</th><th>Engineering concern</th></tr>
+<tr><td>ULS</td><td>Ultimate resistance, yielding,
+buckling and collapse</td></tr>
+<tr><td>FLS</td><td>Fatigue damage and cyclic failure</td></tr>
+<tr><td>SLS</td><td>Displacement, vibration and
+operational performance</td></tr>
+<tr><td>ALS</td><td>Accidental loading and
+associated structural integrity</td></tr>
+</table>
+
+<p>A complete offshore assessment considers all
+relevant limit states rather than a single
+overturning safety factor.</p>
+
+<h2>12.29 Jacket design assessment workflow</h2>
+
+<ol>
+<li>Define environmental conditions and uncertainty.</li>
+<li>Calculate wave and current kinematics.</li>
+<li>Select appropriate hydrodynamic load models.</li>
+<li>Integrate local member forces and global moments.</li>
+<li>Determine structural internal forces and response.</li>
+<li>Evaluate yielding, buckling and foundation resistance.</li>
+<li>Evaluate dynamic amplification and fatigue.</li>
+<li>Assess accidental and extreme loading.</li>
+<li>Perform uncertainty and reliability analysis.</li>
+<li>Document assumptions, limitations and validation.</li>
+</ol>
+
+<h2>12.30 Examination practice</h2>
+
+<details>
+<summary>Question 1: Explain why safety factor
+and reliability are not equivalent.</summary>
+
+<p>A safety factor compares specified resistance
+and load values. Reliability accounts for their
+variability and the probability of entering a
+failure region.</p>
+
+</details>
+
+<details>
+<summary>Question 2: Calculate the annual
+exceedance probability of a 200-year return level.</summary>
+
+\[
+p=\frac1{200}=0.005.
+\]
+
+\[
+\boxed{p=0.5\%}
+\]
+
+</details>
+
+<details>
+<summary>Question 3: Calculate the reliability
+index for independent normal resistance and load
+with means 200 and 150 and standard deviations
+20 and 10 respectively.</summary>
+
+\[
+\beta=
+\frac{200-150}{\sqrt{20^2+10^2}}.
+\]
+
+\[
+\boxed{\beta=2.236}
+\]
+
+\[
+P_f=\Phi(-2.236)\approx0.0127.
+\]
+
+</details>
+
+<details>
+<summary>Question 4: Determine the amplification
+factor at frequency ratio one for a damping
+ratio of five percent.</summary>
+
+\[
+DAF=\frac1{2(0.05)}.
+\]
+
+\[
+\boxed{DAF=10}
+\]
+
+</details>
+
+<details>
+<summary>Question 5: Why is fatigue important
+even when maximum stresses are below yield?</summary>
+
+<p>Repeated stress cycles can initiate and propagate
+cracks. Fatigue resistance depends on stress range,
+number of cycles, material behaviour and local
+stress concentrations.</p>
+
+</details>
+
+<div class="chapter-summary">
+
+\[
+G=R-S
+\]
+
+\[
+P_f=P(G&lt;0)
+\]
+
+\[
+\beta=
+\frac{\mu_R-\mu_S}
+{\sqrt{\sigma_R^2+\sigma_S^2}}
+\]
+
+\[
+P_f=\Phi(-\beta)
+\]
+
+\[
+T_R=\frac1p
+\]
+
+\[
+P_N=1-(1-p)^N
+\]
+
+\[
+DAF=
+\frac1{\sqrt{(1-r^2)^2+(2\zeta r)^2}}
+\]
+
+\[
+D=\sum_i\frac{n_i}{N_i}
+\]
+
+</div>
+
+<div class="engineering-application">
+
+<h3>Module conclusion</h3>
+
+<p>Hydrodynamic loading connects fluid mechanics,
+wave theory, structural dynamics and engineering
+reliability.</p>
+
+<p>The complete design problem is not simply
+calculating the largest fluid force. It requires
+understanding how environmental loads develop,
+how they are transferred through the structure,
+how the structure responds and how uncertainty
+influences the probability of failure.</p>
+
+</div>
+
+`);
