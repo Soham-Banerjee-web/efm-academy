@@ -3692,8 +3692,21 @@ def airy_wave(T, a, d, g=9.81):
         1/d
     )
 
-    while dispersion(upper) &lt; 0:
+    import math
+
+    for _ in range(100):
+        value = dispersion(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError("Unable to bracket root")
 
     k = brentq(
         dispersion,
@@ -4942,8 +4955,21 @@ def solve_dispersion(T, d, g=9.81):
         1/d
     )
 
-    while residual(upper) &lt; 0:
+    import math
+
+    for _ in range(100):
+        value = residual(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError("Unable to bracket root")
 
     for iteration in range(100):
 
@@ -5905,8 +5931,21 @@ upper = max(
     1/d
 )
 
-while residual(upper) &lt; 0:
+import math
+
+for _ in range(100):
+    value = residual(upper)
+
+    if not math.isfinite(value):
+        raise ArithmeticError("Non-finite residual")
+
+    if value &gt;= 0:
+        break
+
     upper *= 2
+
+else:
+    raise RuntimeError("Unable to bracket root")
 
 k = brentq(residual,0,upper)
 
@@ -8380,8 +8419,21 @@ def wave_energy(T,H,d,rho=1025,g=9.81):
         1/d
     )
 
-    while residual(upper) &lt; 0:
+    import math
+
+    for _ in range(100):
+        value = residual(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError("Unable to bracket root")
 
     k = brentq(
         residual,
@@ -9422,8 +9474,21 @@ def wave_properties(d):
         1/d
     )
 
-    while residual(upper) &lt; 0:
+    import math
+
+    for _ in range(100):
+        value = residual(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError("Unable to bracket root")
 
     k = brentq(residual,0,upper)
 
@@ -12123,7 +12188,7 @@ var H=Number(document.getElementById('sp-H').value);
 var T=Number(document.getElementById('sp-T').value);
 var gamma=Number(document.getElementById('sp-gamma').value);
 var out=document.getElementById('sp-result');
-if(![H,T,gamma].every(Number.isFinite)||Math.min(H,T)&lt;=0){
+if(![H,T,gamma].every(Number.isFinite)||Math.min(H,T)&lt;=0||gamma&lt;1){
 out.textContent='Invalid inputs.';
 return;
 }
@@ -12710,8 +12775,21 @@ for i,fi in enumerate(f):
         1/d
     )
 
-    while residual(upper) &lt; 0:
+    import math
+
+    for _ in range(100):
+        value = residual(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError("Unable to bracket root")
 
     k = brentq(residual,0,upper)
 

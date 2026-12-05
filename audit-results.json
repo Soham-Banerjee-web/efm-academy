@@ -1,0 +1,167 @@
+{
+    "timestamp": "2026-12-05T00:19:49.089294",
+    "changed_files": [
+        "04-wave-mechanics.js",
+        "05-buoyancy-flows.js",
+        "07-sediment-transport.js",
+        "08-exam-revision.js"
+    ],
+    "findings": [
+        {
+            "finding": "MATH-001: Wave velocity rounding",
+            "status": "ALREADY APPLIED",
+            "replacements": 0
+        },
+        {
+            "finding": "MATH-002: FFT normalisation",
+            "status": "ALREADY APPLIED",
+            "replacements": 0
+        },
+        {
+            "finding": "WAVE-004: JONSWAP gamma validation",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.1: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.2: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.3: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.4: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.5: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.6: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.7: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-001.8: Thermal plume correction",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-002A: Store filled contour",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "BDF-002B: Correct contour colour bar",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "HYD-002: FFT amplitude normalisation",
+            "status": "MANUAL REVIEW REQUIRED",
+            "replacements": 0
+        },
+        {
+            "finding": "SED-001A: Mercury settling velocity",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "SED-001B: Mercury Reynolds number",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "SED-001C: Mercury conclusion",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "SED-004: Rouse profile validation",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "SED-005: Exner parameter validation",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "REV-001/002.1: Examination answer",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "REV-001/002.2: Examination answer",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "REV-001/002.3: Examination answer",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "REV-001/002.4: Examination answer",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "REV-001/002.5: Examination answer",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "REV-001/002.6: Examination answer",
+            "status": "APPLIED",
+            "replacements": 1
+        },
+        {
+            "finding": "Bounded root finding: 04-wave-mechanics.js",
+            "status": "APPLIED",
+            "replacements": 6
+        },
+        {
+            "finding": "Bounded root finding: 07-sediment-transport.js",
+            "status": "APPLIED",
+            "replacements": 2
+        },
+        {
+            "finding": "Bounded root finding: 08-exam-revision.js",
+            "status": "APPLIED",
+            "replacements": 1
+        }
+    ],
+    "numerical_regression": {
+        "wave_velocity_at_minus_20m": 0.2925647616428146,
+        "thermal_plume_CM": 0.2941338203870171,
+        "thermal_plume_CQ": 0.11535293906061603,
+        "thermal_plume_Q": 0.11089109794775254,
+        "thermal_plume_M": 0.06795493648521705,
+        "thermal_plume_W": 0.6128078605302899,
+        "thermal_plume_temperature": 7.47749288894457,
+        "mercury_settling_velocity": 0.3001238607673069,
+        "mercury_reynolds_number": 150.06193038365345,
+        "exam_wave_number": 0.04292571111357936,
+        "exam_wavelength": 146.3734704488548,
+        "exam_phase_velocity": 14.63734704488548,
+        "exam_group_velocity": 8.941716386134702
+    },
+    "python_syntax_errors": []
+}

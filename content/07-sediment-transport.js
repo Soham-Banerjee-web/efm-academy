@@ -5413,9 +5413,21 @@ def rhs(t, state):
 
 upper = 0.1
 
-while signed_drag(upper) &lt; W:
+import math
+
+for _ in range(100):
+    value = signed_drag(upper)
+
+    if not math.isfinite(value):
+        raise ArithmeticError("Non-finite residual")
+
+    if value &gt;= W:
+        break
 
     upper *= 2
+
+else:
+    raise RuntimeError("Unable to bracket root")
 
 ws = brentq(
     lambda w: signed_drag(w)-W,
@@ -6332,11 +6344,11 @@ C_D=
 numerically gives approximately:</p>
 
 \[
-\boxed{w_s\approx0.271\ \mathrm{m/s}}
+\boxed{w_s\approx0.3001\ \mathrm{m/s}}
 \]
 
 <p>The corresponding Reynolds number is
-approximately 136, within the transitional
+approximately 150, within the transitional
 range of the chosen correlation.</p>
 
 <h3>Step 5: Estimate the largest droplet velocity</h3>
@@ -6370,7 +6382,7 @@ approximately 54600.</p>
 <h3>Step 6: Interpret the result</h3>
 
 <p>The estimated minimum terminal settling
-velocity is approximately 0.27 m/s under
+velocity is approximately 0.30 m/s under
 the selected isolated rigid-sphere model.</p>
 
 <p>This is not a guaranteed lower bound for
@@ -7969,8 +7981,21 @@ def normal_depth_manning(Q, b, S, n):
 
     upper = 1.0
 
-    while discharge(upper) &lt; Q:
+    import math
+
+    for _ in range(100):
+        value = discharge(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= Q:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError("Unable to bracket root")
 
     return brentq(
         lambda h: discharge(h)-Q,
@@ -12626,6 +12651,12 @@ def rouse_number(
 
 
 def rouse_profile(z, h, za, Ca, P):
+    if not np.all(np.isfinite([h, za, Ca, P])):
+        raise ValueError("Non-finite profile parameters")
+
+    if not np.all(np.isfinite(z)):
+        raise ValueError("Invalid elevation values")
+
 
     if not 0 &lt; za &lt; h:
         raise ValueError("Require 0 &lt; za &lt; h")
@@ -14986,6 +15017,9 @@ import numpy as np
 
 
 def exner_step(zb, q_faces, dx, dt, porosity):
+    if not np.all(np.isfinite([dx, dt, porosity])):
+        raise ValueError("Non-finite numerical parameters")
+
 
     zb = np.asarray(zb, dtype=float)
 

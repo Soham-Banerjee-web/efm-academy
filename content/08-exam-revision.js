@@ -10043,7 +10043,7 @@ k_{n+1}=k_n-\frac{F(k_n)}{F'(k_n)}
 the iteration converges approximately to:</p>
 
 \[
-\boxed{k\approx0.04294\ \mathrm{m^{-1}}}
+\boxed{k\approx0.04293\ \mathrm{m^{-1}}}
 \]
 
 <h3>Wavelength</h3>
@@ -10053,7 +10053,7 @@ the iteration converges approximately to:</p>
 \]
 
 \[
-\boxed{\lambda\approx146.3\ \mathrm m}
+\boxed{\lambda\approx146.37\ \mathrm m}
 \]
 
 <h3>Water-depth regime</h3>
@@ -10067,7 +10067,7 @@ the iteration converges approximately to:</p>
 <h3>Group velocity</h3>
 
 \[
-c=\frac{\omega}{k}\approx14.63\ \mathrm{m/s}
+c=\frac{\omega}{k}\approx14.637\ \mathrm{m/s}
 \]
 
 \[
@@ -10077,7 +10077,7 @@ c_g=
 \]
 
 \[
-\boxed{c_g\approx8.93\ \mathrm{m/s}}
+\boxed{c_g\approx8.942\ \mathrm{m/s}}
 \]
 
 <h3>Phase difference</h3>
@@ -11309,7 +11309,7 @@ C=0.002(1/19)^{0.487805}
 \]
 
 \[
-\boxed{C\approx4.75\times10^{-4}}
+\boxed{C\approx4.76\times10^{-4}}
 \]
 
 <p>The concentration is a
@@ -11424,7 +11424,7 @@ generally coupled processes.</p>
 <tr><td>C3</td><td>Co = 0.4; r = 0.002; maximum dt = 0.0049505 s.</td></tr>
 <tr><td>C5</td><td>Order = 2; extrapolated Cd = 1.12; GCI = 1.106%.</td></tr>
 <tr><td>D2</td><td>Wavelength = 156.13 m; velocity amplitude = 0.562 m/s.</td></tr>
-<tr><td>D3</td><td>Wavenumber approximately 0.04294; phase difference approximately 73.8 degrees.</td></tr>
+<tr><td>D3</td><td>Wavenumber approximately 0.04293; phase difference approximately 73.8 degrees.</td></tr>
 <tr><td>D4</td><td>Power = 90.497 kW/m; Hm0 = 3 m; Tm02 = 7.5 s.</td></tr>
 <tr><td>E1</td><td>Reduced gravity = 0.3924 m/s²; speed = 0.1941 m/s.</td></tr>
 <tr><td>E2</td><td>Emptying time = 1054.1 s.</td></tr>
@@ -13176,8 +13176,21 @@ upper = max(
     omega / np.sqrt(g * d)
 )
 
-while dispersion(upper) &lt; 0:
+import math
+
+for _ in range(100):
+    value = dispersion(upper)
+
+    if not math.isfinite(value):
+        raise ArithmeticError("Non-finite residual")
+
+    if value &gt;= 0:
+        break
+
     upper *= 2
+
+else:
+    raise RuntimeError("Unable to bracket root")
 
 k = brentq(dispersion, 0, upper)
 

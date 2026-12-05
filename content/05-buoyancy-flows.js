@@ -5796,12 +5796,12 @@ F_0\approx0.02776\ \mathrm{m^4/s^3}
 \[
 C_M=
 (0.09\sqrt\pi)^{2/3}
-\approx0.2935
+\approx0.294134
 \]
 
 \[
 C_Q=\frac43C_M^2
-\approx0.1149
+\approx0.115353
 \]
 
 <h3>Step 3: Volume flux</h3>
@@ -5811,7 +5811,7 @@ Q=C_QF_0^{1/3}z^{5/3}
 \]
 
 \[
-\boxed{Q\approx0.1104\ \mathrm{m^3/s}}
+\boxed{Q\approx0.110891\ \mathrm{m^3/s}}
 \]
 
 <h3>Step 4: Momentum flux</h3>
@@ -5821,7 +5821,7 @@ M=C_MF_0^{2/3}z^{4/3}
 \]
 
 \[
-\boxed{M\approx0.0679\ \mathrm{m^4/s^2}}
+\boxed{M\approx0.067955\ \mathrm{m^4/s^2}}
 \]
 
 <h3>Step 5: Velocity</h3>
@@ -5831,7 +5831,7 @@ W=\frac MQ
 \]
 
 \[
-\boxed{W\approx0.615\ \mathrm{m/s}}
+\boxed{W\approx0.612808\ \mathrm{m/s}}
 \]
 
 <h3>Step 6: Radius</h3>
@@ -5847,11 +5847,11 @@ R=\frac65(0.1)(2)
 <h3>Step 7: Temperature excess</h3>
 
 \[
-b=\frac{0.02776}{0.1104}
+b=\frac{0.027762213}{0.110891098}
 \]
 
 \[
-b\approx0.2514\ \mathrm{m/s^2}
+b\approx0.250356\ \mathrm{m/s^2}
 \]
 
 \[
@@ -5859,7 +5859,7 @@ b\approx0.2514\ \mathrm{m/s^2}
 \]
 
 \[
-\boxed{\Delta T\approx7.51\ \mathrm K}
+\boxed{\Delta T\approx7.47749\ \mathrm K}
 \]
 
 </div>
@@ -10589,7 +10589,7 @@ growth = np.sqrt(
     np.maximum(sigma2,0)
 )
 
-plt.contourf(
+filled = plt.contourf(
     L,U,growth,
     levels=40,
     cmap="viridis"
@@ -10602,6 +10602,7 @@ plt.contour(
 )
 
 plt.colorbar(
+    filled,
     label="Growth rate (1/s)"
 )
 
