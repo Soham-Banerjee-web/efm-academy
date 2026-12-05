@@ -3299,7 +3299,7 @@ return;
 const xc=U*t;
 const sigma=Math.sqrt(2*D*t);
 const peak=M/(A*Math.sqrt(4*Math.PI*D*t));
-const C=peak*Math.exp(-(x-xc)**2/(4*D*t));
+const C=peak*Math.exp(-((x-xc)**2)/(4*D*t));
 const Pe=Math.abs(U)*L/D;
 
 out.textContent=[
@@ -3316,7 +3316,7 @@ const scale=xmax-xmin;
 
 const points=Array.from({length:301},(_,i)=>{
 const X=xmin+scale*i/300;
-const Y=Math.exp(-(X-xc)**2/(4*D*t));
+const Y=Math.exp(-((X-xc)**2)/(4*D*t));
 return (40+620*i/300)+','+(220-180*Y);
 }).join(' ');
 
@@ -3327,7 +3327,7 @@ document.getElementById('adMarker')
 .setAttribute('cx',40+620*(x-xmin)/scale);
 
 document.getElementById('adMarker')
-.setAttribute('cy',220-180*Math.exp(-(x-xc)**2/(4*D*t)));
+.setAttribute('cy',220-180*Math.exp(-((x-xc)**2)/(4*D*t)));
 
 document.getElementById('adAxis').textContent=
 xmin.toFixed(1)+' m to '+xmax.toFixed(1)+' m';
