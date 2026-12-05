@@ -4955,7 +4955,6 @@ def solve_dispersion(T, d, g=9.81):
         1/d
     )
 
-    import math
 
     for _ in range(100):
         value = residual(upper)
