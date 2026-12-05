@@ -610,8 +610,22 @@ def dispersion(k):
 
 upper = omega**2 / g
 
-while dispersion(upper) &lt; 0:
+for _ in range(100):
+    value = dispersion(upper)
+
+    if not np.isfinite(value):
+        raise ArithmeticError(
+            "Non-finite dispersion residual"
+        )
+
+    if value &gt;= 0:
+        break
+
     upper *= 2
+else:
+    raise RuntimeError(
+        "Unable to bracket dispersion root"
+    )
 
 k = brentq(dispersion, 0, upper)
 
@@ -2972,9 +2986,14 @@ spectrum = np.fft.rfft(signal*window)
 
 freq = np.fft.rfftfreq(len(signal), dt)
 
-amplitude = (
-    2*np.abs(spectrum)/np.sum(window)
-)
+amplitude = np.abs(spectrum)/np.sum(window)
+
+# Double only positive-frequency bins
+# that have negative-frequency counterparts.
+if len(signal) % 2 == 0:
+    amplitude[1:-1] *= 2
+else:
+    amplitude[1:] *= 2
 
 # Exclude zero frequency.
 index = 1 + np.argmax(amplitude[1:])
@@ -6064,6 +6083,25 @@ kd\tanh(kd)+\operatorname{sech}(kd)-1
 
 <h2>7.18 Worked example: Tutorial Sheet 5</h2>
 
+<div class="warning">
+<h3>Verification of tutorial results</h3>
+
+<p>The rounded tutorial values and direct
+MacCamy-Fuchs calculations should be compared
+using identical wave conditions, water density,
+cylinder geometry and coefficient definitions.</p>
+
+<p>Graph-based coefficient estimates may differ
+from direct Bessel-function evaluation because
+of interpolation and rounding.</p>
+
+<p>The original tutorial solution must be checked
+before these numerical values are treated as
+independently validated results.</p>
+</div>
+
+
+
 <div class="worked-example">
 
 <p>A large vertical cylinder extends from the seabed
@@ -6249,8 +6287,22 @@ def wave_number(T, d, g=9.81):
 
     upper = omega**2/g
 
-    while residual(upper) &lt; 0:
+    for _ in range(100):
+        value = residual(upper)
+
+        if not np.isfinite(value):
+            raise ArithmeticError(
+                "Non-finite dispersion residual"
+            )
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+    else:
+        raise RuntimeError(
+            "Unable to bracket dispersion root"
+        )
 
     return brentq(residual, 0, upper)
 
@@ -7574,8 +7626,22 @@ def residual(k):
 
 upper = omega**2/g
 
-while residual(upper) &lt; 0:
+for _ in range(100):
+    value = residual(upper)
+
+    if not np.isfinite(value):
+        raise ArithmeticError(
+            "Non-finite dispersion residual"
+        )
+
+    if value &gt;= 0:
+        break
+
     upper *= 2
+else:
+    raise RuntimeError(
+        "Unable to bracket dispersion root"
+    )
 
 k = brentq(residual, 0, upper)
 
@@ -7671,8 +7737,22 @@ def solve_k(T, d, g=9.81):
 
     upper = omega**2/g
 
-    while residual(upper) &lt; 0:
+    for _ in range(100):
+        value = residual(upper)
+
+        if not np.isfinite(value):
+            raise ArithmeticError(
+                "Non-finite dispersion residual"
+            )
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+    else:
+        raise RuntimeError(
+            "Unable to bracket dispersion root"
+        )
 
     return brentq(residual, 0, upper)
 
@@ -8847,8 +8927,22 @@ def column_moment_amplitudes(
 
     upper = omega**2/g
 
-    while residual(upper) &lt; 0:
+    for _ in range(100):
+        value = residual(upper)
+
+        if not np.isfinite(value):
+            raise ArithmeticError(
+                "Non-finite dispersion residual"
+            )
+
+        if value &gt;= 0:
+            break
+
         upper *= 2
+    else:
+        raise RuntimeError(
+            "Unable to bracket dispersion root"
+        )
 
     k = brentq(residual, 0, upper)
 
@@ -9641,6 +9735,58 @@ by the maximum global moment.</p>
 times and are not additive.</p>
 </div>
 
+
+<div class="engineering-application">
+<h3>Simultaneous global peak versus individual peaks</h3>
+
+<p>The global structural moment must be calculated
+by summing the instantaneous signed moments before
+determining the maximum magnitude.</p>
+
+\[
+M_{\mathrm{peak}}
+=
+\max_t\left|
+\sum_{i=1}^{N}M_i(t)
+\right|
+\]
+
+<p>By the triangle inequality:</p>
+
+\[
+M_{\mathrm{peak}}
+\leq
+\sum_{i=1}^{N}\max_t|M_i(t)|
+\]
+
+<p>The sum of individual absolute maxima is an
+upper bound, not necessarily the actual global peak.</p>
+
+<p>For two equal harmonic moments with amplitude
+\(M_0\) and phase difference \(\Delta\phi\):</p>
+
+\[
+M_1=M_0\sin\theta
+\]
+
+\[
+M_2=M_0\sin(\theta-\Delta\phi)
+\]
+
+\[
+\boxed{
+M_{\mathrm{peak}}
+=
+2M_0
+\left|\cos\left(\frac{\Delta\phi}{2}\right)\right|
+}
+\]
+
+<p>For nonlinear Morison loading, calculate the
+complete simultaneous time history instead of
+assuming a purely harmonic response.</p>
+</div>
+
 <h2>10.16 Computational workflow</h2>
 
 <svg viewBox="0 0 700 550" width="100%">
@@ -9819,9 +9965,22 @@ def wave_number(env):
 
     upper = omega**2/env.gravity
 
-    while residual(upper) &lt; 0:
+    for _ in range(100):
+        value = residual(upper)
+
+        if not np.isfinite(value):
+            raise ArithmeticError(
+                "Non-finite dispersion residual"
+            )
+
+        if value &gt;= 0:
+            break
 
         upper *= 2
+    else:
+        raise RuntimeError(
+            "Unable to bracket dispersion root"
+        )
 
     return brentq(residual, 0, upper)
 
@@ -10213,8 +10372,11 @@ if __name__ == "__main__":
 
 <h2>10.18 Comparing water depths</h2>
 
-<p>After saving the preceding Python program as
-jacket_solver.py, use:</p>
+<p>Download the standalone
+<a href="./examples/jacket_solver.py"
+download="jacket_solver.py">jacket_solver.py</a>
+program and save it in your Python working directory
+before executing the following examples.</p>
 
 <pre><code class="language-python">
 from dataclasses import replace
@@ -10524,6 +10686,46 @@ for resistance calculations.</p>
 steel cross-sectional area are not the same.</p>
 
 <h2>10.24 Limitations of the computational model</h2>
+
+<div class="warning">
+<h3>Geometry and convergence requirements</h3>
+
+<p>The horizontal member elevations of 5 m and
+47 m are illustrative modelling assumptions.
+They must be verified against the original
+coursework engineering drawing.</p>
+
+<p>Before accepting calculated peak loads:</p>
+
+<ol>
+<li>Verify all member coordinates and diameters.</li>
+<li>Check submerged integration limits.</li>
+<li>Refine spatial integration resolution.</li>
+<li>Refine temporal sampling resolution.</li>
+<li>Refine the wave-heading increment.</li>
+<li>Compare diagonal-member forces with
+independent calculations.</li>
+<li>Check simultaneous global peak loads.</li>
+</ol>
+
+<p>For a calculated quantity \(M\), the relative
+change between successive refinement levels is:</p>
+
+\[
+\epsilon_M=
+100\frac{|M_{\mathrm{fine}}-M_{\mathrm{coarse}}|}
+{|M_{\mathrm{fine}}|}
+\]
+
+<p>This expression requires a nonzero fine-grid
+result. A small refinement difference alone does
+not establish physical model validity.</p>
+
+<p>This educational solver is not a certified
+offshore structural design tool.</p>
+</div>
+
+
 
 <div class="warning">
 
@@ -12480,6 +12682,13 @@ assert np.isclose(total_damage, 0.8)
 <label>Load standard deviation</label>
 <input id="relSS" type="number" value="15">
 
+<label for="relCorr">
+Resistance-load correlation coefficient
+</label>
+<input id="relCorr" type="number"
+       value="0" min="-1" max="1" step="0.05">
+
+
 <button onclick="
 const get=id=>Number(document.getElementById(id).value);
 const R=get('relR');
@@ -12488,13 +12697,25 @@ const sr=get('relSR');
 const ss=get('relSS');
 const out=document.getElementById('relResult');
 
-if(!(sr&gt;=0 &amp;&amp; ss&gt;=0
-&amp;&amp; sr*sr+ss*ss&gt;0)){
-out.textContent='Invalid standard deviations.';
+const corr=get('relCorr');
+
+if(![R,S,sr,ss,corr].every(Number.isFinite)
+|| sr&lt;0 || ss&lt;0
+|| Math.abs(corr)&gt;1){
+out.textContent='Invalid reliability parameters.';
 return;
 }
 
-const beta=(R-S)/Math.sqrt(sr*sr+ss*ss);
+const variance=(sr-ss)**2
++2*(1-corr)*sr*ss;
+
+if(!Number.isFinite(variance)
+|| !(variance&gt;0)){
+out.textContent='Invalid or zero limit-state variance.';
+return;
+}
+
+const beta=(R-S)/Math.sqrt(variance);
 
 const x=Math.abs(beta);
 const t=1/(1+0.2316419*x);
@@ -12518,9 +12739,65 @@ out.textContent=[
 
 <pre id="relResult">Results appear here.</pre>
 
-<p>The calculator assumes independent normal
-resistance and loading and uses an approximate
-normal-distribution tail calculation.</p>
+<p>The calculator assumes jointly Gaussian
+resistance and loading.</p>
+
+\[
+\sigma_G^2=
+\sigma_R^2+\sigma_S^2
+-2\rho_{RS}\sigma_R\sigma_S
+\]
+
+\[
+\beta=
+\frac{\mu_R-\mu_S}{\sigma_G}
+\]
+
+\[
+P_f=\Phi(-\beta)
+\]
+
+<p>Set the correlation coefficient to zero for
+independent Gaussian variables.</p>
+
+<p>The browser uses an approximate Gaussian
+tail function. For very small failure probabilities,
+use a validated statistical library instead.</p>
+
+<pre><code class="language-python">
+from scipy.stats import norm
+import math
+
+mean_R = 150.0
+mean_S = 100.0
+std_R = 10.0
+std_S = 15.0
+corr = 0.0
+
+if abs(corr) &gt; 1:
+    raise ValueError("Invalid correlation")
+
+variance = (
+    (std_R - std_S)**2
+    + 2*(1-corr)*std_R*std_S
+)
+
+if variance &lt;= 0:
+    raise ValueError("Invalid variance")
+
+beta = (mean_R - mean_S)/math.sqrt(variance)
+
+pf = norm.sf(beta)
+log_pf = norm.logsf(beta)
+
+print("Reliability index:", beta)
+print("Failure probability:", pf)
+print("Log failure probability:", log_pf)
+</code></pre>
+
+<p>This model is an educational reliability
+calculation and not a complete structural
+reliability assessment.</p>
 
 </div>
 
