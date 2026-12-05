@@ -5101,9 +5101,18 @@ let CD=0;
 let drag=0;
 
 if(Re&gt;0){
-CD=Re&lt;1000
-?24/Re*(1+0.15*Re**0.687)
-:0.44;
+if(Re&gt;=1100){
+CD=0.44;
+}else{
+const sn=24/Re*(1+0.15*Re**0.687);
+if(Re&lt;=900){
+CD=sn;
+}else{
+const s=(Re-900)/200;
+const weight=s*s*(3-2*s);
+CD=(1-weight)*sn+weight*0.44;
+}
+}
 
 drag=0.5*rf*CD*A*u*u;
 }
@@ -5213,13 +5222,21 @@ def drag_coefficient(Re):
             "Positive Reynolds number required"
         )
 
-    if Re &lt; 1000:
+    if not np.isfinite(Re) or Re &lt;= 0:
+        raise ValueError("Re must be finite and positive")
 
-        return (
-            24/Re*(1+0.15*Re**0.687)
-        )
+    if Re &gt;= 1100:
+        return 0.44
 
-    return 0.44
+    cd_sn = 24/Re*(1+0.15*Re**0.687)
+
+    if Re &lt;= 900:
+        return cd_sn
+
+    s = (Re-900)/200
+    weight = s*s*(3-2*s)
+
+    return (1-weight)*cd_sn + weight*0.44
 
 
 def drag_force(particle, fluid, relative_velocity):
@@ -5314,11 +5331,13 @@ Re = np.logspace(-3, 5, 1000)
 
 CD_stokes = 24/Re
 
-CD_sphere = np.where(
-    Re &lt; 1000,
-    24/Re*(1+0.15*Re**0.687),
-    0.44
-)
+CD_sn = 24/Re*(1+0.15*Re**0.687)
+
+s = np.clip((Re-900)/200, 0, 1)
+
+weight = s*s*(3-2*s)
+
+CD_sphere = (1-weight)*CD_sn + weight*0.44
 
 plt.loglog(
     Re,
@@ -5384,20 +5403,23 @@ def signed_drag(w):
 
     Re = rho_f*speed*d/mu
 
-    if Re &lt; 1000:
-
-        # Equivalent Schiller-Naumann force
-        # written to avoid division by Re.
+    if Re &lt;= 900:
 
         return (
             3*np.pi*mu*d*w
             *(1+0.15*Re**0.687)
         )
 
-    return (
-        0.5*rho_f*0.44*A
-        *speed*w
-    )
+    if Re &gt;= 1100:
+        CD = 0.44
+
+    else:
+        cd_sn = 24/Re*(1+0.15*Re**0.687)
+        s = (Re-900)/200
+        weight = s*s*(3-2*s)
+        CD = (1-weight)*cd_sn + weight*0.44
+
+    return 0.5*rho_f*CD*A*speed*w
 
 
 def rhs(t, state):
@@ -6088,6 +6110,34 @@ regime, use:</p>
 C_D\approx0.44.
 \]
 
+<h3>Continuous numerical drag transition</h3>
+
+<p>The computational examples use the original
+Schiller-Naumann expression below Re = 900
+and a constant drag coefficient of 0.44 above
+Re = 1100.</p>
+
+<p>Between these limits, a cubic smoothstep
+interpolation is used:</p>
+
+\[
+s=\frac{Re_p-900}{200}
+\]
+
+\[
+\chi=3s^2-2s^3
+\]
+
+\[
+C_D=(1-\chi)C_{D,SN}+0.44\chi
+\]
+
+<p>This interpolation is a numerical regularisation,
+not an independently calibrated empirical correlation.
+It removes the discontinuity near Re = 1000.
+The solver also verifies the terminal force balance
+after root finding.</p>
+
 <p>Substitute the transitional drag expression
 into the dimensionless force balance:</p>
 
@@ -6518,9 +6568,15 @@ return;
 const R=rp/rw-1;
 const g=9.81;
 
-const cd=re=>re&lt;1000
-?24/re*(1+0.15*re**0.687)
-:0.44;
+const cd=re=>{
+if(!Number.isFinite(re)||re&lt;=0)return NaN;
+if(re&gt;=1100)return 0.44;
+const sn=24/re*(1+0.15*re**0.687);
+if(re&lt;=900)return sn;
+const s=(re-900)/200;
+const weight=s*s*(3-2*s);
+return (1-weight)*sn+weight*0.44;
+};
 
 const residual=w=>{
 if(w===0)return -4*R*g*d/3;
@@ -6541,6 +6597,14 @@ else lo=mid;
 }
 
 const ws=(lo+hi)/2;
+
+const relativeError=Math.abs(residual(ws))/(4*R*g*d/3);
+
+if(!Number.isFinite(relativeError)||relativeError&gt;1e-6){
+out.textContent='Terminal force balance did not converge.';
+return;
+}
+
 const re=ws*d/nu;
 const ds=d*Math.cbrt(R*g/(nu*nu));
 const stokes=R*g*d*d/(18*nu);
@@ -6582,10 +6646,21 @@ def sphere_drag_coefficient(Re):
     if Re &lt;= 0:
         raise ValueError("Re must be positive")
 
-    if Re &lt; 1000:
-        return 24/Re*(1+0.15*Re**0.687)
+    if not np.isfinite(Re) or Re &lt;= 0:
+        raise ValueError("Re must be finite and positive")
 
-    return 0.44
+    if Re &gt;= 1100:
+        return 0.44
+
+    cd_sn = 24/Re*(1+0.15*Re**0.687)
+
+    if Re &lt;= 900:
+        return cd_sn
+
+    s = (Re-900)/200
+    weight = s*s*(3-2*s)
+
+    return (1-weight)*cd_sn + weight*0.44
 
 
 def settling_velocity(
@@ -6595,6 +6670,11 @@ def settling_velocity(
     nu=1e-6,
     g=9.81
 ):
+
+    if not np.all(np.isfinite(
+        [diameter, rho_p, rho_w, nu, g]
+    )):
+        raise ValueError("Physical inputs must be finite")
 
     if min(diameter, rho_w, nu, g) &lt;= 0:
         raise ValueError("Invalid physical properties")
@@ -6622,7 +6702,12 @@ def settling_velocity(
 
     for _ in range(100):
 
-        if residual(upper) &gt;= 0:
+        value = residual(upper)
+
+        if not np.isfinite(value):
+            raise ArithmeticError("Non-finite residual")
+
+        if value &gt;= 0:
             break
 
         upper *= 2
@@ -6636,6 +6721,13 @@ def settling_velocity(
         upper,
         xtol=1e-12
     )
+
+    relative_error = abs(residual(ws))/target
+
+    if not np.isfinite(relative_error) or relative_error &gt; 1e-6:
+        raise RuntimeError(
+            "Terminal force balance did not converge"
+        )
 
     Re = ws*diameter/nu
 
