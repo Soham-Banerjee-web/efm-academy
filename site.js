@@ -319,102 +319,448 @@ if (localStorage.getItem("efm-theme") === "dark") {
  * Interactive linear wave laboratory.
  */
 
+
 const period = document.querySelector("#period");
 const depth = document.querySelector("#depth");
 const amp = document.querySelector("#amp");
 const result = document.querySelector("#result");
 const wave = document.querySelector("#wave");
 
-function draw() {
-    const T = Number(period.value);
-    const d = Number(depth.value);
-    const a = Number(amp.value);
+let simulationTime = 0;
+let playing = false;
+let previousFrame = null;
+let animationFrame = null;
+let playbackSpeed = 1;
+let waveState = null;
 
-    if (
-        ![T, d, a].every(Number.isFinite) ||
-        T <= 0 || d <= 0 || a < 0
-    ) {
-        result.textContent =
-            "Enter positive period and depth and nonnegative amplitude.";
-        return;
-    }
+
+// ==================================================
+// ANIMATION CONTROLS
+// ==================================================
+
+const controls = document.createElement("div");
+
+controls.style.cssText = `
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:12px;
+    margin:16px 0;
+`;
+
+controls.innerHTML = `
+    <button type="button" id="wavePlay">Play</button>
+    <button type="button" id="waveReset">Reset</button>
+
+    <label for="waveSpeed">Playback speed</label>
+
+    <select id="waveSpeed">
+        <option value="0.25">0.25x</option>
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+        <option value="4">4x</option>
+    </select>
+
+    <span id="waveTime">Time: 0.00 s</span>
+`;
+
+wave.parentElement.insertBefore(controls, wave);
+
+const playButton = controls.querySelector("#wavePlay");
+const resetButton = controls.querySelector("#waveReset");
+const speedSelect = controls.querySelector("#waveSpeed");
+const timeLabel = controls.querySelector("#waveTime");
+
+
+// ==================================================
+// DISPERSION SOLVER
+// ==================================================
+
+function solveWave(T, d, a) {
 
     const g = 9.81;
     const omega = 2 * Math.PI / T;
+    const target = omega ** 2;
+
+    if (!Number.isFinite(target) || target <= 0) {
+        throw new Error("Period outside numerical range.");
+    }
 
     let lo = 0;
-    let hi = Math.max(1, omega ** 2 / g);
+    let hi = Math.max(
+        target / g,
+        omega / Math.sqrt(g * d)
+    );
 
-    while (
-        g * hi * Math.tanh(hi * d) < omega ** 2
-    ) {
+    if (!Number.isFinite(hi) || hi <= 0) {
+        throw new Error("Invalid initial wave bracket.");
+    }
+
+    const residual = k =>
+        g * k * Math.tanh(k * d) - target;
+
+    let bracketed = false;
+
+    for (let i = 0; i < 100; i++) {
+
+        const value = residual(hi);
+
+        if (!Number.isFinite(value)) {
+            throw new Error("Dispersion solver overflow.");
+        }
+
+        if (value >= 0) {
+            bracketed = true;
+            break;
+        }
+
         hi *= 2;
     }
 
-    for (let i = 0; i < 80; i++) {
-        const mid = (lo + hi) / 2;
+    if (!bracketed) {
+        throw new Error("Unable to bracket wave number.");
+    }
 
-        if (
-            g * mid * Math.tanh(mid * d) < omega ** 2
-        ) {
+    for (let i = 0; i < 100; i++) {
+
+        const mid = lo + (hi - lo) / 2;
+
+        if (residual(mid) < 0) {
             lo = mid;
         } else {
             hi = mid;
         }
     }
 
-    const k = (lo + hi) / 2;
+    const k = lo + (hi - lo) / 2;
+
+    if (
+        k <= 0 ||
+        !Number.isFinite(k) ||
+        Math.abs(residual(k)) / target > 1e-8
+    ) {
+        throw new Error("Dispersion solver did not converge.");
+    }
+
     const L = 2 * Math.PI / k;
     const c = omega / k;
-
     const kd = k * d;
 
-    const correction = kd > 350
-        ? 0
-        : 2 * kd / Math.sinh(2 * kd);
+    const correction =
+        kd > 350 ? 0 :
+        kd < 1e-6 ? 1 :
+        2 * kd / Math.sinh(2 * kd);
 
     const cg = c / 2 * (1 + correction);
 
-    result.textContent =
-        `Wavelength: ${L.toFixed(2)} m · ` +
-        `Phase speed: ${c.toFixed(2)} m/s · ` +
-        `Group speed: ${cg.toFixed(2)} m/s · ` +
-        `ka: ${(k * a).toFixed(3)}`;
-
-    if (k * a > 0.1 || a / d > 0.1) {
-        result.textContent +=
-            " — Check linear theory validity.";
+    if (![L, c, cg].every(Number.isFinite)) {
+        throw new Error("Non-finite wave parameters.");
     }
 
+    return { T, d, a, omega, k, L, c, cg };
+}
+
+
+// ==================================================
+// PHYSICAL CANVAS
+// ==================================================
+
+function drawWave() {
+
+    if (!waveState) return;
+
+    const { a, k, omega } = waveState;
+
     const ctx = wave.getContext("2d");
+
     const width = wave.width;
     const height = wave.height;
 
+    const left = 75;
+    const right = width - 20;
+    const top = 20;
+    const bottom = height - 45;
+
+    const plotWidth = right - left;
+    const plotHeight = bottom - top;
+
+    const domain = 240;
+
+    // Adaptive physical vertical scale.
+    // Tick labels always report metres.
+
+    const verticalLimit = Math.max(1, 1.25 * a);
+
+    const X = x =>
+        left + x / domain * plotWidth;
+
+    const Y = z =>
+        top + (verticalLimit - z) /
+        (2 * verticalLimit) * plotHeight;
+
+    const foreground =
+        getComputedStyle(wave).color;
+
     ctx.clearRect(0, 0, width, height);
 
-    ctx.strokeStyle = "#67e8f9";
-    ctx.lineWidth = 3;
+    ctx.font = "12px sans-serif";
+    ctx.fillStyle = foreground;
+    ctx.strokeStyle = foreground;
+    ctx.lineWidth = 1;
+
+    // Horizontal grid and elevation labels
+
+    for (let i = 0; i <= 4; i++) {
+
+        const z =
+            -verticalLimit +
+            i * verticalLimit / 2;
+
+        const y = Y(z);
+
+        ctx.globalAlpha = 0.15;
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            z.toPrecision(3),
+            left - 8,
+            y + 4
+        );
+    }
+
+    // Horizontal distance labels
+
+    for (let x = 0; x <= domain; x += 40) {
+
+        ctx.globalAlpha = 0.12;
+
+        ctx.beginPath();
+        ctx.moveTo(X(x), top);
+        ctx.lineTo(X(x), bottom);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            String(x),
+            X(x),
+            bottom + 18
+        );
+    }
+
+    // Still-water level
+
+    ctx.setLineDash([5, 5]);
+
+    ctx.beginPath();
+    ctx.moveTo(left, Y(0));
+    ctx.lineTo(right, Y(0));
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    // Axis titles
+
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "Horizontal distance x (m)",
+        left + plotWidth / 2,
+        height - 8
+    );
+
+    ctx.save();
+    ctx.translate(15, top + plotHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Elevation (m)", 0, 0);
+    ctx.restore();
+
+    // Airy wave surface:
+    // eta = a cos(kx - omega*t)
+
     ctx.beginPath();
 
-    for (let x = 0; x <= width; x++) {
-        const position = x / width * 240;
+    const phaseTime =
+        simulationTime % waveState.T;
 
-        const y = height / 2 -
-            height * 0.3 *
-            a / Math.max(1, a) *
-            Math.cos(k * position);
+    for (let i = 0; i <= plotWidth; i++) {
 
-        if (x === 0) {
-            ctx.moveTo(x, y);
+        const x = i / plotWidth * domain;
+
+        const eta = a * Math.cos(
+            k * x - omega * phaseTime
+        );
+
+        if (i === 0) {
+            ctx.moveTo(X(x), Y(eta));
         } else {
-            ctx.lineTo(x, y);
+            ctx.lineTo(X(x), Y(eta));
         }
     }
 
+    ctx.strokeStyle = "#0891b2";
+    ctx.lineWidth = 2.5;
     ctx.stroke();
+
+    timeLabel.textContent =
+        `Time: ${simulationTime.toFixed(2)} s`;
 }
 
+
+// ==================================================
+// INPUT VALIDATION
+// ==================================================
+
+function draw() {
+
+    const fields = [period, depth, amp];
+
+    const T = Number(period.value);
+    const d = Number(depth.value);
+    const a = Number(amp.value);
+
+    waveState = null;
+
+    if (
+        fields.some(field => field.value.trim() === "") ||
+        ![T, d, a].every(Number.isFinite) ||
+        T <= 0 || d <= 0 || a < 0
+    ) {
+        pauseWave();
+
+        wave.getContext("2d").clearRect(
+            0, 0, wave.width, wave.height
+        );
+
+        result.textContent =
+            "Enter positive period and depth " +
+            "and nonnegative amplitude.";
+
+        return;
+    }
+
+    try {
+
+        waveState = solveWave(T, d, a);
+
+        const { L, c, cg, k } = waveState;
+
+        result.textContent =
+            `Wavelength: ${L.toFixed(2)} m | ` +
+            `Phase speed: ${c.toFixed(2)} m/s | ` +
+            `Group speed: ${cg.toFixed(2)} m/s | ` +
+            `ka: ${(k*a).toFixed(3)}`;
+
+        if (k*a > 0.1 || a/d > 0.1) {
+            result.textContent +=
+                " - Check linear theory validity.";
+        }
+
+        if (L < 4 * 240 / (wave.width - 95)) {
+            result.textContent +=
+                " - Wavelength too short for reliable plotting.";
+        }
+
+        drawWave();
+
+    } catch (error) {
+
+        pauseWave();
+
+        wave.getContext("2d").clearRect(
+            0, 0, wave.width, wave.height
+        );
+
+        result.textContent = error.message;
+    }
+}
+
+
+// ==================================================
+// ANIMATION ENGINE
+// ==================================================
+
+function animate(timestamp) {
+
+    if (!playing) return;
+
+    if (previousFrame !== null) {
+
+        const dt = Math.min(
+            (timestamp - previousFrame) / 1000,
+            0.1
+        );
+
+        simulationTime += dt * playbackSpeed;
+    }
+
+    previousFrame = timestamp;
+
+    drawWave();
+
+    animationFrame =
+        requestAnimationFrame(animate);
+}
+
+function pauseWave() {
+
+    playing = false;
+    previousFrame = null;
+
+    if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+
+    playButton.textContent = "Play";
+}
+
+playButton.addEventListener("click", () => {
+
+    if (!waveState) return;
+
+    if (playing) {
+        pauseWave();
+    } else {
+
+        playing = true;
+        previousFrame = null;
+
+        playButton.textContent = "Pause";
+
+        animationFrame =
+            requestAnimationFrame(animate);
+    }
+});
+
+resetButton.addEventListener("click", () => {
+
+    pauseWave();
+    simulationTime = 0;
+    drawWave();
+});
+
+speedSelect.addEventListener("change", () => {
+
+    playbackSpeed = Number(speedSelect.value);
+});
+
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) pauseWave();
+});
+
 for (const element of [period, depth, amp]) {
+
     element.oninput = draw;
 }
 
