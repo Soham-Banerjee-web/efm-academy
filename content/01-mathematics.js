@@ -1,4 +1,4 @@
-﻿
+
 /* =========================================================
    EFM ACADEMY
    PART 1: MATHEMATICAL FOUNDATIONS
@@ -1984,7 +1984,7 @@ U(-20)=
 \]
 
 \[
-\boxed{U(-20)\approx0.2925\ \mathrm{m/s}}
+\boxed{U(-20)\approx0.2926\ \mathrm{m/s}}
 \]
 
 <p>At the seabed,</p>
@@ -10983,6 +10983,38 @@ X=
 
 <p>This relationship is important when assessing structural response to periodic wave loading.</p>
 
+<div class="warning">
+<h3>Undamped resonance</h3>
+
+<p>The bounded harmonic response formula is not valid
+at exact undamped resonance.</p>
+
+\[
+c=0,\qquad
+\omega=\omega_n=\sqrt{\frac{k}{m}}
+\]
+
+<p>For harmonic forcing of the form
+\(F(t)=F_0\cos(\omega_n t)\),
+a resonant particular solution is:</p>
+
+\[
+\boxed{
+x_p(t)=
+\frac{F_0}{2m\omega_n}
+t\sin(\omega_n t)
+}
+\]
+
+<p>The response envelope increases linearly with time.
+There is no bounded harmonic steady-state solution
+in this ideal undamped model.</p>
+
+<p>Real structures possess damping and may exhibit
+nonlinear behaviour that limits the response.</p>
+</div>
+
+
 <h2>9.7 Practice questions</h2>
 
 <details>
@@ -11631,7 +11663,10 @@ frequency = np.fft.rfftfreq(N, d=1/fs)
 amplitude = np.abs(np.fft.rfft(eta)) / N
 
 # Convert to one-sided amplitude spectrum
-amplitude[1:-1] *= 2
+if N % 2 == 0:
+    amplitude[1:-1] *= 2
+else:
+    amplitude[1:] *= 2
 
 plt.plot(frequency, amplitude)
 plt.xlabel("Frequency (Hz)")
@@ -11909,8 +11944,23 @@ def wave_number(T, h, g=9.81,
     )
 
     # Establish a valid root bracket
-    while residual(upper) < 0:
+    for _ in range(100):
+        value = residual(upper)
+
+        if not math.isfinite(value):
+            raise ArithmeticError(
+                "Non-finite dispersion residual"
+            )
+
+        if value >= 0:
+            break
+
         upper *= 2
+
+    else:
+        raise RuntimeError(
+            "Unable to bracket the dispersion root"
+        )
 
     # Bisection iteration
     for _ in range(max_iter):

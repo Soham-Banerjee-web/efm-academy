@@ -1,4 +1,4 @@
-﻿
+
 registerLesson("Fluid Mechanics Fundamentals · CIVE70073", "Fluid properties", String.raw`
 
 <h2>Chapter 1 — Fluid Properties</h2>
@@ -6071,6 +6071,43 @@ Re=
 
 <p>This is consistent with the usual laminar pipe-flow regime, although fully developed flow must also be established by the inlet conditions and available development length.</p>
 
+<div class="engineering-application">
+<h3>Hydrodynamic entrance length</h3>
+
+<p>For laminar flow entering a circular pipe with
+an approximately uniform velocity profile, an
+engineering estimate of the development length is:</p>
+
+\[
+L_e\approx0.05ReD
+\]
+
+<p>Using the example parameters:</p>
+
+\[
+L_e\approx0.05(1562.5)(0.01)
+\]
+
+\[
+\boxed{L_e\approx0.78125\ \mathrm{m}}
+\]
+
+<p>Relative to the total pipe length:</p>
+
+\[
+\frac{L_e}{L}\times100
+=
+\frac{0.78125}{2}\times100
+\approx39.1\%
+\]
+
+<p>Entrance effects may therefore be significant.
+The Hagen-Poiseuille solution describes fully
+developed flow and does not explicitly include
+developing-flow pressure losses.</p>
+</div>
+
+
 </div>
 
 <h2>7.17 Deriving the laminar friction factor</h2>
@@ -9371,6 +9408,36 @@ y=
 
 <p>For an approximately orthogonal first cell whose centre lies halfway through its thickness, the first-layer thickness is approximately twice this distance.</p>
 
+\[
+\boxed{\Delta y_1\approx2y}
+\]
+
+<p>For the preceding example:</p>
+
+<table>
+<tr>
+<th>Target y-plus</th>
+<th>Wall-to-centre distance</th>
+<th>First-layer thickness</th>
+</tr>
+<tr>
+<td>1</td>
+<td>0.01342 mm</td>
+<td>0.02684 mm</td>
+</tr>
+<tr>
+<td>30</td>
+<td>0.4025 mm</td>
+<td>0.8050 mm</td>
+</tr>
+</table>
+
+<p>Check whether the mesh generator expects a
+wall-to-centre distance or a complete layer thickness.
+The factor of two assumes approximately orthogonal
+cells with centrally located cell centres.</p>
+
+
 </div>
 
 <div class="warning">
@@ -10916,6 +10983,54 @@ C_\mu^{3/4}
 \]
 
 <p>These relationships are consistent with the conventional equilibrium turbulence length-scale definitions.</p>
+
+<div class="definition">
+<h3>Assumptions behind turbulence inlet estimates</h3>
+
+<p>When turbulence intensity is defined using the
+root-mean-square streamwise velocity fluctuation:</p>
+
+\[
+I=\frac{u'_{\mathrm{rms}}}{U}
+\]
+
+<p>Approximately isotropic fluctuations imply:</p>
+
+\[
+\overline{u'^2}
+\approx
+\overline{v'^2}
+\approx
+\overline{w'^2}
+\]
+
+<p>Consequently:</p>
+
+\[
+k_t=
+\frac{1}{2}
+\left(
+\overline{u'^2}
++
+\overline{v'^2}
++
+\overline{w'^2}
+\right)
+\]
+
+\[
+\boxed{k_t\approx\frac{3}{2}(IU)^2}
+\]
+
+<p>The dissipation and specific dissipation estimates
+depend on the turbulence-model constants and the
+adopted definition of turbulence length scale.</p>
+
+<p>These estimates should not be treated as exact
+universal relationships for anisotropic or
+non-equilibrium turbulent flows.</p>
+</div>
+
 
 <p>The turbulence length scale must represent the physical inlet flow. It should not be chosen arbitrarily.</p>
 
